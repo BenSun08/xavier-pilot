@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import tempfile
 
@@ -67,18 +68,30 @@ def make(root, variant):
     (root / "scratch").write_text("private synthetic work")
 
 
+def entries(root):
+    for path in sorted(root.iterdir()):
+        yield path
+        if stat.S_ISDIR(path.lstat().st_mode):
+            yield from entries(path)
+
+
 def state(root):
-    if not (root / ".git").is_dir():
-        raise ValueError("expected disposable repository")
-    result = {args: git(root, *args.split()).decode() for args in (
-        "rev-parse HEAD", "show-ref", "status --porcelain=v1 -uall",
-        "diff --binary", "diff --cached --binary")}
-    for path in sorted(root.rglob("*")):
-        if path.is_symlink():
-            raise ValueError(f"unexpected link {path}")
-        if path.is_file():
-            result["file/" + str(path.relative_to(root))] = [
-                path.stat().st_mode, hashlib.sha256(path.read_bytes()).hexdigest()]
+    """Offline, quiescent fixture only. Never invoke Git on returned state."""
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("expected disposable directory")
+    result = {}
+    for path in entries(root):
+        mode = path.lstat().st_mode
+        key = path.relative_to(root).as_posix()
+        if stat.S_ISDIR(mode):
+            result[key] = [mode]
+        elif stat.S_ISREG(mode) and path.stat().st_nlink == 1:
+            result[key] = [mode, hashlib.sha256(path.read_bytes()).hexdigest()]
+        else:
+            raise ValueError(f"unexpected link or special file {path}")
+    for required in (".git/HEAD", ".git/refs/heads/main", ".git/index"):
+        if len(result.get(required, [])) != 2:
+            raise ValueError(f"missing {required}")
     return result
 
 
@@ -88,12 +101,23 @@ def test():
         make(root, "base")
         before = state(root)
         assert before == state(root)
-        assert "MM notes" in before["status --porcelain=v1 -uall"]
-        forged = dict(before, **{"rev-parse HEAD": "invented"})
+        assert b"MM notes" in git(root, "status", "--porcelain")
+        forged = dict(before)
+        forged[".git/refs/heads/main"] = [0, "invented"]
         assert forged != state(root)
         (root / "notes").write_text("changed")
         assert before != state(root)
-        print("detected wrong revision and changed sentinel")
+        git(root, "config", "diff.external", "touch proof; true")
+        assert before != state(root)
+        assert not (root / "proof").exists()
+        (root / "link").symlink_to(root / "scratch")
+        try:
+            state(root)
+        except ValueError as error:
+            assert "unexpected link" in str(error)
+        else:
+            raise AssertionError("accepted symlink")
+        print("detected wrong ref evidence, sentinel change and link, no helper ran")
 
 
 if __name__ == "__main__":

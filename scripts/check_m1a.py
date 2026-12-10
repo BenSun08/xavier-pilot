@@ -64,6 +64,6 @@ def check(domain=DOMAIN):
 
 if __name__ == "__main__":
     check()
-    for page in ["README.md", "playbook/resume.md", "evals/cases.md"]:
+    for page in ["README.md", "playbook/resume.md", "evals/cases.md", "evals/trials.md"]:
         links(DOMAIN.parent, DOMAIN / page, portable=False)
     print("M1-A metadata, local links, containment and workflow copy OK")
