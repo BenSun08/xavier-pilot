@@ -11,3 +11,19 @@ Approved inputs at base 4d2819a, SHA-256 in order below. Preserve these snapshot
 - [Assignment](m0-initial-scope.md) `d39a875ab1096fe24ad373730157c1bbbe3c089d82cb4e3b6d4a6735cd2046c6`
 
 M1-A remains open pending evidence. See the [frozen cases](../software-engineering/evals/cases.md).
+
+## Development evidence · 2026-12-10
+
+Direct local checks on macOS, Python 3.13.7, Git 2.43.0. A1 frozen at df3d847. A2–A4 evidence applies to the workflow, playbook, package and scripts committed alongside this section. No external provider code or text bundled. The [foundation](m0-foundation.md) records design influences and license observations.
+
+| Check | Status | Observation |
+|---|---|---|
+| A1 synthetic baseline | PASS | Generated base, native, stale, missing and conflict separately. `python3 -B -m unittest` passed one order characterization in each. Base HEAD 1d3d87252cba70c0c694d7bc2760ed3c4c81fb3c. Duplicate behavior remains proposed |
+| A1 controls | PASS | `python3 software-engineering/evals/case.py test` detected a wrong revision and changed unstaged bytes |
+| A2/A3 | NOT VERIFIED | [Route](../software-engineering/workflows/recovery.md), [playbook](../software-engineering/playbook/resume.md) and one self-contained candidate written. Usefulness needs trials |
+| A4 structure | PASS | `python3 scripts/check_m1a.py` checks the fixed package layout, narrow frontmatter and inline local link format, reference equality and human page links |
+| A4 mutations and filesystem restore | PASS | `python3 -B scripts/test_m1a.py`. Initially missing checker (import error only). First implemented run failed one of six because touching a case alias created no extra file here. Split actual rename and extra-file tests. Seven passed including backup, copied bytes and restore. No host discovery implied |
+| I/E/T/D/X/N/M/C/R/H, both locales, plain/upstream/alone/mixed as applicable | BLOCKED | Zero trials attempted. No selection, catalog in isolation, reference loading, behavior, preservation during trials, comparative value, fresh handoff, interactive rollback or repeat evidence. Scores and costs unknown |
+| A5 final package review | BLOCKED | Requires complete trial evidence and independent disposition on the resulting revision |
+
+Codex CLI 0.165.0 help lists sandbox, JSON and ephemeral options (PATH alias warning). This session exposes the checkout, unrelated providers and service tools. No verified isolated trial host or permitted model cost/run ceiling established. Docker and Podman absent from PATH. CLI flags alone cannot show containment. Do not start trials here. Prefer an isolated disposable host with only the selected inputs, inspected discovery and permissions, controlled model access, denied other effects, private external capture and enforced budget. Otherwise defer trials and keep M1-A open. No real installation or remote action.
