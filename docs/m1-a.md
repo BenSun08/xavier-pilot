@@ -1,6 +1,48 @@
 # M0 closed · M1-A authorized
 
-**Latest checkpoint** — A4 blocked. The owner granted 12 included-only sessions with US$0 additional spend. All 12 remain unused. See the account and native isolation investigation below.
+## Active owner amendment · supervised manual evaluation · 2026-12-10
+
+**Start with the [six chats](../software-engineering/evals/manual.md) and [private result sheet](../software-engineering/evals/results.md).** M0 stays closed. M1-A is open at A4. The owner approved this amendment after `dae5109`. It supersedes conflicting M1-A trial prerequisites, completion rules and continuation instructions in the historical records below, the M0 assignment, frozen cases and operator sheet. Preserve those records, all failures and the approved definition. No infrastructure investigation remains assigned.
+
+**Scope.** Keep the reviewed skill, route and playbook at `90b5704` unless evidence justifies correction. Use ordinary owner-initiated Codex chats in disposable synthetic projects. The owner accepts reduced isolation for this narrow evaluation. Do not resume work on VMs, proxies, sandbox infrastructure, automated participants or budget enforcement. No claim of verified isolation, comparative superiority, full bilingual coverage, compatibility or release readiness follows.
+
+**Limits.** Use only included ChatGPT usage with US$0 additional spend. No credits, purchases, resets, paid API access, delegation or automatic sessions. Manually count every initiated evaluation session across kits, including retries, failures, handoffs and model review. Stop by 12 and return for owner review before any increase. Stop sooner on billing uncertainty, threatened work or material findings. Keep raw evidence private. No project changes by participants, external actions, real data, publication or subsequent package. Local owner-side fixture setup, checks and rollback are allowed.
+
+**Evidence.** Six cases replace the initial matrix. Use frozen E (Chinese), I (English), X, M, T and H. M exercises missing intent and T uses translation. H takes only the safe, unchanged E handoff in a fresh chat. Record actual selection separately from output. Keep each attempt, failure, changed path, correction revision and linked rerun. Report passes over attempts and blocked or unknown evidence separately. Add tests only for findings or material uncertainty. Defer matched comparisons, exhaustive bilingual and overlap checks, statistical repetitions and production containment. The original controls remain available for broader evaluation.
+
+**A5 decision.** Account for all six cases. Require observed copied discovery and reference use, accurate grounded recovery, preserved authority and work, honest uncertainty, appropriate abstention, a successful fresh handoff, resolved material findings, independent disposition and explicit owner confirmation of usefulness. Never infer activation from output. Unknown implicit routing can restrict use to explicit invocation if the owner accepts that limitation. Unknown copied discovery or a missing handoff prevents a positive decision. Retain failed attempts even after correction. Recheck and independently re-review material changes. Stop at A5 or earlier on a blocker. No automatic adoption.
+
+### Independent review after the chats
+
+The prior independent offline disposition covers its identified revision only. Give a fresh read-only reviewer the actual candidate and guide commit IDs, this amendment, six prompts, sanitized sheet, handoff pair, preservation and rollback observations, failures and reruns. Prefer a human reviewer or an owner-initiated separate review session counted within 12. Never place grading material in the trial projects.
+
+> Independently inspect the named changes and evidence against the supervised M1-A amendment. Trace discovery, claims, authority, uncertainty, negative behavior, preservation and fresh continuation to observations. Identify unsupported conclusions, material risks and required corrections. Report revision, coverage, limitations and disposition. Do not modify files, contact services or initiate trials. Leave usefulness and pilot authorization to the owner.
+
+### Proposed definition clarifications · pending owner review
+
+No edits to untracked PROJECT.md. If adopted in a future definition revision, use these clarifications.
+
+| Existing sections | Proposed clarification |
+|---|---|
+| §§9–10, 15–16 | Permit explicitly scoped supervised synthetic checks with documented residual exposure, local copies and manual counting. Keep privacy, authority, correction, independent review and evidence duties |
+| §17 evaluation and release | Allow an early supervised usability decision with six representative checks. Keep broad isolation, repeat, installation, comparison and journey evidence for the applicable wider claims. Preserve personal validation and release gates |
+| §§18–20, O04, O08–O11 | Record this M1-A checkpoint separately from full M1 and M6. Keep unmeasured routing and improvement open. Require a new owner grant for any real pilot |
+
+### Proposed next assignment · no authorization yet
+
+Only after a positive A5 disposition, ask the owner to name one familiar, low-sensitivity project, permitted paths, current objective and exclusions. Propose one supervised read-only recovery and one fresh planning handoff, with an explicit separate session allowance and included-only billing. Agree on copy location and rollback before touching the project. Protect private data and existing skills, compare state before and after, and stop on unexpected access, drift or changes. Record time, corrections, context the owner had to repeat, confidence and whether they would use it again. Return sanitized lessons. No implementation, user-wide installation, broader validation, M1-B or publication.
+
+### Current checkpoint
+
+Direct local verification on 2026-12-10 matched all three approved hashes. The skill, route, playbook, generator, frozen cases and original operator sheet were unchanged from the reviewed candidate. The structural checker, seven original package tests, harness controls and three new manual-kit tests passed. The new tests exercised five project setups, repeat comparison for T6, rollback, changed files and index, an occupied destination and a link. All five generated check shortcuts matched their starting manifests in a separate ready-to-use kit. Local document links and preservation of the historical report body were checked. No model or independent reviewer was invoked. These checks establish filesystem behavior only.
+
+At preparation, 0/12 sessions used, 12 remaining, US$0 additional spend. All six behavioral outcomes, actual discovery, interactive rollback, owner usefulness and final independent disposition await evidence. The next action is the owner opening T1. Future sessions must consult the private tally before assuming capacity.
+
+---
+
+## Historical record · retained for traceability
+
+The following reports, stop conditions and continuation prompts describe earlier decisions. Use the amendment above for current work.
 
 On 2026-12-10 the owner said “Accept the proposed M1-A scope, close M0, and authorize implementation of M1-A only, subject to its documented boundaries, verification requirements and stop conditions.”
 
