@@ -5,8 +5,9 @@ import math
 from pathlib import Path
 import sys
 
+from evidence import require, target, template, verify
+from github_events import event
 import handoff
-from evidence import require, template
 
 MAX_BYTES = 2_000_000
 
@@ -44,6 +45,21 @@ def serialize(result):
     return output
 
 
+def steward(payload, plan, report):
+    """Legacy head-only diagnostic. A criterion report cannot establish PR review status."""
+    pr = event("pull_request", payload, target(plan))
+    if pr["status"] != "REVIEW":
+        return pr
+    assessment = verify(plan, report)
+    assessment.update(workflow="steward", source=pr["source"])
+    assessment["gaps"].append("Checks cover the head only. Verify PR number, base and merge result separately.")
+    if assessment["status"] == "PASS":
+        assessment.update(status="REVIEW", next_action=(
+            "Check unresolved comments and independent review for this base and head. "
+            "Confirm required CI and branch policy separately."))
+    return assessment
+
+
 def brief(result):
     """Never insert free-form source text into a prompt."""
     if result["version"] == handoff.VERSION:
@@ -78,20 +94,25 @@ def main():
         if name == "resume":
             parser.add_argument("--target", type=Path, required=True)
             parser.add_argument("--evidence", type=Path, nargs="+",
-                                help="also replay an explicit payload and jobs, or a verification report")
+                                help="also replay a payload with its jobs or PR follow-up, or a verification report")
             parser.add_argument("--read-only", action="store_true", required=True,
                                 help="confirm the current assignment permits read-only inspection")
-    route = sub.add_parser("event", help="investigate an issue or diagnose a failed run")
-    route.add_argument("kind", choices=("issues", "workflow_run"))
+    route = sub.add_parser("event", help="inspect a saved Issue, failed run or pull request", allow_abbrev=False)
+    route.add_argument("kind", choices=("issues", "workflow_run", "pull_request"))
     route.add_argument("payload", type=Path)
     route.add_argument("--repo")
     route.add_argument("--revision")
     route.add_argument("--target", type=Path, help="independently observed target and identity")
-    route.add_argument("--jobs", type=Path)
+    details = route.add_mutually_exclusive_group()
+    details.add_argument("--jobs", type=Path)
+    details.add_argument("--follow-up", type=Path, help="saved PR checks, reviews and threads")
     verification = sub.add_parser("verify", help="reconcile required checks with observations")
-    verification.add_argument("plan", type=Path)
-    verification.add_argument("report", type=Path)
-    for parser in (route, verification):
+    head = sub.add_parser("steward", help="compare a PR head with a verification report only")
+    head.add_argument("payload", type=Path)
+    for parser in (verification, head):
+        parser.add_argument("plan", type=Path)
+        parser.add_argument("report", type=Path)
+    for parser in (route, verification, head):
         parser.add_argument("--brief", action="store_true", help="print a read-only continuation brief")
     args = cli.parse_args()
     try:
@@ -125,9 +146,12 @@ def main():
                 require(args.repo and args.revision, "supply --target or both --repo and --revision")
                 context = {"repository": args.repo, "revision": args.revision}
             result = handoff.analyze(args.kind, read(args.payload), context,
-                                     read(args.jobs) if args.jobs else None)
+                                     read(args.jobs) if args.jobs else None,
+                                     follow_up=read(args.follow_up) if args.follow_up else None)
         elif args.cmd == "verify":
             result = handoff.verification(read(args.plan), read(args.report))
+        else:
+            result = steward(read(args.payload), read(args.plan), read(args.report))
         output = serialize(result)
     except (OSError, ValueError, RecursionError) as exc:
         cli.exit(2, f"Invalid input: {exc}\n")

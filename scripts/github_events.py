@@ -9,6 +9,7 @@ LABELS = {
     "ai-verify": ("verify", "Reconcile required criteria with evidence for the named revision."),
     "ai-explain": ("explain", "Trace one example through the relevant functions and tests."),
 }
+PR_ACTIONS = ("opened", "synchronize", "reopened", "ready_for_review")
 
 
 def obj(value):
@@ -91,7 +92,7 @@ def job_evidence(page, source, gaps):
 
 def event(kind, payload, context, jobs=None):
     scope = target(context)
-    require(kind in ("issues", "workflow_run"), "unsupported event")
+    require(kind in ("issues", "workflow_run", "pull_request"), "unsupported event")
     require(jobs is None or kind == "workflow_run", "jobs require a workflow_run")
     source = {"event": kind, "repository": repo(obj(payload.get("repository")).get("full_name")),
               "revision": None}
@@ -146,6 +147,38 @@ def event(kind, payload, context, jobs=None):
         gaps.append("Issue has no tested revision. Reproduction is unverified.")
         route, step = LABELS[label]
         return result(route, "REVIEW", step)
+
+    if kind == "pull_request":
+        if action not in PR_ACTIONS:
+            return ignore()
+        pr = obj(payload.get("pull_request"))
+        source["pr"] = number(pr.get("number"))
+        if (number(payload.get("number")) != source["pr"] or
+                "pr" in context and number(context["pr"]) != source["pr"]):
+            return block("PR number mismatch")
+        if pr.get("state") != "open" or pr.get("draft") is not False or pr.get("merged", False) is not False:
+            return ignore()
+        head, base = obj(pr.get("head")), obj(pr.get("base"))
+        source.update(revision=revision(head.get("sha")), base=revision(base.get("sha")))
+        for ref in (head, base):
+            if not ref.get("repo") or repo(obj(ref["repo"]).get("full_name")) != scope["repository"]:
+                return block("Unknown or cross-repository pull request")
+        for item in (payload, pr):
+            for key in ("repository", "head_repository", "base_repository"):
+                if key in item and (not item[key] or repo(obj(item[key]).get("full_name")) != scope["repository"]):
+                    return block("PR repository mismatch")
+            if any(revision(item[key]) != source["revision"]
+                   for key in ("head_sha", "revision", "after") if key in item):
+                return block("Conflicting PR head")
+            if "base_sha" in item and revision(item["base_sha"]) != source["base"]:
+                return block("Conflicting PR base")
+        if source["revision"] != scope["revision"] or "snapshot" in scope or context.get("changes"):
+            return block("PR head differs from the target or local snapshot")
+        if "base" in context and revision(context["base"]) != source["base"]:
+            return block("PR base differs from the independent target")
+        if "pr" not in context or "base" not in context:
+            gaps.append("Routing only. Supply an independent PR number, base and worktree for follow-up.")
+        return result("review", "REVIEW", "Inspect the exact base and head, tests and review findings.")
 
     if action != "completed":
         return ignore()

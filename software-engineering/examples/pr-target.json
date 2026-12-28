@@ -1,0 +1,9 @@
+{
+  "repository": "demo/importer",
+  "pr": 7,
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "changes": [],
+  "required_checks": ["unit-order", "packaged-startup"],
+  "synthetic": true
+}
