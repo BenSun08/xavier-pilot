@@ -119,7 +119,8 @@ def evaluate():
         require(status in ("REVIEW", "IGNORED"), "unscored comparison")
         if status == "REVIEW":
             detected.add(name)
-    return dict(synthetic=True, pairs=len(pairs), expected_alerts=sum(labels.values()), excluded=[],
+    return dict(synthetic=True, pairs=len(pairs), unique_inputs=len({digest(pair) for pair in pairs.values()}),
+                expected_alerts=sum(labels.values()), excluded=[],
                 inputs_sha256=BASELINE_INPUTS, prototype=score(labels, pairs.keys() - BASELINE_QUIET),
                 current=score(labels, detected))
 

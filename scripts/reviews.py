@@ -1,5 +1,5 @@
 """Compare supplied measurements. No scheduling, participant calls, or effect claims."""
-from evidence import RESULT_PRIORITY, require, target, verify
+from evidence import RESULT_PRIORITY, assessment, require, target, verify
 from findings import check, finding, location
 
 DEFINITION_DRIFT = {"added", "removed", "expectation_changed", "environment_changed"}
@@ -12,6 +12,18 @@ LIMITS = {
     "cleared": "Confirm the reported recovery independently.",
     "restored": "Confirm the restored coverage independently.",
 }
+
+
+def observations(verified, report):
+    """Retain submitted references without crediting results from a different environment."""
+    submitted = {item["id"]: item for item in report["checks"]}
+    rows = {}
+    for check_row in verified["checks"]:
+        item = submitted.get(check_row["id"], {})
+        rows[check_row["id"]] = dict(check_row, reported=item.get("environment"),
+                                     evidence=item.get("evidence", ""),
+                                     gap_details=tuple(item.get(k) for k in ("observation", "method", "source")))
+    return rows
 
 
 def signals(a, b, same_target):
@@ -50,7 +62,7 @@ def signals(a, b, same_target):
         return ["restored" if new == "PASS" else "new_failure"]
     if old in measured:
         return ["coverage_lost"]
-    if old != new or (new == "BLOCKED" and a["observation"] != b["observation"]):
+    if old != new or a["reported"] != b["reported"] or a["gap_details"] != b["gap_details"]:
         return ["gap_changed"]
     return ["persistent_gap"]
 
@@ -69,8 +81,7 @@ def maintenance(old_plan, before, new_plan, after):
     require(old_plan.get("synthetic", False) == new_plan.get("synthetic", False),
             "cannot mix synthetic and other observations")
     require(old["checks"] and new["checks"], "cannot compare stale evidence")
-    prior, current = ({row["id"]: row for row in result["checks"]} for result in (old, new))
-    reported = {row["id"]: row["environment"] for row in after["checks"]}
+    prior, current = observations(old, before), observations(new, after)
     same_target = (target(old_plan) == target(new_plan)
                    and sorted(old_plan["changes"]) == sorted(new_plan["changes"]))
     changes = dict(changed=[], recurring=[], cleared=[], restored=[], unmatched=[])
@@ -97,8 +108,10 @@ def maintenance(old_plan, before, new_plan, after):
         platforms = environment
         if a and b and a["environment"] != environment:
             platforms = a["environment"] + " → " + environment
-        if key in reported and reported[key] != environment:
-            platforms += ", reported " + reported[key]
+        if a and a["reported"] and a["reported"] != a["environment"]:
+            platforms += ", previously reported " + a["reported"]
+        if b and b["reported"] and b["reported"] != environment:
+            platforms += ", reported " + b["reported"]
         reason = ", ".join(kinds).replace("_", " ")
         observation = f"{key} ({platforms}) {previous} → {now} · {reason}"
         refs = pointer("before", key, a) + " / " + pointer("after", key, b)
@@ -120,5 +133,5 @@ def maintenance(old_plan, before, new_plan, after):
             else "No new alert. Check any remaining gaps before relying on the current report.")
     return dict(status="REVIEW" if alerts else "IGNORED", alerts=alerts,
                 previous=target(old_plan), plans=[old["plan_id"], new["plan_id"]],
-                current_status=new["status"], checks=checks, facts=findings,
+                current_status=assessment(new["checks"]), checks=checks, facts=findings,
                 step=step, **changes)

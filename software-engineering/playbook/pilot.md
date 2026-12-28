@@ -114,8 +114,8 @@ The [earlier report](../examples/failed.json) and [later report](../examples/mai
 | Observation | How to read the result |
 | --- | --- |
 | Same ID, expectation, environment, method and source, with distinct evidence | Two failures are `recurring`. PASS to FAIL is a regression. FAIL to PASS is a reported clearance that still needs confirmation. |
-| Replayed failure or persistent gap | No new alert for the same evidence or unchanged blocker. The failure, blocker or missing proof remains visible. A conflicting result at one location needs review. |
-| Missing row or changed coverage | Lost coverage and changed gaps trigger review. A newly observed pass after a gap restores coverage without claiming a fix. |
+| Replayed failure or persistent gap | No new alert for identical evidence on the same target or an unchanged blocker. A conflicting result at one location needs review, even if the previous report used the wrong platform. |
+| Missing row or changed coverage | Lost coverage or changes in gap state, reason, method, source or reported platform trigger review. A fresh pass after a gap restores coverage without claiming a fix. |
 | Added, removed or redefined criterion, changed method or source | Inspect drift. A current pass cannot settle the comparison. A current failure stays visible. |
 
 `status=REVIEW` means at least one entry in `alerts` needs inspection. `IGNORED` means no new alert. Check `current_status` for the later report and `assessment` for the comparison, even on exit 0. No command schedules a run, sends a notification or initiates a fix.

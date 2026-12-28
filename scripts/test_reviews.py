@@ -41,6 +41,7 @@ class Maintenance(LocalCommand):
     def test_alerts_are_scored_by_pair_on_the_same_inputs_with_misses_visible(self):
         results = measure_maintenance.evaluate()
         self.assertEqual((results["pairs"], results["expected_alerts"], results["excluded"]), (26, 16, []))
+        self.assertEqual(results["unique_inputs"], 25)
         old, new = results["prototype"], results["current"]
         self.assertEqual((old["tp"], old["fp"], old["fn"], old["tn"]), (14, 7, 2, 3))
         self.assertEqual((new["tp"], new["fp"], new["fn"], new["tn"]), (15, 2, 1, 8))
@@ -61,6 +62,7 @@ class Maintenance(LocalCommand):
                 self.assertEqual(out["alerts"], [])
                 self.assertEqual(out["status"], "IGNORED")
                 self.assertEqual(out["assessment"], state)
+                self.assertEqual(out["current_status"], state)
                 self.assertEqual(out["recurring"], [])
                 self.assertIn(state, handoff.render(out))
                 self.assertIn("No new alert", handoff.render(out))
@@ -123,6 +125,32 @@ class Maintenance(LocalCommand):
         self.assertIn({"id": "startup", "kind": "conflict"}, out["alerts"])
         self.assertFalse(out["restored"])
         self.assertEqual(out["assessment"], "NOT_VERIFIED")
+
+    def test_wrong_platform_does_not_erase_the_original_evidence_locator(self):
+        old, before, new, after = measure_maintenance.snapshots("FAIL", "PASS", "reuse")
+        before["checks"][1]["environment"] = "macos"
+        out = handoff.maintenance(old, before, new, after)
+        self.assertEqual(out["alerts"], [{"id": "startup", "kind": "conflict"}])
+        self.assertEqual(out["assessment"], "NOT_VERIFIED")
+        self.assertFalse(out["restored"] or out["cleared"])
+        self.assertIn("previously reported macos", handoff.render(out))
+        self.assertIn("before run-a.log#L1 / after run-a.log#L1", handoff.render(out))
+        self.assertEqual(handoff.validate(out), out)
+        after["checks"][1]["evidence"] = "windows.log#L1"
+        fresh = handoff.maintenance(old, before, new, after)
+        self.assertEqual(fresh["restored"], ["startup"])
+        self.assertEqual(fresh["cleared"], [])
+        self.assertIn("BLOCKED → PASS", handoff.render(fresh))
+
+    def test_changed_pending_reason_and_verification_details_warrant_inspection(self):
+        for delta in ({"observation": "No access"}, {"method": "Use the installer"}, {"source": "owner"}):
+            before, after = self.read("pending.json"), self.read("pending.json")
+            after["checks"][1].update(delta)
+            plan = self.read("plan.json")
+            out = handoff.maintenance(plan, before, plan, after)
+            self.assertEqual(out["alerts"], [{"id": "startup", "kind": "gap_changed"}])
+            self.assertEqual(out["current_status"], "NOT_VERIFIED")
+            self.assertEqual(out["recurring"], [])
 
     def test_wrong_platform_and_multiple_changes_are_visible(self):
         after = complete()
