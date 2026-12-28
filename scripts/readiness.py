@@ -11,6 +11,10 @@ import study
 VERSION = "m8-v1"
 M7 = "adc729446f0c9a67fd04f249231f8bf385ea76cdecfbfa0246c14f4a7b39ce95"
 PROFILE = ("client_build", "model_build", "host_instructions")
+PLACEHOLDERS = {
+    "unknown", "latest", "default", "current", "unverified", "tbd", "null", "none",
+    "not_verified", "not-verified", "notverified", "unset", "unspecified", "unavailable", "missing",
+}
 GUIDANCE = {
     "configuration": "Confirm one exact client, resolved model build, settings and host instructions.",
     "usage": "Verify per-attempt totals, timing and a stop at the first frozen limit.",
@@ -61,8 +65,7 @@ def requirements(material):
 
 def label(value):
     result = identifier(value)
-    require(result.lower() not in ("unknown", "latest", "default", "current", "unverified", "tbd"),
-            "use a specific ID or null")
+    require(result.lower() not in PLACEHOLDERS, "use a specific ID or JSON null")
     return result
 
 
@@ -183,8 +186,14 @@ def brief(report):
     return "\n".join(lines)
 
 
+class PrivateParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse can quote a private file name or ID even before opening a sheet.
+        super().error("invalid arguments. Use --help to check the command and options.")
+
+
 def main():
-    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    cli = PrivateParser(description=__doc__, allow_abbrev=False)
     sub = cli.add_subparsers(dest="action", required=True)
     blank = sub.add_parser("template", help="print an empty metadata sheet", allow_abbrev=False)
     check = sub.add_parser("check", help="inspect a saved sheet or list all gaps", allow_abbrev=False)
@@ -205,8 +214,10 @@ def main():
         report = assess(material, data, current)
         print(brief(report) if args.brief else serialize(report))
         return int(report["status"] in ("NOT_VERIFIED", "BLOCKED"))
-    except (ValueError, OSError, RecursionError) as error:
-        cli.error(f"Invalid evidence: {error}")
+    except OSError:
+        cli.exit(2, "Cannot read study materials or evidence sheet. Check local file access.\n")
+    except (ValueError, RecursionError) as error:
+        cli.exit(2, f"Invalid evidence: {error}\n")
 
 
 if __name__ == "__main__":

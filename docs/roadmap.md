@@ -35,7 +35,7 @@ At `e976eea`, 137 repository tests and two demo importer tests passed. The M7 ch
 
 Run `python3 -B scripts/readiness.py check --brief` for the default `NOT_VERIFIED` decision. The [regressions](../scripts/test_readiness.py) cover changed profiles, missing proof, contradictory controls, grading conflicts, synthetic references and attempts to grant permission. The published example returns `EXAMPLE_ONLY`. Even a complete operator sheet yields only `REVIEW`. The owner must still inspect original evidence. No behavior, benefit or cost feasibility was measured.
 
-Two tests changed the implementation. Copying a sample reference into a fresh private form could produce `REVIEW`. Reserved example IDs now block that form. Comparing an unknown saved build with a supplied build could produce a false conflict. Only known disagreements now block a profile. All 20 readiness tests passed on Python 3.9, 3.13 and 3.14. Both commands rejected seven kinds of M7 drift in disposable copies before reading a proposed sheet.
+Copying a sample reference into a fresh private form could produce `REVIEW`. Reserved example IDs now block that form. Comparing an unknown saved build with a supplied build could produce a false conflict. Only known disagreements now block a profile. Independent code review also found quoted placeholders counted as IDs and argument or file errors exposing private paths. The checker now rejects those placeholders and omits the values from errors. All 23 readiness tests passed on Python 3.9, 3.13 and 3.14. Both commands rejected seven kinds of M7 drift in disposable copies before reading a proposed sheet.
 
 ## M7 preparation and verification · 2026-12-28
 

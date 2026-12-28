@@ -1,5 +1,6 @@
 """Readiness checks use invented metadata only. No answers, accounts or sessions."""
 import copy
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -171,6 +172,26 @@ class ReadinessCLI(unittest.TestCase):
             with self.subTest(where=where):
                 self.assertIn(where, self.cli("check", self.path, code=2).splitlines()[-1])
 
+    def test_invalid_arguments_do_not_echo_paths_or_profile_values(self):
+        for args in (("check", SAMPLE, self.folder / "DO_NOT_FORWARD.json"),
+                     ("check", SAMPLE, "--profile", *PROFILE, "DO_NOT_FORWARD"),
+                     ("template", "--profile", *PROFILE, "DO_NOT_FORWARD"),
+                     ("DO_NOT_FORWARD",)):
+            with self.subTest(args=args):
+                self.assertIn("usage:", self.cli(*args, code=2))
+
+    def test_unreadable_file_error_hides_the_private_path(self):
+        import readiness
+        path = "/private/DO_NOT_FORWARD.json"
+        with patch.object(sys, "argv", ["readiness.py", "check", path]), \
+                patch.object(sys, "stderr", new_callable=io.StringIO) as err, \
+                patch.object(readiness, "read", side_effect=PermissionError(13, "Denied", path)), \
+                self.assertRaises(SystemExit) as raised:
+            readiness.main()
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("read", err.getvalue())
+        self.assertNotIn("DO_NOT_FORWARD", err.getvalue())
+
 
 class ReadinessRules(unittest.TestCase):
     def setUp(self):
@@ -260,6 +281,19 @@ class ReadinessRules(unittest.TestCase):
         for alias in ("gpt-5.4", "GPT-5.4", "latest", "unknown"):
             with self.subTest(alias=alias), self.assertRaises(ValueError):
                 self.api.template(self.study, (PROFILE[0], alias, PROFILE[2]))
+
+    def test_string_placeholders_cannot_stand_in_for_evidence_or_current_identity(self):
+        for value in ("null", "None", "NULL", "none", "Not_Verified", "unset", "unspecified"):
+            with self.subTest(value=value):
+                candidate = (PROFILE[0], value, PROFILE[2])
+                with self.assertRaises(ValueError):
+                    self.api.template(self.study, candidate)
+                with self.assertRaises(ValueError):
+                    self.assess(self.record, candidate)
+                self.record["checks"]["cost"]["ref"] = value
+                with self.assertRaises(ValueError):
+                    self.assess(self.record)
+                self.record["checks"]["cost"]["ref"] = "evidence-cost"
 
     def test_stale_study_or_evidence_cannot_be_reused(self):
         for change in (lambda d: d.update(study_id="a" * 64),
