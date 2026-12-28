@@ -4,6 +4,7 @@ import json
 import re
 
 import pr_followup
+import reviews
 from evidence import RESULT_PRIORITY, assessment, handoff, record, require, revision, target, template, verify, workspace
 from findings import check, diagnosis, finding, investigation, issue_report, job_report, location
 from github_events import PR_ACTIONS, event, number
@@ -21,6 +22,8 @@ PROMPTS = {
                "Separate local observations from target validation and owner decisions."),
     "review": ("Inspect the saved PR head and base. Separate current checks, stale reviews and open findings. "
                "Suggest one read-only check. Do not post comments, resolve threads or deliver changes."),
+    "maintenance": ("Inspect the two saved verification snapshots. Distinguish recurring failures from "
+                    "replayed evidence and coverage drift. Do not schedule, post or run anything."),
 }
 
 
@@ -104,6 +107,14 @@ def verification(plan, report):
                   plan_id=result["plan_id"])
 
 
+def maintenance(old_plan, before, new_plan, after):
+    comparison = reviews.maintenance(old_plan, before, new_plan, after)
+    source = dict(event="maintenance", old_plan=old_plan, before=before, new_plan=new_plan, after=after)
+    work = workspace(new_plan["changes"], new_plan.get("snapshot"))
+    return packet(target(new_plan), work, new_plan.get("synthetic", False), source, "maintenance",
+                  "Compare two verification snapshots", None, **comparison)
+
+
 def rebuild_verification(data):
     """Reconstitute the original plan to detect omitted or altered criteria."""
     source = record(data["source"], ["event", "plan"])
@@ -176,7 +187,7 @@ def assemble(scope, work, synthetic, source):
     return packet(scope, work, synthetic, source, route, task, build, checks, facts, step)
 
 
-def packet(scope, work, synthetic, source, route, task, build, checks, facts, step, *, plan_id=None):
+def packet(scope, work, synthetic, source, route, task, build, checks, facts, step, *, plan_id=None, **summary):
     verdict = assessment(checks)
     gaps = [row["observation"] if plan_id is None else f'{row["id"]} ({row["environment"]}) {row["result"]}'
             for row in checks if row["result"] != "PASS"]
@@ -188,6 +199,10 @@ def packet(scope, work, synthetic, source, route, task, build, checks, facts, st
                   next_action=step, boundary=BOUNDARY, prompt=dict(version=1, text=prompt))
     if plan_id:
         result["plan_id"] = plan_id
+    if summary:
+        require(route == "maintenance" and result.keys() & summary.keys() == {"status"},
+                "invalid maintenance summary")
+        result.update(summary)
     return {**result, "result_id": digest(result)}
 
 
@@ -196,6 +211,9 @@ def validate(data):
     if data.get("workflow") == "verify":
         require("source" in data, "missing source")
         rebuilt = rebuild_verification(data)
+    elif data.get("workflow") == "maintenance":
+        source = record(data.get("source"), ["event", "old_plan", "before", "new_plan", "after"])
+        rebuilt = maintenance(source["old_plan"], source["before"], source["new_plan"], source["after"])
     else:
         work = record(data.get("workspace"), ["changes", "snapshot"])
         rebuilt = assemble(target(data), workspace(work["changes"], work["snapshot"]),
@@ -208,6 +226,14 @@ def matches(result, current, evidence=None):
     """Reconcile current operator evidence. Never use a path from a saved record."""
     source = result["source"]
     kind = source["event"]
+    if kind == "maintenance":
+        if template(current)["plan_id"] != result["plans"][1]:
+            return False
+        if evidence is None:
+            return True
+        require(len(evidence) == 3, "supply the previous plan, previous report and current report")
+        return all(canonical(item) == canonical(source[key])
+                   for key, item in zip(("old_plan", "before", "after"), evidence))
     if kind == "verification":
         if result["plan_id"] != template(current)["plan_id"]:
             return False
@@ -249,6 +275,10 @@ def render(result):
         state += " (" + ", ".join(work["changes"]) + ")"
     if result["workflow"] == "review":
         state += " · base " + result["source"]["base"]
+    if result["workflow"] == "maintenance":
+        previous = result["previous"]
+        lines.extend([f'Maintenance {result["status"]} · current report {result["current_status"]}',
+                      "Previous revision " + previous["revision"] + " · " + previous.get("snapshot", "clean")])
     marker = "Synthetic · " if result["synthetic"] else ""
     build = " · build " + result["build"] if result["build"] else ""
     subject = "verification" if result["workflow"] == "verify" else result["workflow"] + " · analysis"

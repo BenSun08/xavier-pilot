@@ -95,9 +95,13 @@ def main():
         if name == "resume":
             parser.add_argument("--target", type=Path, required=True)
             parser.add_argument("--evidence", type=Path, nargs="+",
-                                help="also replay a payload with its jobs or PR follow-up, or a verification report")
+                                help="replay event evidence, a verification report, or for maintenance "
+                                     "the previous plan, previous report and current report")
             parser.add_argument("--read-only", action="store_true", required=True,
                                 help="confirm the current assignment permits read-only inspection")
+    trend = sub.add_parser("maintenance", help="compare two verification snapshots", allow_abbrev=False)
+    for arg in ("old_plan", "before", "new_plan", "after"):
+        trend.add_argument(arg, type=Path)
     route = sub.add_parser("event", help="inspect a saved Issue, failed run or pull request", allow_abbrev=False)
     route.add_argument("kind", choices=("issues", "workflow_run", "pull_request"))
     route.add_argument("payload", type=Path)
@@ -113,7 +117,7 @@ def main():
     for parser in (verification, head):
         parser.add_argument("plan", type=Path)
         parser.add_argument("report", type=Path)
-    for parser in (route, verification, head):
+    for parser in (route, verification, head, trend):
         parser.add_argument("--brief", action="store_true", help="print a read-only continuation brief")
     args = cli.parse_args()
     try:
@@ -124,7 +128,8 @@ def main():
             if args.cmd == "resume":
                 inputs = None
                 if args.evidence:
-                    require(len(args.evidence) <= 2, "too many evidence files")
+                    maximum = 3 if result["workflow"] == "maintenance" else 2
+                    require(len(args.evidence) <= maximum, "too many evidence files")
                     inputs = [read(path) for path in args.evidence]
                 if not handoff.matches(result, read(args.target), inputs):
                     print("STALE · Recheck identity, revision, worktree and evidence. No action taken.")
@@ -138,6 +143,9 @@ def main():
                 return 0
             print(serialize(result))
             return 0
+        elif args.cmd == "maintenance":
+            result = handoff.maintenance(read(args.old_plan), read(args.before),
+                                         read(args.new_plan), read(args.after))
         elif args.cmd == "event":
             if args.target:
                 require(args.repo is None and args.revision is None, "choose one independent target")

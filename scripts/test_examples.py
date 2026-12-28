@@ -58,6 +58,11 @@ class Examples(unittest.TestCase):
         self.assertIn("order (macos) PASS via direct", prompt)
         self.assertIn("No authority transfers", prompt)
 
+    def test_maintenance(self):
+        out = self.cli("maintenance", "plan.json", "failed.json", "plan.json", "pending.json")
+        self.assertEqual(out["changed"], ["startup"])
+        self.assertEqual(out["cleared"], [])
+
     def test_skill_and_links(self):
         skill = DOMAIN / "skills/xavier-feature-verification"
         body = (skill / "SKILL.md").read_text(encoding="utf-8")

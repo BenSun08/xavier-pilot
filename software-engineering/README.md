@@ -1,5 +1,5 @@
 # Software engineering
 
-Choose the [recovery playbook](playbook/resume.md) for familiar-project planning. Use the [engineering playbook](playbook/pilot.md) for the independent [verification skill](skills/xavier-feature-verification/SKILL.md), saved Issues, failed workflows, PR follow-up and read-only handoffs. The [roadmap](../docs/roadmap.md) records current scope.
+Choose the [recovery playbook](playbook/resume.md) for familiar-project planning. Use the [engineering playbook](playbook/pilot.md) for the independent [verification skill](skills/xavier-feature-verification/SKILL.md), saved Issues, failed workflows, PR follow-up, maintenance comparisons and read-only handoffs. The [roadmap](../docs/roadmap.md) records current scope.
 
 The [recovery workflow](workflows/recovery.md) owns its policy. Keep its reviewed reference identical and run `python3 -B scripts/check_m1a.py`. The [six supervised chats](evals/manual.md) and [owner amendment](../docs/m1-a.md) supersede earlier trial instructions for this slice. Preserve [frozen cases](evals/cases.md) and private evidence separately.
