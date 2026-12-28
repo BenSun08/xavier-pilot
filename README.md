@@ -1,8 +1,8 @@
 # Xavier Pilot
 
-Recover a familiar project, check an agreed outcome or explain a saved Issue or CI failure. The local CLI reads JSON and prints a brief or a reusable result. It needs Python 3.9+ and the standard library. Git is used only by the disposable recovery tests.
+Recover a familiar project, check an agreed outcome or investigate a saved Issue, CI failure or pull request. The local CLI reads JSON and prints a brief or a reusable result. It needs Python 3.9+ and the standard library. Git is used only by the disposable recovery tests.
 
-## Try the two offline examples
+## Try the three offline examples
 
 Run from the repository root. The inputs and diagnoses are synthetic. No installation, account, model, credentials or network is required.
 
@@ -10,10 +10,12 @@ Run from the repository root. The inputs and diagnoses are synthetic. No install
 D=software-engineering/examples
 python3 -B scripts/pilot.py event issues "$D/issue.json" --target "$D/target.json" --brief
 python3 -B scripts/pilot.py event workflow_run "$D/run.json" --jobs "$D/jobs.json" --target "$D/target.json" --brief
+python3 -B scripts/pilot.py event pull_request "$D/pr.json" --target "$D/pr-target.json" --follow-up "$D/pr-follow-up.json" --brief
 ```
 
 - **Issue 9** reports a crash during import. The expected outcome is to stay open. The brief points to code and a test, flags a missing reproduction and gives the approval claim in a comment no authority.
 - **Run 71, attempt 2** failed on Windows in job 14, step 4. Log line 3 reports a missing module. Compare the packaged file list with the runtime search path. The passing macOS job covers a different check. A complete analysis still reports a failed build.
+- **PR 7** has an open finding on an outdated line. Review 31 covers an older head and packaged startup is pending. Inspect thread T1 against the current diff. The CLI neither posts comments nor changes the PR.
 
 Omit `--brief` to get a versioned JSON result. The [playbook](software-engineering/playbook/pilot.md) shows how to save it privately, validate it, reopen it with a fresh target and ask a short question in English or Chinese. The [roadmap](docs/roadmap.md) separates implemented behavior from pending decisions.
 
