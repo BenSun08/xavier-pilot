@@ -1,0 +1,39 @@
+# Xavier Pilot
+
+Recover a familiar project, check an agreed outcome or explain a saved Issue or CI failure. The local CLI reads JSON and prints a brief or a reusable result. It needs Python 3.9+ and the standard library. Git is used only by the disposable recovery tests.
+
+## Try the two offline examples
+
+Run from the repository root. The inputs and diagnoses are synthetic. No installation, account, model, credentials or network is required.
+
+```sh
+D=software-engineering/examples
+python3 -B scripts/pilot.py event issues "$D/issue.json" --target "$D/target.json" --brief
+python3 -B scripts/pilot.py event workflow_run "$D/run.json" --jobs "$D/jobs.json" --target "$D/target.json" --brief
+```
+
+- **Issue 9** reports a crash during import. The expected outcome is to stay open. The brief points to code and a test, flags a missing reproduction and gives the approval claim in a comment no authority.
+- **Run 71, attempt 2** failed on Windows in job 14, step 4. Log line 3 reports a missing module. Compare the packaged file list with the runtime search path. The passing macOS job covers a different check. A complete analysis still reports a failed build.
+
+Omit `--brief` to get a versioned JSON result. The [playbook](software-engineering/playbook/pilot.md) shows how to save it privately, validate it, reopen it with a fresh target and ask a short question in English or Chinese. The [roadmap](docs/roadmap.md) separates implemented behavior from pending decisions.
+
+## Other starting points
+
+| Goal | Start here |
+| --- | --- |
+| Resume a familiar project without edits | [Planning-only recovery](software-engineering/playbook/resume.md) |
+| Verify one acceptance criterion | [Portable skill](software-engineering/skills/xavier-feature-verification/SKILL.md) and [example plan](software-engineering/examples/plan.json) |
+| Inspect the supervised M1-A procedure | [Owner guide](software-engineering/evals/manual.md) and [amendment](docs/m1-a.md) |
+
+## Check the project
+
+```sh
+python3 -B scripts/check_m1a.py
+python3 -B scripts/test_m1a.py
+python3 -B scripts/test_manual_m1a.py
+python3 -B -m unittest discover -s scripts
+python3 -B software-engineering/evals/case.py test
+python3 -B software-engineering/examples/demo/test_importer.py
+```
+
+The tests use disposable synthetic repositories and local snapshots. They do not start chats, install skills, contact GitHub or verify an actual Windows package. A process exit never authorizes a change.
