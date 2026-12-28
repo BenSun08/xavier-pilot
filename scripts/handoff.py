@@ -4,7 +4,7 @@ import json
 import re
 
 import pr_followup
-from evidence import assessment, handoff, record, require, revision, target, template, verify, workspace
+from evidence import RESULT_PRIORITY, assessment, handoff, record, require, revision, target, template, verify, workspace
 from findings import check, diagnosis, finding, investigation, issue_report, job_report, location
 from github_events import PR_ACTIONS, event, number
 
@@ -93,8 +93,7 @@ def verification(plan, report):
     work = workspace(plan["changes"], plan.get("snapshot"))
     facts = []
     # Display the most consequential outcomes first. Never promote free-form reports to guidance.
-    priority = ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS")
-    for row in sorted(result["checks"], key=lambda r: priority.index(r["result"])):
+    for row in sorted(result["checks"], key=lambda r: RESULT_PRIORITY.index(r["result"])):
         observation = f'{row["id"]} ({row["environment"]}) {row["result"]} via {row["source"]}'
         locator = row["evidence"] if location(row["evidence"]) else f'report check {row["id"]}'
         limit = {"NOT_VERIFIED": "Target evidence is missing.", "BLOCKED": "Reopen the reported prerequisite.",

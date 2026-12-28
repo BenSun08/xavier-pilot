@@ -51,7 +51,7 @@ def steward(payload, plan, report):
     if pr["status"] != "REVIEW":
         return pr
     assessment = verify(plan, report)
-    assessment.update(workflow="steward", source=pr["source"])
+    assessment.update(workflow="steward", source=pr["source"], synthetic=plan.get("synthetic", False))
     assessment["gaps"].append("Checks cover the head only. Verify PR number, base and merge result separately.")
     if assessment["status"] == "PASS":
         assessment.update(status="REVIEW", next_action=(
@@ -64,7 +64,8 @@ def brief(result):
     """Never insert free-form source text into a prompt."""
     if result["version"] == handoff.VERSION:
         return handoff.render(result)
-    lines = [f'{result["workflow"]} / {result["status"]}',
+    marker = "Synthetic · " if result.get("synthetic") else ""
+    lines = [f'{marker}{result["workflow"]} / {result["status"]}',
              f'{result["repository"]} @ {result["revision"]}']
     if "snapshot" in result:
         lines.append("Local snapshot " + result["snapshot"])

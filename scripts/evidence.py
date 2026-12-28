@@ -3,6 +3,8 @@ import hashlib
 import json
 import re
 
+RESULT_PRIORITY = ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS")
+
 
 def require(condition, message):
     if not condition:
@@ -68,9 +70,8 @@ def handoff(workflow, scope, status, next_action, *, gaps=(), **facts):
 def assessment(checks):
     """All planned checks are required. Never let an absent row make a pass."""
     states = [row["result"] for row in checks]
-    order = ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS")
-    require(all(state in order for state in states), "unexpected result")
-    return next((state for state in order if state in states), "NOT_VERIFIED")
+    require(all(state in RESULT_PRIORITY for state in states), "unexpected result")
+    return next((state for state in RESULT_PRIORITY if state in states), "NOT_VERIFIED")
 
 
 def template(plan):

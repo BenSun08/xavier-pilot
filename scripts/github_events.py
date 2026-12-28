@@ -158,6 +158,8 @@ def event(kind, payload, context, jobs=None):
             return block("PR number mismatch")
         if pr.get("state") != "open" or pr.get("draft") is not False or pr.get("merged", False) is not False:
             return ignore()
+        if pr.get("closed_at") is not None or pr.get("merged_at") is not None:
+            return block("Open PR has a closing or merge timestamp")
         head, base = obj(pr.get("head")), obj(pr.get("base"))
         source.update(revision=revision(head.get("sha")), base=revision(base.get("sha")))
         for ref in (head, base):
@@ -168,7 +170,7 @@ def event(kind, payload, context, jobs=None):
                 if key in item and (not item[key] or repo(obj(item[key]).get("full_name")) != scope["repository"]):
                     return block("PR repository mismatch")
             if any(revision(item[key]) != source["revision"]
-                   for key in ("head_sha", "revision", "after") if key in item):
+                   for key in ("head_sha", "revision", "after", "tested_sha") if key in item):
                 return block("Conflicting PR head")
             if "base_sha" in item and revision(item["base_sha"]) != source["base"]:
                 return block("Conflicting PR base")

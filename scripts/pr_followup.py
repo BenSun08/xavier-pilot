@@ -1,7 +1,7 @@
 """Assess saved PR evidence. No policy lookup, comment, review submission or delivery."""
 from collections import Counter
 
-from evidence import identifier, record, repo, require, revision
+from evidence import RESULT_PRIORITY, identifier, record, repo, require, revision
 from findings import check, finding, location
 from github_events import number
 
@@ -140,11 +140,12 @@ def thread_states(source):
                 origin += ", outdated line"
             if "location" in row:
                 origin += ", " + row["location"]
-            opened.append(f"Open {label} ({origin})")
+            opened.append(f"{label} ({origin})")
     status = "BLOCKED" if opened else "NOT_VERIFIED" if gaps else "PASS"
-    step = (f"Compare {opened[0].removeprefix('Open ')} with the current diff and saved resolution evidence." if opened else
+    step = (f"Compare {opened[0]} with the current diff and saved resolution evidence." if opened else
             "Locate the complete thread list and its linked reviews.")
-    return status, opened + gaps or ["No unresolved threads in this snapshot"], step
+    notes = ["Open " + label for label in opened] + gaps
+    return status, notes or ["No unresolved threads in this snapshot"], step
 
 
 def review(source):
@@ -165,7 +166,7 @@ def review(source):
         checks.append(check(kind, expected, observation, "Reconcile the saved " + kind, evidence, state))
         fact = finding(f"PR #{source['pr']} · {observation}", evidence, caveat)
         ranked.append((state, fact, step))
-    ranked.sort(key=lambda item: ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS").index(item[0]))
+    ranked.sort(key=lambda item: RESULT_PRIORITY.index(item[0]))
     step = ranked[0][2] if ranked[0][0] != "PASS" else (
         "Inspect the saved diff against the agreed criteria and confirm review scope independently.")
     return checks, [item[1] for item in ranked], step
