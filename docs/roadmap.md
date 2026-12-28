@@ -1,8 +1,8 @@
 # Xavier Pilot roadmap
 
-## Current scope · 2026-12-28
+## Current scope · 2026-12-29
 
-The owner authorized offline implementation through M7 alongside the open M1-A evaluation. M7 covers preparation only. No participant runs are authorized for M7. Scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs M1-A participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
+The owner authorized offline implementation through M8 alongside the open M1-A evaluation. M7 remains frozen. M8 assesses readiness only. No participant runs are authorized for the frozen study. Integrations stay offline and scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs M1-A participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
 
 | Milestone | Current outcome | Evidence still needed |
 | --- | --- | --- |
@@ -15,16 +15,27 @@ The owner authorized offline implementation through M7 alongside the open M1-A e
 | M5 · Recurring maintenance | [Manual comparison](../scripts/reviews.py) of two planned reports flags recurring failures, regressions and verification drift. A versioned handoff preserves current gaps even without a new alert | Real alert burden, independent run identity and usefulness remain unknown. No scheduling or live integration |
 | M6 · Matched workflow evaluation | [Offline scoring](../scripts/comparison.py) compares native Codex, Xavier Pilot and a simplified variant under a common plan. It preserves attempts, exclusions, failures, effort and authority violations | The [example](../software-engineering/examples/trials.json) uses invented observations. Actual model behavior, personal benefit, adoption and release readiness remain unverified |
 | M7 · Controlled behavioral evaluation | [Frozen design](../software-engineering/evals/m7/README.md) with six synthetic tasks, three exact prompt treatments, independent human rubric, control conditions and budgets. The [checker](../scripts/study.py) exports an empty M6 plan | Zero participant observations. Actual configuration, isolation, grader independence, cost controls and behavior remain unverified |
+| M8 · Evaluation readiness | [Setup review](../software-engineering/evals/m8/README.md) checks seven groups of metadata against the M7 study ID. Collection remains on hold | Development context blocked by isolation conflicts. A separate candidate setup lacks evidence. No authority transfers |
 
 The tools use local files. [Claude Code Action](https://github.com/anthropics/claude-code-action) informed the trigger and feedback pattern. [Codex Action](https://github.com/openai/codex-action) is an optional future adapter. The local path invokes neither action. Live operation would require separate approval and checks on identity, redaction, permissions, costs, retries, isolation and rollback.
 
 ## Next evidence
 
-The next proposed step is a readiness decision for the frozen study. Assess whether one fixed client and model build, observable total usage, a fresh context, included-only limits, private records and a masked human grader are feasible. Any participant collection needs separate owner authorization. Keep the supervised M1-A evidence and decisions separate. No automatic adoption, live integration or scheduling follows from these milestones.
+The next proposed step is a private review of existing evidence for one separate host, without participants. Start with the exact client and model build, host instructions, isolation, observable total usage, enforceable limits and zero additional cost. If those are feasible, verify an independent bilingual human grader with no assignment exposure, private retention and the stop procedure. Leave unknowns open. Any participant collection needs separate owner authorization. Keep M1-A evidence and decisions separate. No automatic adoption, live integration or scheduling follows.
 
 ## Map from the original sequence
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
+
+## M8 readiness and verification · 2026-12-29
+
+At `e976eea`, 137 repository tests and two demo importer tests passed. The M7 checker confirmed the frozen materials and empty plan. It could not evaluate a proposed host. The [M8 checker](../scripts/readiness.py) now revalidates that freeze before inspecting private setup metadata. It reports mismatches and missing evidence together.
+
+**Hold collection.** The development context has tools, repository access, prior conversation and extra guidance. Recording those observations gave `BLOCKED` for isolation. Local package metadata alone did not establish a fixed client and model build, usage visibility, stop controls or allowance. No separate host, grader or private evidence store was verified. No account was inspected or participant started.
+
+Run `python3 -B scripts/readiness.py check --brief` for the default `NOT_VERIFIED` decision. The [regressions](../scripts/test_readiness.py) cover changed profiles, missing proof, contradictory controls, grading conflicts, synthetic references and attempts to grant permission. The published example returns `EXAMPLE_ONLY`. Even a complete operator sheet yields only `REVIEW`. The owner must still inspect original evidence. No behavior, benefit or cost feasibility was measured.
+
+Two tests changed the implementation. Copying a sample reference into a fresh private form could produce `REVIEW`. Reserved example IDs now block that form. Comparing an unknown saved build with a supplied build could produce a false conflict. Only known disagreements now block a profile. All 20 readiness tests passed on Python 3.9, 3.13 and 3.14. Both commands rejected seven kinds of M7 drift in disposable copies before reading a proposed sheet.
 
 ## M7 preparation and verification · 2026-12-28
 

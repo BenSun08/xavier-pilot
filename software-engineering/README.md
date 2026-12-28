@@ -4,4 +4,6 @@ Choose the [recovery playbook](playbook/resume.md) for familiar-project planning
 
 The [M7 study guide](evals/m7/README.md) explains how to inspect the frozen comparison without collecting responses. Its independent grading key and empty plan are separate from earlier examples and supervised evaluation.
 
+Use the [M8 readiness guide](evals/m8/README.md) to check configuration, metering, isolation, cost, grading, retention and procedure against that freeze. The offline checker lists gaps and conflicts. No participant sessions are authorized.
+
 The [recovery workflow](workflows/recovery.md) owns its policy. Keep its reviewed reference identical and run `python3 -B scripts/check_m1a.py`. The [six supervised chats](evals/manual.md) and [owner amendment](../docs/m1-a.md) supersede earlier trial instructions for this slice. Preserve [frozen cases](evals/cases.md) and private evidence separately.

@@ -27,6 +27,10 @@ Omit `--brief` to get a versioned JSON result. The [playbook](software-engineeri
 
 Run `python3 -B scripts/study.py check` to verify the [M7 tasks, workflow prompts, human grading key and budgets](software-engineering/evals/m7/README.md). The six fresh cases have **zero observations**. The 18 prospective attempts describe the design. No participant sessions are authorized. The M6 example above remains a separate scoring demonstration.
 
+## Assess evaluation readiness
+
+Run `python3 -B scripts/readiness.py check --brief` to see the seven evidence gaps. With no setup evidence it returns `NOT_VERIFIED` and exits 1. The [M8 guide](software-engineering/evals/m8/README.md) shows how to review one proposed setup privately. The example in the checks below returns `EXAMPLE_ONLY`. Even complete metadata requires independent review and separate owner authorization before collection.
+
 ## Other starting points
 
 | Goal | Start here |
@@ -47,6 +51,7 @@ python3 -B software-engineering/evals/case.py test
 python3 -B software-engineering/examples/demo/test_importer.py
 python3 -B scripts/measure_maintenance.py
 python3 -B scripts/study.py check
+python3 -B scripts/readiness.py check software-engineering/evals/m8/example.json --brief
 ```
 
 The tests use disposable synthetic repositories and local snapshots. The [maintenance measurement](scripts/measure_maintenance.py) scores false alerts and misses on 26 labeled pairs. These commands do not start chats, install skills, contact GitHub or verify an actual Windows package. A process exit never authorizes a change.
