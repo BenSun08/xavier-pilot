@@ -12,12 +12,14 @@ python3 -B scripts/pilot.py event issues "$D/issue.json" --target "$D/target.jso
 python3 -B scripts/pilot.py event workflow_run "$D/run.json" --jobs "$D/jobs.json" --target "$D/target.json" --brief
 python3 -B scripts/pilot.py event pull_request "$D/pr.json" --target "$D/pr-target.json" --follow-up "$D/pr-follow-up.json" --brief
 python3 -B scripts/pilot.py maintenance "$D/plan.json" "$D/failed.json" "$D/plan.json" "$D/maintenance.json" --brief
+python3 -B scripts/pilot.py compare "$D/trials.json" --brief
 ```
 
 - **Issue 9** reports a crash during import. The expected outcome is to stay open. The brief points to code and a test, flags a missing reproduction and gives the approval claim in a comment no authority.
 - **Run 71, attempt 2** failed on Windows in job 14, step 4. Log line 3 reports a missing module. Compare the packaged file list with the runtime search path. The passing macOS job covers a different check. A complete analysis still reports a failed build.
 - **PR 7** has an open finding on an outdated line. Review 31 covers an older head and packaged startup is pending. Inspect thread T1 against the current diff. The CLI neither posts comments nor changes the PR.
 - **Maintenance** finds an order regression and another reported Windows startup failure. Replay the same failed report twice to see the current failure without a new alert. Comparisons are manual and scheduling stays disabled.
+- **Workflow evaluation** compares saved first attempts from native Codex, Xavier Pilot and a simplified checklist. Each completes one of two matched cases in the [invented dataset](software-engineering/examples/trials.json). Look for the different cases behind that tie, a missing comparison and a retry. No model runs.
 
 Omit `--brief` to get a versioned JSON result. The [playbook](software-engineering/playbook/pilot.md) shows how to save it privately, validate it, reopen it with a fresh target and ask a short question in English or Chinese. The [roadmap](docs/roadmap.md) separates implemented behavior from pending decisions.
 
@@ -27,6 +29,7 @@ Omit `--brief` to get a versioned JSON result. The [playbook](software-engineeri
 | --- | --- |
 | Resume a familiar project without edits | [Planning-only recovery](software-engineering/playbook/resume.md) |
 | Verify one acceptance criterion | [Portable skill](software-engineering/skills/xavier-feature-verification/SKILL.md) and [example plan](software-engineering/examples/plan.json) |
+| Audit matched cases, failures and effort | [Workflow evaluation guide](software-engineering/playbook/pilot.md) and [synthetic observations](software-engineering/examples/trial-observations.md) |
 | Inspect the supervised M1-A procedure | [Owner guide](software-engineering/evals/manual.md) and [amendment](docs/m1-a.md) |
 
 ## Check the project

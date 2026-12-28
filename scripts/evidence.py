@@ -6,6 +6,14 @@ import re
 RESULT_PRIORITY = ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS")
 
 
+def canonical(data):
+    return json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def digest(data):
+    return hashlib.sha256(canonical(data).encode()).hexdigest()
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -90,8 +98,7 @@ def template(plan):
         text(item["expected"], "expected behavior")
         checks.append(dict(id=key, environment=identifier(item["environment"]),
                            result="NOT_VERIFIED", method="", observation="", evidence="", source="none"))
-    canonical = json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()
-    return {**target(plan), "plan_id": hashlib.sha256(canonical).hexdigest(), "checks": checks}
+    return {**target(plan), "plan_id": digest(plan), "checks": checks}
 
 
 def verify(plan, report):

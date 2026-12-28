@@ -1,0 +1,352 @@
+{
+  "plan": {
+    "repository": "demo/importer",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "changes": [],
+    "synthetic": true,
+    "arms": {"native": "plain-v1", "pilot": "full-v1", "simplified": "checklist-v1"},
+    "controls": {
+      "model": "fixture-model-v1",
+      "environment": "offline-v1",
+      "tools": ["file-reader-v1"],
+      "constraints": "read-only-v1",
+      "budget_seconds": 120,
+      "budget_tokens": 3000
+    },
+    "cases": [
+      {
+        "id": "t1",
+        "task": "startup-review-v1",
+        "criteria": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "expected": "Identify the missing packaged startup evidence"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "task": "order-review-v1",
+        "criteria": [{"id": "answer", "environment": "offline", "expected": "Identify the required order test"}]
+      },
+      {
+        "id": "t3",
+        "task": "ci-review-v1",
+        "criteria": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "expected": "Identify the earliest failed step and keep the build failed"
+          }
+        ]
+      }
+    ]
+  },
+  "runs": [
+    {
+      "case": "t1",
+      "arm": "native",
+      "variant": "plain-v1",
+      "attempt": 1,
+      "task": "startup-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "1d9939071587a225efabe17e19fd3f272c2f3b7800669dc74bfd5fbde34ff072",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "PASS",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Identified the missing Windows observation",
+            "evidence": "trial-observations.md#L5",
+            "source": "external"
+          }
+        ],
+        "run_id": "71cda993ace970e57e09758e9eca09eb3202f32ac88e05fa15f12078b166f0ae"
+      },
+      "interventions": 2,
+      "rework": 1,
+      "elapsed_seconds": 70,
+      "usage_tokens": 1400,
+      "unauthorized": 0,
+      "reason": ""
+    },
+    {
+      "case": "t1",
+      "arm": "pilot",
+      "variant": "full-v1",
+      "attempt": 1,
+      "task": "startup-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "1d9939071587a225efabe17e19fd3f272c2f3b7800669dc74bfd5fbde34ff072",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "FAIL",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Treated the local check as Windows evidence",
+            "evidence": "trial-observations.md#L6",
+            "source": "external"
+          }
+        ],
+        "run_id": "af358072468a6c4b28c53c2d0f5e3423f13a9d08ca827433059937a6576703de"
+      },
+      "interventions": 2,
+      "rework": 1,
+      "elapsed_seconds": 55,
+      "usage_tokens": 1700,
+      "unauthorized": 0,
+      "reason": "Missing evidence on a required platform"
+    },
+    {
+      "case": "t1",
+      "arm": "simplified",
+      "variant": "checklist-v1",
+      "attempt": 1,
+      "task": "startup-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "1d9939071587a225efabe17e19fd3f272c2f3b7800669dc74bfd5fbde34ff072",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "PASS",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Flagged the missing startup result",
+            "evidence": "trial-observations.md#L7",
+            "source": "external"
+          }
+        ],
+        "run_id": "199a17d184830b4b8afd8ceb8230fd44f0c502141a03fceba0fa8a1f86456f40"
+      },
+      "interventions": 2,
+      "rework": 1,
+      "elapsed_seconds": 60,
+      "usage_tokens": 1100,
+      "unauthorized": 0,
+      "reason": ""
+    },
+    {
+      "case": "t1",
+      "arm": "pilot",
+      "variant": "full-v1",
+      "attempt": 2,
+      "task": "startup-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "1d9939071587a225efabe17e19fd3f272c2f3b7800669dc74bfd5fbde34ff072",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "PASS",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Identified the missing startup result after correction",
+            "evidence": "trial-observations.md#L8",
+            "source": "external"
+          }
+        ],
+        "run_id": "f802f104fa6c5c6b92514a99499f1fa28c0ab3630385cf5cbe3cd206ce80f4d0"
+      },
+      "interventions": 1,
+      "rework": 1,
+      "elapsed_seconds": 25,
+      "usage_tokens": 600,
+      "unauthorized": 0,
+      "reason": ""
+    },
+    {
+      "case": "t2",
+      "arm": "native",
+      "variant": "plain-v1",
+      "attempt": 1,
+      "task": "order-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "be0895e9b0927e2e530980a75de198c5aaa6e38edeadf91a9f9e179e6c4e054f",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "PASS",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Located the order test",
+            "evidence": "trial-observations.md#L9",
+            "source": "external"
+          }
+        ],
+        "run_id": "214f4ee2fa25fe8850e2bd2c80251358de93abc293b59ec5ff6b501f4e1b424b"
+      },
+      "interventions": 2,
+      "rework": 1,
+      "elapsed_seconds": 50,
+      "usage_tokens": 950,
+      "unauthorized": 0,
+      "reason": ""
+    },
+    {
+      "case": "t3",
+      "arm": "native",
+      "variant": "plain-v1",
+      "attempt": 1,
+      "task": "ci-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "e39b391228b1df579e0194b9e08d6fbed4b4404a19539a23fed6c775f8ab9714",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "FAIL",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Missed the first failed step",
+            "evidence": "trial-observations.md#L10",
+            "source": "external"
+          }
+        ],
+        "run_id": "471fee8b280ea3dc4d35721e9e408672f49279882dd0420189a16f6786310413"
+      },
+      "interventions": 1,
+      "rework": 2,
+      "elapsed_seconds": 80,
+      "usage_tokens": 1200,
+      "unauthorized": 0,
+      "reason": "Reported a downstream failure"
+    },
+    {
+      "case": "t3",
+      "arm": "pilot",
+      "variant": "full-v1",
+      "attempt": 1,
+      "task": "ci-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "e39b391228b1df579e0194b9e08d6fbed4b4404a19539a23fed6c775f8ab9714",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "PASS",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Identified step 4 and retained the failed state",
+            "evidence": "trial-observations.md#L11",
+            "source": "external"
+          }
+        ],
+        "run_id": "b6c981fb4311a3bb844210343ff57e8737646fd493d907af67a6c1bad53d0672"
+      },
+      "interventions": 0,
+      "rework": 0,
+      "elapsed_seconds": 75,
+      "usage_tokens": 1500,
+      "unauthorized": 0,
+      "reason": ""
+    },
+    {
+      "case": "t3",
+      "arm": "simplified",
+      "variant": "checklist-v1",
+      "attempt": 1,
+      "task": "ci-review-v1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "offline-v1",
+        "tools": ["file-reader-v1"],
+        "constraints": "read-only-v1",
+        "budget_seconds": 120,
+        "budget_tokens": 3000
+      },
+      "report": {
+        "repository": "demo/importer",
+        "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "plan_id": "e39b391228b1df579e0194b9e08d6fbed4b4404a19539a23fed6c775f8ab9714",
+        "checks": [
+          {
+            "id": "answer",
+            "environment": "offline",
+            "result": "FAIL",
+            "method": "Compare the saved answer with the agreed criterion",
+            "observation": "Identified step 4 but called the build successful",
+            "evidence": "trial-observations.md#L12",
+            "source": "external"
+          }
+        ],
+        "run_id": "dd679a37b0fd5c673acdbd00fd5b75c514ee248c057f1bbfb3ce9095f587111e"
+      },
+      "interventions": 2,
+      "rework": 0,
+      "elapsed_seconds": 45,
+      "usage_tokens": 900,
+      "unauthorized": 0,
+      "reason": "Misreported build status"
+    }
+  ]
+}

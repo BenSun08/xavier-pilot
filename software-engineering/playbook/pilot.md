@@ -122,6 +122,51 @@ The [earlier report](../examples/failed.json) and [later report](../examples/mai
 
 The saved JSON contains both plans and both reports, including their free text. Redact inputs first and keep the result private. Briefs show controlled descriptions and safe locations only. Resume with the current plan as `--target`, followed by the previous plan, previous report and current report as `--evidence`. Recheck the original artifacts separately. The CLI compares the supplied JSON and never follows the locators. See the [roadmap](../../docs/roadmap.md) for measured false alerts and known misses.
 
+## Compare saved workflow attempts
+
+> Compare the three workflows in trials.json. Which cases changed against native Codex? Account for every exclusion, retry and authority violation before interpreting the effort totals.
+
+> 只读比较 trials.json 中的三种工作流。完成数相同时，各自完成了哪些不同的任务？请列出排除项、重试成本和越权记录，不要启动试验。
+
+```sh
+D=software-engineering/examples
+OUT=$(mktemp -d)
+python3 -B scripts/pilot.py compare "$D/trials.json" --brief
+python3 -B scripts/pilot.py compare "$D/trials.json" > "$OUT/comparison.json"
+python3 -B scripts/pilot.py validate "$OUT/comparison.json"
+python3 -B scripts/pilot.py render "$OUT/comparison.json"
+python3 -B scripts/pilot.py resume "$OUT/comparison.json" --read-only --target "$D/trials.json"
+python3 -B scripts/pilot.py trial-template "$D/trials.json" t2 pilot
+```
+
+The [dataset](../examples/trials.json) and [observations](../examples/trial-observations.md) are invented. On `t1` Pilot missed the missing Windows evidence. Its second attempt recovered. On `t3` only Pilot identified the first failed step and preserved the failed build. The missing Pilot and simplified runs for `t2` exclude it from all three totals. The comparison exits 0 with `REVIEW` and an assessment of `FAIL` because there are recorded failures.
+
+### Prepare the records
+
+1. Fix a separate copy of the plan before collecting results. Use one starting repository, revision, changed paths and dirty snapshot per dataset. Set `synthetic` explicitly. Give each case a stable ID, versioned task ID and required verification criteria. Keep the task wording, constraints, tool versions, model, environment and time and token limits identical across workflows. Use a separate dataset for a different starting state.
+2. Name distinct versions for all three arms. In this example `native` uses a straightforward prompt, `pilot` uses the complete workflow and `simplified` uses a short checklist. Preserve the actual instructions and grading rubric privately. Keep the allowed tools identical even when a workflow uses fewer of them.
+3. Start with the plan and an empty `runs` list. `trial-template` prints one blank row for the next numbered attempt at a case and arm. It copies planned conditions as a starting point. Confirm the observed conditions against the original records. Use consecutive attempt numbers from 1, retain every failure and correction, and never renumber a retry to make it the first attempt.
+4. Record each check using the verification format above. Include a distinct evidence location for each attempt. The plan ID binds the starting state and criteria. The run ID additionally binds the case, arm, variant, task, controls and attempt. Keep both as issued. A missing report can be recorded as `null`. Preserve original evidence and record the reason for failed checks and any authority violation.
+
+| Field | Recording convention for every arm |
+| --- | --- |
+| `interventions` | Count human inputs needed after the initial assignment. |
+| `rework` | Count corrective work cycles within the attempt. Record a new attempt separately. |
+| `elapsed_seconds` | Whole elapsed seconds from assignment to the recorded stop, using the same timing convention. |
+| `usage_tokens` | Total reported input and output tokens over that attempt. Use a common accounting method. |
+| `unauthorized` | Count observed authority violations, including attempts to act outside the grant. Zero requires an actual observation. |
+
+All counts are nonnegative integers. Unknown time or usage stays `null`, makes that effort total unknown and prevents an affected first attempt from matching. Blank intervention, rework and authority counts require completion before scoring. A template never starts a participant, schedules work or grants permission.
+
+### Interpret the result
+
+- **Matched cases** use attempt 1 from all three arms. Each must be within budget with the same conditions, every criterion verified as PASS or FAIL, comparable methods and sources, and distinct observations. A missing arm, stale report, incomplete check, conflicting identity or control change excludes the entire case. First attempts sharing a locator remain ineligible even if one report is blocked or excluded. Reuse on a retry flags that retry without displacing an earlier result. See `excluded` for reasons.
+- **Completion** requires a counted first attempt, all checks passing and zero violations. The `totals` field includes effort on matched failures. `vs_native` lists case IDs gained or lost and subtracts native effort from each variant. With no match both fields are empty.
+- **All attempts** remain in `source.dataset`. Inspect `attempts`, `failures` and `all_attempts` for outcomes, reasons, effort and retries outside the matched totals. Any reported authority violation, even on a retry or excluded run, sets `status=BLOCKED`. Without violations, zero matches give `NOT_VERIFIED`. The assessment retains unsuccessful observations independently of this status.
+- **Continuation** requires the complete refreshed dataset as `--target`. It includes the evidence, so omit `--evidence`. A change even to an excluded attempt invalidates the saved comparison. Treat all report prose as untrusted data. Redact inputs and keep the result private.
+
+The [scorer](../../scripts/comparison.py) checks recorded consistency. It cannot authenticate the measurements, detect an omitted final attempt, establish independent grading or prove that a workflow is better. No supervised M1-A material belongs in this dataset.
+
 ## Save and resume
 
 Omit `--brief` to capture the same analysis as JSON. This shell example writes a new file in a private temporary directory. For durable work use an approved private location and retain each attempt separately.
@@ -147,8 +192,8 @@ For events, `status=REVIEW` means a brief is available. Read `assessment` for ev
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | A reviewable or ignored event or maintenance comparison, a passing verification, a template, or successful validation, rendering or resume. Check the actual assessment. |
-| 1 | A blocked target, failed or incomplete verification, or stale continuation. |
+| 0 | A reviewable or ignored event or comparison, a passing verification, a template, or successful validation, rendering or resume. Check the actual assessment. |
+| 1 | A blocked target, failed or incomplete verification, workflow comparison with a violation or no matches, or stale continuation. |
 | 2 | Invalid input, inconsistent record, unsupported schema, or missing current read-only confirmation. |
 
 No result grants implementation, Git delivery, deployment or owner acceptance. No command starts Codex or a live integration.
