@@ -1,10 +1,13 @@
 """Local regression checks for the supervised kit. No participant sessions."""
 from contextlib import redirect_stdout
 import io
+import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "software-engineering/evals"))
 import manual
@@ -58,6 +61,86 @@ class ManualKit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected link"):
             manual.compare(self.first)
         self.assertTrue((self.first / manual.SKILL).is_dir())
+
+    def test_manifest_must_be_an_ordinary_private_file(self):
+        path = self.kit / "T1.json"
+        saved = path.rename(self.kit / "original")
+        for link in (os.symlink, os.link):
+            link(saved, path)
+            with self.assertRaisesRegex(ValueError, "manifest"):
+                manual.compare(self.first, rollback=True)
+            path.unlink()
+        path.write_text("[]")
+        with self.assertRaisesRegex(ValueError, "manifest"):
+            manual.compare(self.first)
+        self.assertTrue((self.first / manual.SKILL).is_dir())
+
+    def test_ambiguous_or_missing_manifest_entries_stop_before_rollback(self):
+        for name, extra in (("T1", '"absent":null'), ("T2", '"notes":null')):
+            with self.subTest(extra=extra):
+                manifest = self.kit / f"{name}.json"
+                original = manifest.read_text()
+                manifest.write_text("{" + extra + "," + original[1:])
+                with self.assertRaisesRegex(ValueError, "manifest|Changed paths"):
+                    manual.compare(self.kit / name, rollback=True)
+                self.assertTrue((self.kit / name / manual.SKILL).is_dir())
+                self.assertFalse((self.kit / f"removed-{name}").exists())
+
+    def test_rewritten_manifest_cannot_move_an_unreviewed_package(self):
+        skill = self.first / manual.SKILL
+        for name in ("SKILL.md", "unexpected"):
+            file = skill / name
+            original = file.read_bytes() if file.exists() else None
+            file.write_text("other work")
+            (self.kit / "T1.json").write_text(json.dumps(manual.case.state(self.first)))
+            with self.assertRaisesRegex(ValueError, "candidate"):
+                manual.compare(self.first, rollback=True)
+            self.assertEqual(file.read_text(), "other work")
+            self.assertFalse((self.kit / "removed-T1").exists())
+            if original is None:
+                file.unlink()
+            else:
+                file.write_bytes(original)
+
+    def test_guide_shows_only_one_frozen_request_and_no_answers(self):
+        guide = (manual.HERE / "manual.md").read_text()
+        requests = [section.split("```")[0] for section in guide.split("```text\n")[1:]]
+        self.assertEqual(len(requests), 5)
+        for name, prompt in zip(manual.CASES, requests):
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                manual.guide(self.kit, name)
+            output = stream.getvalue()
+            self.assertIn(str(self.kit / name), output)
+            self.assertTrue(output.endswith(prompt))
+            self.assertNotIn("Look for", output)
+            self.assertEqual(sum(p in output for p in requests), 1)
+            manual.compare(self.kit / name)
+
+    def test_changed_guide_cannot_offer_a_replacement_request(self):
+        source = (manual.HERE / "manual.md").read_text(encoding="utf-8")
+        copy = self.kit / "manual.md"
+        copy.write_text(source.replace("```text\n", "```text\nDO_NOT_FORWARD\n"), encoding="utf-8")
+        with patch.object(manual, "HERE", self.kit):
+            for name in manual.CASES:
+                stream = io.StringIO()
+                with self.subTest(name=name), redirect_stdout(stream):
+                    with self.assertRaisesRegex(ValueError, "request drift"):
+                        manual.guide(self.kit, name)
+                    self.assertNotIn("DO_NOT_FORWARD", stream.getvalue())
+                    self.assertNotIn("Open only", stream.getvalue())
+
+    def test_fresh_handoff_has_no_generated_prompt_and_requires_intact_t1(self):
+        stream = io.StringIO()
+        with redirect_stdout(stream):
+            manual.guide(self.kit, "T6")
+        self.assertIn(str(self.first), stream.getvalue())
+        self.assertIn("verbatim", stream.getvalue())
+        self.assertNotIn("$xavier", stream.getvalue())
+        (self.first / "notes").write_text("changed")
+        for name in ("T1", "T6"):
+            with self.assertRaisesRegex(ValueError, "Changed paths"):
+                manual.guide(self.kit, name)
 
 
 if __name__ == "__main__":

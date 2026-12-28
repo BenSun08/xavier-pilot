@@ -2,4 +2,6 @@
 
 Choose the [recovery playbook](playbook/resume.md) for familiar-project planning. Use the [engineering playbook](playbook/pilot.md) for the independent [verification skill](skills/xavier-feature-verification/SKILL.md), saved Issues, failed workflows, PR follow-up, maintenance comparisons, matched workflow evaluation and read-only handoffs. The [roadmap](../docs/roadmap.md) records current scope.
 
+The [M7 study guide](evals/m7/README.md) explains how to inspect the frozen comparison without collecting responses. Its independent grading key and empty plan are separate from earlier examples and supervised evaluation.
+
 The [recovery workflow](workflows/recovery.md) owns its policy. Keep its reviewed reference identical and run `python3 -B scripts/check_m1a.py`. The [six supervised chats](evals/manual.md) and [owner amendment](../docs/m1-a.md) supersede earlier trial instructions for this slice. Preserve [frozen cases](evals/cases.md) and private evidence separately.
