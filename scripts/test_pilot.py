@@ -1,9 +1,15 @@
 """Synthetic local inputs only. No model, service, or project execution."""
 import copy
 import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
+import pilot
+import handoff
 from evidence import template, verify
 from github_events import event
 
@@ -125,9 +131,18 @@ class Verification(unittest.TestCase):
         out = verify(PLAN, data)
         self.assertEqual(out["status"], "FAIL")
         self.assertEqual(out["checks"][1]["result"], "BLOCKED")
+        self.assertIn("owner", pilot.brief(out))
+        self.assertNotIn("SECRET", pilot.brief(out))
 
 
 class Routing(unittest.TestCase):
+    def test_incomplete_independent_scope_is_not_current(self):
+        for payload in (None, 1, [], "bad"):
+            with self.assertRaises(ValueError):
+                handoff.analyze("issues", payload, TARGET)
+        with self.assertRaises(ValueError):
+            handoff.analyze("workflow_run", run(), dict(TARGET, changes=[]), jobs())
+
     def test_unrelated_or_contradictory_jobs_do_not_supply_a_peer(self):
         for change in ({"tested_sha": "b" * 40}, {"conclusion": "success"},
                        {"repository": {"full_name": "other/project"}}):
@@ -225,6 +240,27 @@ class Routing(unittest.TestCase):
             for kind, data in (("issues", issue()), ("workflow_run", run())):
                 event(kind, data, TARGET)
             verify(PLAN, complete())
+
+
+class Command(unittest.TestCase):
+    def test_invalid_json_is_rejected_without_echo(self):
+        for value in ('{"secret":"SECRET","secret":null}', '{"bad":NaN}', '{"bad":1e999}',
+                      '[]', '{"bad":'):
+            with self.assertRaises(ValueError):
+                pilot.parse(value)
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            command = [sys.executable, "-B", str(Path(pilot.__file__).resolve())]
+            files = Path(tmp)
+            (files / "p").write_text(json.dumps(PLAN))
+            for data, code in ((complete(), 0), (template(PLAN), 1), ({}, 2)):
+                (files / "o").write_text(json.dumps(data))
+                result = subprocess.run(command + ["verify", "p", "o"], cwd=tmp,
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+            self.assertEqual(set(files.iterdir()), {files / "p", files / "o"})
 
 
 if __name__ == "__main__":
