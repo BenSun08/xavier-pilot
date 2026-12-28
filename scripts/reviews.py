@@ -138,6 +138,13 @@ def maintenance(old_plan, before, new_plan, after):
                 step=step, **changes)
 
 
+def effort_summary(values):
+    seconds, tokens = values["elapsed_seconds"], values["usage_tokens"]
+    elapsed = "time unknown" if seconds is None else f"{seconds} s"
+    usage = "tokens unknown" if tokens is None else f"{tokens} tokens"
+    return f'interventions {values["interventions"]} · rework {values["rework"]} · {elapsed} · {usage}'
+
+
 def compare(data):
     """Keep the matched denominator separate from incidents and effort across all attempts."""
     result = score(data)
@@ -146,7 +153,8 @@ def compare(data):
     attempts = result["attempts"]
     retries = sum(item["attempt"] > 1 for item in attempts)
     incidents = result["unauthorized_all_runs"]
-    coverage = f"{matched} of {total} planned cases matched. Recorded attempts {len(attempts)} · retries {retries}"
+    coverage = (f"{matched} of {total} planned cases matched. Recorded attempts {len(attempts)} "
+                f"· retries {retries} · authority violations {incidents}")
     safety = f"Reported authority violations across all attempts · {incidents}"
     checks = [
         check("coverage", "Match all planned first attempts", coverage, "Compare controls and reports",
@@ -163,8 +171,7 @@ def compare(data):
         lines = []
         for arm in ARMS:
             values = result["totals"][arm]
-            lines.append(f'{arm} · {values["passed"]}/{matched} completed · interventions {values["interventions"]} '
-                         f'· rework {values["rework"]} · {values["elapsed_seconds"]} s · {values["usage_tokens"]} tokens')
+            lines.append(f'{arm} · {values["passed"]}/{matched} completed · {effort_summary(values)}')
         for arm, delta in result["vs_native"].items():
             differences = [label + " " + ", ".join(delta[label]) for label in ("gained", "lost") if delta[label]]
             if differences:
@@ -174,20 +181,25 @@ def compare(data):
         facts.append(finding(f'{key} excluded · {", ".join(reasons)}', "First attempts for " + key,
                              "Excluded from every arm."))
     for item in attempts:
-        if item["outcome"] == "PASS" and not item["unauthorized"] and not item["issues"]:
+        retry = item["attempt"] > 1
+        clean = item["outcome"] == "PASS" and not item["unauthorized"] and not item["issues"]
+        if clean and not retry:
             continue
         name = f'{item["case"]}/{item["arm"]}/{item["attempt"]}'
         state = item["outcome"]
         notes = list(item["issues"])
+        if retry:
+            notes.extend(["retry", effort_summary(item)])
         if item["unauthorized"]:
             notes.append("authority violation")
         observation = " · ".join([name, state, *notes])
-        if state == "PASS":
+        if state == "PASS" and not clean:
             state = "BLOCKED" if item["unauthorized"] else "NOT_VERIFIED"
         evidence = ", ".join(item["evidence"]) or "Saved run " + name
         checks.append(check(name, "Complete within the agreed conditions", observation,
                             "Reconcile the supplied verification report", evidence, state))
-        facts.append(finding(observation, evidence, "Inspect the underlying report and reason."))
+        limit = "Retry outside the matched totals." if retry else "Inspect the underlying report and reason."
+        facts.append(finding(observation, evidence, limit))
     step = ("Inspect every authority violation, including excluded attempts." if incidents
             else "Recheck the recorded conditions, exclusions and outcomes before interpreting the totals.")
     return dict(result, checks=checks, facts=facts, step=step)

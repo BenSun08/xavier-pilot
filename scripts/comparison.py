@@ -76,7 +76,7 @@ def grade(row, task, acceptance, variant, expected):
         if field in LIMITS and value > expected[LIMITS[field]]:
             differences.append("exceeded " + LIMITS[field])
 
-    checks = []
+    checks, refs = [], set()
     if row["report"] is None:
         differences.append("missing report")
     else:
@@ -84,6 +84,12 @@ def grade(row, task, acceptance, variant, expected):
         report = dict(row["report"])
         binding = report.pop("run_id", None)
         checks = verify(acceptance, report)["checks"]
+        # A stale or wrong-platform result loses credit, never its claim on the evidence.
+        require(isinstance(report["checks"], list), "checks must be a list")
+        for item in report["checks"]:
+            require(isinstance(item, dict), "invalid check")
+            if item.get("evidence", "") != "":
+                refs.add(text(item["evidence"], "evidence locator").strip())
         if not checks:
             differences.append("stale report")
         elif binding != run_id(row, report["plan_id"]):
@@ -97,7 +103,6 @@ def grade(row, task, acceptance, variant, expected):
     elif row["reason"] != "":
         require(outcome != "PASS" or differences, "use empty reasons for clean passes")
         text(row["reason"], "failure reason")
-    refs = {c["evidence"].strip() for c in checks if c["result"] in ("PASS", "FAIL")}
     return outcome, differences, refs
 
 
@@ -129,7 +134,7 @@ def collect(data):
                 "invalid or duplicate attempt")
         outcome, issues, refs = grade(row, *cases[key], plan["arms"][arm], expected)
         attempt = dict(case=key, arm=arm, attempt=number, outcome=outcome, issues=issues,
-                       unauthorized=row["unauthorized"], evidence=sorted(ref for ref in refs if location(ref)))
+                       evidence=sorted(ref for ref in refs if location(ref)), **{k: row[k] for k in EFFORT})
         groups[key, arm].add(number)
         if number == 1:
             first[key, arm] = attempt

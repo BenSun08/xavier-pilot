@@ -39,7 +39,7 @@ Run `python3 -B scripts/pilot.py compare software-engineering/examples/trials.js
 | Pilot | 1/2 | 2 | 1 | 130 | 3,200 | 0 |
 | Simplified | 1/2 | 4 | 1 | 105 | 2,000 | 0 |
 
-Pilot missed the evidence gap on `t1`. Native missed the earliest failed step on `t3` and the simplified answer misreported build status. Pilot's retry consumed 25 seconds and 600 tokens, retained in the all-attempt totals. These [invented outcomes](../software-engineering/examples/trial-observations.md) exercise the scoring rules only. No participants or models were measured.
+Pilot missed the evidence gap on `t1`. Native missed the earliest failed step on `t3` and the simplified answer misreported build status. Pilot's retry consumed 25 seconds and 600 tokens, retained in the all-attempt totals and brief. Independent review found that excluding an observation could free its evidence locator for another case. The scorer now checks submitted locators even on stale, blocked or wrong-platform first attempts. These [invented outcomes](../software-engineering/examples/trial-observations.md) exercise the scoring rules only. No participants or models were measured.
 
 ## M5 reconciliation and verification · 2026-12-28
 

@@ -157,6 +157,7 @@ class Comparison(LocalCommand):
         self.assertEqual(result["all_attempts"]["pilot"]["retries"], 2)
         self.assertIsNone(result["all_attempts"]["pilot"]["usage_tokens"])
         self.assertTrue(any(a["attempt"] == 3 and a["outcome"] == "NOT_VERIFIED" for a in result["failures"]))
+        self.assertIn("time unknown · tokens unknown", handoff.render(handoff.comparison(data)))
 
     def test_first_attempt_cannot_be_replaced_by_a_better_retry(self):
         data = self.sample()
@@ -255,6 +256,31 @@ class Comparison(LocalCommand):
         self.assertIn("reused evidence", retry["issues"])
         self.assertFalse(retry["counted"] or retry["completed"])
 
+    def test_excluded_first_attempts_still_reserve_submitted_evidence(self):
+        for change in ("wrong platform", "blocked", "pending", "stale", "wrong attempt"):
+            data = self.sample()
+            other = data["runs"][4]["report"]
+            observation = other["checks"][0]
+            data["runs"][0]["report"]["checks"][0]["evidence"] = " " + observation["evidence"]
+            if change == "wrong platform":
+                observation["environment"] = "wrong"
+            elif change == "blocked":
+                observation["result"] = "BLOCKED"
+            elif change == "pending":
+                observation["result"] = "NOT_VERIFIED"
+            elif change == "stale":
+                other["revision"] = "b" * 40
+            else:
+                other["run_id"] = "f" * 64
+            with self.subTest(change=change):
+                result = handoff.comparison(data)
+                self.assertEqual(result["matched"], ["t3"])
+                self.assertIn("native reused evidence", result["excluded"]["t1"])
+                self.assertIn("native reused evidence", result["excluded"]["t2"])
+                self.assertEqual(result["totals"]["native"]["passed"], 0)
+                self.assertEqual(handoff.validate(result), result)
+                self.assertTrue(handoff.matches(result, data))
+
     def test_blocked_and_unknown_reports_do_not_hide_excluded_incidents(self):
         data = self.one_case()
         data["runs"][0].update(report=None, reason="Unavailable")
@@ -282,6 +308,8 @@ class Comparison(LocalCommand):
         self.assertIn("trial-observations.md#L6", brief)
         self.assertIn("gained t3", brief)
         self.assertIn("lost t1", brief)
+        self.assertIn("authority violations 0", brief)
+        self.assertIn("t1/pilot/2 · PASS · retry · interventions 1 · rework 1 · 25 s · 600 tokens", brief)
         self.assertIn("No authority transfers", brief)
         resume = ("resume", "saved.json", "--target", "trials.json")
         self.cli(*resume, code=2)
