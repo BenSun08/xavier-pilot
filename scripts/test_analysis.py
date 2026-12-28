@@ -252,6 +252,20 @@ class Analysis(LocalCommand):
                     self.save("saved.json", saved)
                     self.assertEqual(self.cli("validate", "saved.json"), saved)
 
+    def test_unrecognized_python_chain_cannot_promote_a_later_exception(self):
+        page = self.read("jobs.json")
+        step = page["jobs"][0]["steps"][0]
+        for separator in ("During handling of the above exception, another exception occurred:",
+                          "The above exception was the direct cause of the following exception:"):
+            step["log"] = ["StopIteration", separator, "Traceback (most recent call last):",
+                           "ModuleNotFoundError: No module named 'later'"]
+            self.save("jobs.json", page)
+            with self.subTest(separator=separator):
+                out = self.cli(*CI)
+                self.assertEqual(out["assessment"], "NOT_VERIFIED")
+                self.assertEqual(out["build"], "FAIL")
+                self.assertNotIn("ModuleNotFoundError", str(out))
+
     def test_step_cannot_claim_an_unrelated_comparison_or_revision(self):
         page = self.read("jobs.json")
         job, peer = page["jobs"]

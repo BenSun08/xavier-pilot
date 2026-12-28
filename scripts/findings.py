@@ -10,7 +10,11 @@ ERRORS = ("ModuleNotFoundError", "ImportError", "FileNotFoundError", "Permission
           "AssertionError", "TypeError", "ValueError", "RuntimeError", "OSError", "SyntaxError")
 TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\s+")
 ERROR = re.compile(r"(" + "|".join(ERRORS) + r")(?::.*)?")
-OTHER_EXCEPTION = re.compile(r"[\w.]*(?:Error|Exception)(?::.*)?", re.ASCII)
+EXCEPTION_LINE = re.compile(r"[\w.]*(?:Error|Exception)(?::.*)?", re.ASCII)
+CHAIN_BOUNDARIES = {
+    "During handling of the above exception, another exception occurred:",
+    "The above exception was the direct cause of the following exception:",
+}
 MODULE = re.compile(r"ModuleNotFoundError: No module named '([a-zA-Z_]\w{0,79})'", re.ASCII)
 FRAME = re.compile(r'File "([^"]+)", line ([1-9][0-9]*)(?:, in .*)?')
 LOCATION = re.compile(r"(?:[\w.-]+/)*[\w.-]+\.[A-Za-z0-9]+#L[1-9][0-9]{0,8}", re.ASCII)
@@ -71,10 +75,10 @@ def first_failure(lines):
             module = MODULE.fullmatch(line)
             failure = dict(line=index, error=match[1], module=module[1] if module else None,
                            frame=frame, downstream=[])
-        elif failure is None and OTHER_EXCEPTION.fullmatch(line):
+        elif failure is None and (line in CHAIN_BOUNDARIES or EXCEPTION_LINE.fullmatch(line)):
             # A later recognized error cannot explain an earlier unsupported one.
             return None
-        elif failure and (OTHER_EXCEPTION.fullmatch(line) or line.startswith("Process completed with exit code")):
+        elif failure and (EXCEPTION_LINE.fullmatch(line) or line.startswith("Process completed with exit code")):
             failure["downstream"].append(index)
     return failure
 
