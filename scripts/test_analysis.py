@@ -103,6 +103,22 @@ class Analysis(LocalCommand):
         self.assertNotIn("importer.py", unknown)
         self.assertNotIn("https://", unknown)
 
+    def test_absence_or_free_text_does_not_establish_reproduction_steps(self):
+        data = self.read("issue.json")
+        original = data["issue"]["body"]
+        for value in ("not provided", "No steps", "Cannot reproduce", "unavailable.", "touch proof"):
+            data["issue"]["body"] = original + "\nReproduction: " + value
+            self.save("issue.json", data)
+            with self.subTest(value=value):
+                out = self.cli(*ISSUE, "--brief")
+                self.assertIn("NOT_VERIFIED", out)
+                if value == "touch proof":
+                    self.assertIn("field", out)
+                    self.assertNotIn(value, out)
+                else:
+                    self.assertIn("Missing reproduction", out)
+                self.assertNotIn("Reproduction supplied", out)
+
     def test_ci_reports_primary_error_and_cascade_separately(self):
         out = self.cli(*CI)
         self.assertEqual(out["workflow"], "diagnose")
@@ -185,6 +201,27 @@ class Analysis(LocalCommand):
         self.assertIn("unit-order", out)
         self.assertIn("packaged-startup", out)
 
+    def test_chained_errors_do_not_reuse_frames_or_hide_an_unknown_first_error(self):
+        page = self.read("jobs.json")
+        step = page["jobs"][0]["steps"][0]
+        trace = "Traceback (most recent call last):"
+        for previous in ("KeyError: earlier", "UnknownProviderError: earlier", ""):
+            step["log"] = [trace, '  File "first.py", line 15, in main', previous, trace,
+                           "ModuleNotFoundError: No module named 'later'"]
+            self.save("jobs.json", page)
+            with self.subTest(previous=previous):
+                out = self.cli(*CI)
+                failure = out["source"]["jobs"][0]["failure"]
+                if previous.startswith("KeyError"):
+                    self.assertEqual(failure["error"], "KeyError")
+                    self.assertEqual(failure["frame"], "first.py#L15")
+                    self.assertEqual(failure["downstream"], [5])
+                elif previous:
+                    self.assertEqual(out["assessment"], "NOT_VERIFIED")
+                    self.assertIsNone(failure)
+                else:
+                    self.assertIsNone(failure["frame"])
+
     def test_a_failed_step_in_a_passing_job_is_not_a_successful_peer(self):
         page = self.read("jobs.json")
         page["jobs"][1]["steps"][0]["conclusion"] = "failure"
@@ -192,6 +229,41 @@ class Analysis(LocalCommand):
         out = self.cli(*CI, code=1)
         self.assertEqual(out["status"], "BLOCKED")
         self.assertNotIn("successful_jobs", out["source"])
+
+    def test_earlier_ambiguous_step_cannot_promote_a_later_error(self):
+        page = self.read("jobs.json")
+        steps = page["jobs"][0]["steps"]
+        earlier = dict(number=3, status="completed", log=["PermissionError: earlier"])
+        steps.append(earlier)  # Array position is not step order.
+        for conclusion in ("absent", None, "timed_out", "unsupported", "success", "skipped"):
+            if conclusion != "absent":
+                earlier["conclusion"] = conclusion
+            self.save("jobs.json", page)
+            with self.subTest(conclusion=conclusion):
+                saved = self.cli(*CI)
+                self.assertEqual(saved["build"], "FAIL")
+                if conclusion in ("success", "skipped"):
+                    self.assertEqual(saved["assessment"], "PASS")
+                    self.assertIn("log#L3", str(saved["findings"]))
+                else:
+                    self.assertEqual(saved["assessment"], "NOT_VERIFIED")
+                    self.assertIn("step 3", str(saved["gaps"]))
+                    self.assertNotIn("ModuleNotFoundError", str(saved))
+                    self.save("saved.json", saved)
+                    self.assertEqual(self.cli("validate", "saved.json"), saved)
+
+    def test_step_cannot_claim_an_unrelated_comparison_or_revision(self):
+        page = self.read("jobs.json")
+        job, peer = page["jobs"]
+        peer["check"] = job["check"]
+        original = peer["steps"][0]
+        for change in ({"check": "unit-order"}, {"revision": "b" * 40}):
+            with self.subTest(change=change):
+                peer["steps"][0] = dict(original, **change)
+                self.save("jobs.json", page)
+                out = self.cli(*CI, code=1)
+                self.assertEqual(out["status"], "BLOCKED")
+                self.assertNotIn("Comparable peer", str(out))
 
     def test_wrong_run_attempt_revision_or_workspace(self):
         original = self.read("target.json")

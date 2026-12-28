@@ -26,7 +26,8 @@ def matches_run(data, source):
     for key in ("repository", "head_repository"):
         if key in data and (not data[key] or repo(obj(data[key]).get("full_name")) != source["repository"]):
             return False
-    return (all(revision(data[key]) == source["revision"] for key in ("head_sha", "tested_sha") if key in data)
+    return (all(revision(data[key]) == source["revision"]
+                for key in ("head_sha", "tested_sha", "revision") if key in data)
             and ("run_id" not in data or number(data["run_id"]) == source["run"])
             and ("run_attempt" not in data or number(data["run_attempt"]) == source["attempt"]))
 
@@ -54,20 +55,26 @@ def job_evidence(page, source, gaps):
         require(job.get("status", "completed") == "completed", "inconsistent job status")
         steps = job.get("steps", [])
         require(isinstance(steps, list), "invalid steps")
-        seen_steps, failed_steps = set(), []
+        seen_steps, failed_steps, unknown_steps = set(), [], []
         for step in steps:
             index = number(obj(step).get("number"))
             if (not matches_run(step, source) or number(step.get("job_id", job_id)) != job_id
-                    or step.get("platform", job.get("platform")) != job.get("platform")):
+                    or any(step.get(key, job.get(key)) != job.get(key) for key in ("platform", "check"))):
                 return "Step does not match its job or run"
             require(index not in seen_steps, "duplicate step")
             seen_steps.add(index)
             require(step.get("status", "completed") == "completed", "inconsistent step status")
             if step.get("conclusion") == "failure":
                 failed_steps.append(index)
-        if job.get("conclusion") == "success":
-            if failed_steps:
-                return "Successful job contains a failing step"
+            elif step.get("conclusion") not in ("success", "skipped"):
+                unknown_steps.append(index)
+        if job.get("conclusion") == "success" and failed_steps:
+            return "Successful job contains a failing step"
+        if unknown_steps and (not failed_steps or min(unknown_steps) < min(failed_steps)):
+            index = min(unknown_steps)
+            gaps.append(f"Job {job_id} excluded because step {index} has no reliable outcome")
+            excluded.append({"id": job_id, "reason": "unknown step outcome", "step": index})
+        elif job.get("conclusion") == "success":
             successful.append(job_id)
         elif job.get("conclusion") == "failure":
             if not failed_steps:

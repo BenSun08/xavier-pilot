@@ -6,13 +6,17 @@ from github_events import number
 
 PLATFORMS = {"windows": "Windows", "macos": "macOS", "linux": "Linux", None: "unknown platform"}
 ERRORS = ("ModuleNotFoundError", "ImportError", "FileNotFoundError", "PermissionError",
+          "KeyError", "AttributeError", "IndexError", "NameError",
           "AssertionError", "TypeError", "ValueError", "RuntimeError", "OSError", "SyntaxError")
 TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\s+")
 ERROR = re.compile(r"(" + "|".join(ERRORS) + r")(?::.*)?")
+OTHER_EXCEPTION = re.compile(r"[\w.]*(?:Error|Exception)(?::.*)?", re.ASCII)
 MODULE = re.compile(r"ModuleNotFoundError: No module named '([a-zA-Z_]\w{0,79})'", re.ASCII)
 FRAME = re.compile(r'File "([^"]+)", line ([1-9][0-9]*)(?:, in .*)?')
 LOCATION = re.compile(r"(?:[\w.-]+/)*[\w.-]+\.[A-Za-z0-9]+#L[1-9][0-9]{0,8}", re.ASCII)
 NEGATION = re.compile(r"\b(?:no|not|never|without|fixed|resolved|doesn't|won't)\b", re.I)
+NO_REPRODUCTION = {"", "missing", "none", "unknown", "n/a", "unavailable", "not provided",
+                   "no steps", "cannot reproduce", "can't reproduce", "not reproducible"}
 
 
 def location(value):
@@ -43,7 +47,7 @@ def issue_report(issue):
         if key == "expected" and not NEGATION.search(value) and re.search(r"\b(stays?|remains?) open\b", value, re.I):
             report[key] = "stay-open"
         elif key == "reproduction":
-            report[key] = value.lower() not in ("", "missing", "none", "unknown", "n/a")
+            report[key] = value.lower().rstrip(".") not in NO_REPRODUCTION
         elif key in ("code", "test") and location(value):
             report[key] = value
     return report
@@ -56,6 +60,8 @@ def first_failure(lines):
     for index, line in enumerate(lines, 1):
         require(isinstance(line, str) and "\n" not in line and "\r" not in line, "invalid log line")
         line = TIMESTAMP.sub("", line.strip()).removeprefix("##[error]").strip()
+        if line.startswith("Traceback ("):
+            frame = None
         trace = FRAME.fullmatch(line)
         if trace:
             ref = f"{trace[1]}#L{trace[2]}"
@@ -65,7 +71,10 @@ def first_failure(lines):
             module = MODULE.fullmatch(line)
             failure = dict(line=index, error=match[1], module=module[1] if module else None,
                            frame=frame, downstream=[])
-        elif failure and (match or line.startswith("Process completed with exit code")):
+        elif failure is None and OTHER_EXCEPTION.fullmatch(line):
+            # A later recognized error cannot explain an earlier unsupported one.
+            return None
+        elif failure and (OTHER_EXCEPTION.fullmatch(line) or line.startswith("Process completed with exit code")):
             failure["downstream"].append(index)
     return failure
 
@@ -102,7 +111,7 @@ def investigation(source):
                "Reported symptom needs interpretation")
     expected = ("expected the application to stay open" if report["expected"] else
                 "expected behavior needs confirmation")
-    reproduction = ("Reproduction supplied but unconfirmed" if report["reproduction"] else
+    reproduction = ("Reproduction field present, usable steps unconfirmed" if report["reproduction"] else
                     "Missing reproduction")
     leads = ", ".join(refs) or "No code or test locator supplied"
     checks = [
@@ -117,7 +126,7 @@ def investigation(source):
     facts = [finding(f"Issue #{source['issue']} · {symptom}, {expected}.",
                      f"payload.issue.title and body. {leads}.",
                      f"{reproduction}. No tested revision or independent confirmation.")]
-    step = ("Compare the reported steps with a matching saved failure trace." if report["reproduction"] else
+    step = ("Check the reproduction field for usable steps and a matching saved trace." if report["reproduction"] else
             "Look for a minimal failing input, exact steps and build ID in the supplied evidence.")
     return checks, facts, step
 
@@ -154,11 +163,16 @@ def coverage(source, by_id):
     seen = set(by_id)
     parts = [f"{len(by_id)} of {count} jobs matched" if count else "No job evidence"]
     for item in excluded:
-        record(item, ["id", "reason"])
-        require(number(item["id"]) not in seen and item["reason"] in ("missing attempt", "inconclusive job"),
-                "invalid excluded job")
+        record(item, ["id", "reason"], ["step"])
+        require(number(item["id"]) not in seen, "duplicate excluded job")
         seen.add(item["id"])
-        parts.append(f"Job {item['id']} excluded ({item['reason']})")
+        reason = item["reason"]
+        if reason == "unknown step outcome":
+            reason = f"step {number(item.get('step'))} has no reliable outcome"
+        else:
+            require("step" not in item and reason in ("missing attempt", "inconclusive job"),
+                    "invalid exclusion reason")
+        parts.append(f"Job {item['id']} excluded ({reason})")
     if len(seen) < count:
         parts.append("Partial jobs page")
     if not source["failed_jobs"]:
