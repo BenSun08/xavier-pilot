@@ -50,6 +50,13 @@ class Examples(unittest.TestCase):
         self.assertIn("startup (windows) NOT_VERIFIED", prompt)
         self.assertIn("order (macos) PASS via direct", prompt)
         self.assertIn("No authority transfers", prompt)
+        pr = self.cli("event", "pull_request", "pr.json", *SCOPE)
+        self.assertEqual(pr["source"]["pr"], 7)
+        prompt = self.cli("steward", "pr.json", "plan.json", "pending.json", "--brief", code=1)
+        self.assertIn("Synthetic", prompt)
+        self.assertIn("startup (windows) NOT VERIFIED", prompt)
+        self.assertIn("order (macos) PASS via direct", prompt)
+        self.assertIn("No authority transfers", prompt)
 
     def test_skill_and_links(self):
         skill = DOMAIN / "skills/xavier-feature-verification"

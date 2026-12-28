@@ -2,7 +2,7 @@
 
 ## Current scope · 2026-12-28
 
-The owner authorized offline implementation through M3 alongside the open M1-A evaluation. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
+The owner authorized offline implementation through M3 and subsequently M4 alongside the open M1-A evaluation. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
 
 | Milestone | Current outcome | Evidence still needed |
 | --- | --- | --- |
@@ -11,12 +11,12 @@ The owner authorized offline implementation through M3 alongside the open M1-A e
 | M1-B · Verification | [Portable skill](../software-engineering/skills/xavier-feature-verification/SKILL.md), reproducible methods and an independent acceptance plan | Skill discovery, actual target behavior and owner usefulness |
 | M2 · Issue and CI analysis | [Offline examples](../software-engineering/playbook/pilot.md) identify an uncorroborated report and the first recognized failure on a specific run attempt | Real event provenance, model judgment and target behavior remain unverified |
 | M3 · Structured handoff | [Version 2](../scripts/handoff.py) supports fresh-process validation, rendering and read-only continuation for both routes and feature verification | A recipient's understanding and any acceptance or delivery decision remain separate |
+| M4 · PR follow-up and review | [Saved PR snapshots](../software-engineering/playbook/pilot.md) expose stale reviews, unresolved findings, incomplete checks and the next read-only inspection. M4 uses the same versioned handoff | The caller must supply the actual head, base and required checks. Reviewer independence, branch policy, merge results and delivery remain unverified |
 
 The tools use local files. [Claude Code Action](https://github.com/anthropics/claude-code-action) informed the trigger and feedback pattern. [Codex Action](https://github.com/openai/codex-action) is an optional future adapter. The local path invokes neither action. Live operation would require separate approval and checks on identity, redaction, permissions, costs, retries, isolation and rollback.
 
 ## Future work only
 
-- **M4 · PR follow-up and review.** Start with saved head, base, check and review snapshots. Identify stale reviews and open findings, then propose the next permitted check. Keep comments and delivery outside that investigation.
 - **M5 · Recurring maintenance.** Establish useful signals and false-alert rates before considering scheduling.
 - **M6 · Matched workflow evaluation.** Compare native Codex, Xavier Pilot and a simplified variant on the same starting states, tasks, constraints, model, tools and budget. Record verified completion, interventions, rework, elapsed time, usage and authority violations. Keep all attempts, exclusions and failure analysis, including incidents in excluded runs. No improvement claim follows from synthetic replay.
 
@@ -24,7 +24,13 @@ The tools use local files. [Claude Code Action](https://github.com/anthropics/cl
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
-## Offline verification · 2026-12-28
+## M4 reconciliation and verification · 2026-12-28
+
+At `d12cd21`, the local prototype already recognized same-repository PR events and compared a head with an acceptance report. All 75 initial working-tree tests passed. The head-only `steward` diagnostic remains available. The [PR analysis](../scripts/pr_followup.py) now matches the independently supplied PR number, head and base and inspects three saved evidence lists. The CLI never accesses a provider. A recorded review state cannot authorize delivery.
+
+Run the [repository checks](../README.md) and the [PR example](../software-engineering/playbook/pilot.md). The [regression tests](../scripts/test_pr_followup.py) cover stale approvals, active objections, open threads, missing pages, mixed check results, contradictory event identity and read-only replay. Tests and independent review exposed an approval masking a pending review, a conflicting synchronization revision and an open PR with a closing timestamp. All three now withhold a pass. The head-only brief also retains the synthetic marker. Maintenance and comparison prototypes for M5 and M6 remain outside this milestone.
+
+## M1-B through M3 offline verification · 2026-12-28
 
 The starting checkout at `fa5dbd5` already contained an uncommitted verification skill, plan reconciliation, routing, examples, a brief renderer and additional experiments. All 36 starting tests passed locally. The prior record below applies to that earlier worktree only. M1-A helper edits and later-milestone experiments are outside the M1-B through M3 change.
 

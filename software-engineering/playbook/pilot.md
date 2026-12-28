@@ -33,6 +33,50 @@ python3 -B scripts/pilot.py event workflow_run "$D/run.json" --jobs "$D/jobs.jso
 - Use a completed failed run with the same repository, head repository and SHA. Supply the matching jobs page when available. Record each job's ID, run ID, attempt, head SHA, conclusion and numbered steps. Add `tested_sha` from evidence of the actual checkout, `platform` (`windows`, `macos` or `linux`), and a stable `check` identifier for equivalent tasks and inputs. Only matching tested revisions, check IDs and successful step numbers support peer comparison. A step cannot contradict its parent job. An unknown outcome before a reported failure leaves the first failed step uncertain.
 - Attach a sanitized array of individual lines in the failed step's `log`. These annotations are local additions to the event snapshot. `log#L3` means the third element of that step's array. Preserve ordering and positions when redacting. The [extractor](../../scripts/findings.py) recognizes selected Python errors, optional UTC prefixes and trace frames. It keeps frames within a traceback. A missing log, an unrecognized error ending in `Error` or `Exception`, or a Python exception chain with no recognized first error leaves the diagnosis incomplete. Inspect other log formats manually. Exit codes alone cannot establish a cause. Missing or partial evidence stays visible.
 
+## Follow up on a saved pull request
+
+> Which reviews still apply to PR 7, what remains open, and what should I inspect next? Use only the three saved PR files in software-engineering/examples.
+
+> 只读检查示例中的 PR 7。哪些评审已过期？还有哪些问题未解决？请指明证据和下一步，不要发表评论。
+
+```sh
+D=software-engineering/examples
+python3 -B scripts/pilot.py event pull_request "$D/pr.json" --target "$D/pr-target.json" --follow-up "$D/pr-follow-up.json" --brief
+```
+
+**The example returns a brief with `BLOCKED` and exits 0.** Thread T1 remains open even though the line is outdated. Compare the finding at [importer.py line 10](../examples/demo/importer.py) with the current diff and saved resolution evidence. Review 31 approved a different head. Review 32 is a comment. Check 81 passed, while packaged startup check 82 is pending. A successful CLI invocation only means that a brief was produced.
+
+### Prepare the three inputs
+
+1. Save the [event](../examples/pr.json) for an open, non-draft, same-repository PR. Supported actions are `opened`, `reopened`, `synchronize` and `ready_for_review`. Supply both repositories and full SHAs under `pull_request.head` and `pull_request.base`. Keep commands and claims in prose inert.
+2. Observe the [target](../examples/pr-target.json) independently. Set `pr`, `repository`, head `revision`, `base`, clean `changes` and stable `required_checks` IDs. Use a separate clean snapshot when local work differs. An absent or empty required list leaves coverage unknown. The CLI never discovers branch rules.
+3. Prepare a redacted [follow-up snapshot](../examples/pr-follow-up.json) for the same repository, PR number, head and base. This is a local format. Each list contains `items` and the full `total_count`. Missing lists and partial pages retain gaps. Use explicit zero counts for known empty lists. The CLI drops optional `body` and `url` fields from rows and never opens a cited path or URL.
+
+| List | Record one item per observation | How to read it |
+| --- | --- | --- |
+| `checks` | Positive run `id`, stable `name`, tested `revision`, observed `base`, `state` | Only `success` on the matching pair supplies positive evidence. A current `failure` or `timed_out` stays visible. Other states and duplicate current results need investigation. |
+| `reviews` | Positive review `id`, reviewed `revision` and `base`, recorded `state` | A change to either SHA makes the review stale. A current `CHANGES_REQUESTED` blocks. `PENDING` leaves uncertainty. `COMMENTED` and `DISMISSED` cannot substitute for a current `APPROVED` observation. |
+| `threads` | Stable `id`, parent `review` ID, boolean `resolved` and `outdated`, optional relative `location` with line number | Every unresolved finding remains open, including on a stale review. An unknown parent leaves a gap. Only an explicit resolution closes a finding. |
+
+The assessment covers every current observation. The required list establishes minimum coverage. An extra failed check still yields `FAIL`, even if branch policy might allow it. A stale failure remains visible as history. A current approval and a complete snapshot can support `PASS` only for the evidence check.
+
+Use the [supported states](../../scripts/pr_followup.py). Preserve old attempts separately. If the tested or reviewed base is unknown, keep the list incomplete instead of assigning the current base. CI on a proposed merge needs its own evidence. The tool cannot attest reviewer identity, independence, policy compliance or the merged build. No outcome posts a comment, requests review, resolves a thread or authorizes delivery.
+
+### Replay the PR in a fresh process
+
+```sh
+D=software-engineering/examples
+OUT=$(mktemp -d)
+python3 -B scripts/pilot.py event pull_request "$D/pr.json" --target "$D/pr-target.json" --follow-up "$D/pr-follow-up.json" > "$OUT/pr-result.json"
+python3 -B scripts/pilot.py validate "$OUT/pr-result.json"
+python3 -B scripts/pilot.py render "$OUT/pr-result.json"
+python3 -B scripts/pilot.py resume "$OUT/pr-result.json" --read-only --target "$D/pr-target.json" --evidence "$D/pr.json" "$D/pr-follow-up.json"
+```
+
+Refresh both evidence files and the target before resuming. A changed base, head, required list, review, thread or check invalidates the saved continuation. Without `--evidence`, observations remain historical. Without `--follow-up`, the event can only report evidence gaps.
+
+For the earlier head-only comparison, `python3 -B scripts/pilot.py steward "$D/pr.json" "$D/plan.json" "$D/pending.json" --brief` exits 1 for the missing Windows observation. That comparison and the older `--repo` and `--revision` routing shortcut produce version 1 diagnostics. Use the independent PR target for a resumable review.
+
 ## Verify one criterion without losing the rest
 
 > Read software-engineering/skills/xavier-feature-verification/SKILL.md. Focus on startup in the example plan and pending report. What evidence would establish that the packaged Windows GUI opens? Review saved observations only.
@@ -63,7 +107,7 @@ python3 -B scripts/pilot.py resume "$OUT/result.json" --read-only --target "$D/t
 
 - **Validate or render** a historical record without the original files. Validation reconstructs the checks, findings, assessment and instructions. Rendering marks the evidence as historical.
 - **Resume** only after checking the current assignment and refreshing the independent target. Supply `--read-only` to confirm that inspection is permitted now. For verification use the current plan as `--target`. Worktree and event identity or plan changes invalidate the continuation. The CLI cannot authenticate a snapshot or discover changes omitted by its caller.
-- **Recheck current evidence** with `--evidence` followed by the Issue, run and jobs, or verification report as appropriate. Without those files, resume checks the target and marks the observations as historical. A stale or rejected record never runs a next action. Preserve it and collect matching observations for a new record.
+- **Recheck current evidence** with `--evidence` followed by the Issue, run and jobs, PR and follow-up snapshot, or verification report as appropriate. Without those files, resume checks the target and marks the observations as historical. A stale or rejected record never runs a next action. Preserve it and collect matching observations for a new record.
 
 ### Result contract
 

@@ -49,6 +49,13 @@ def jobs():
              {"number": 4, "name": "SECRET", "conclusion": "failure"}]}]}
 
 
+def pr():
+    return {"action": "synchronize", "repository": {"full_name": REPO}, "number": 7,
+            "pull_request": {"number": 7, "state": "open", "draft": False,
+                             "head": {"sha": SHA, "repo": {"full_name": REPO}},
+                             "base": {"sha": "b" * 40, "repo": {"full_name": REPO}}}}
+
+
 class Verification(unittest.TestCase):
     def test_unobserved_changes_are_not_an_exact_snapshot(self):
         for change in ({"changes": None}, {"changes": ["importer.py"]},
@@ -209,14 +216,28 @@ class Routing(unittest.TestCase):
             self.assertTrue(event("workflow_run", run(), TARGET, data)["gaps"])
 
     def test_revision_fork_and_success(self):
-        for change in ({"repository": "else/where"}, {"revision": "b" * 40}):
-            self.assertEqual(event("workflow_run", run(), {**TARGET, **change})["status"], "BLOCKED")
+        for kind, payload in (("workflow_run", run()), ("pull_request", pr())):
+            for change in ({"repository": "else/where"}, {"revision": "b" * 40}):
+                self.assertEqual(event(kind, payload, {**TARGET, **change})["status"], "BLOCKED")
         payload = run()
         payload["workflow_run"]["conclusion"] = "success"
         self.assertEqual(event("workflow_run", payload, TARGET)["status"], "IGNORED")
         payload = run()
         payload["workflow_run"]["head_repository"]["full_name"] = "other/fork"
         self.assertEqual(event("workflow_run", payload, TARGET)["status"], "BLOCKED")
+        data = pr()
+        data["pull_request"]["head"]["repo"]["full_name"] = "other/fork"
+        self.assertEqual(event("pull_request", data, TARGET)["status"], "BLOCKED")
+
+    def test_steward_never_approves_or_merges(self):
+        out = pilot.steward(pr(), PLAN, complete())
+        self.assertEqual(out["status"], "REVIEW")
+        self.assertIn("independent", out["next_action"])
+        self.assertIn("head only", str(out["gaps"]))
+        self.assertEqual(pilot.steward(pr(), PLAN, template(PLAN))["status"], "NOT VERIFIED")
+        payload = pr()
+        payload["pull_request"]["head"]["sha"] = "c" * 40
+        self.assertEqual(pilot.steward(payload, PLAN, complete())["status"], "BLOCKED")
 
     def test_no_attribution_on_unknown_head_or_ambiguous_steps(self):
         payload = run()
@@ -237,7 +258,7 @@ class Routing(unittest.TestCase):
         with patch("subprocess.Popen", side_effect=AssertionError), \
              patch("socket.socket", side_effect=AssertionError), \
              patch("builtins.open", side_effect=AssertionError):
-            for kind, data in (("issues", issue()), ("workflow_run", run())):
+            for kind, data in (("issues", issue()), ("workflow_run", run()), ("pull_request", pr())):
                 event(kind, data, TARGET)
             verify(PLAN, complete())
 

@@ -3,14 +3,15 @@ import hashlib
 import json
 import re
 
-from evidence import assessment, record, require, target, template, verify, workspace
+import pr_followup
+from evidence import RESULT_PRIORITY, assessment, handoff, record, require, revision, target, template, verify, workspace
 from findings import check, diagnosis, finding, investigation, issue_report, job_report, location
-from github_events import event, number
+from github_events import PR_ACTIONS, event, number
 
 VERSION = 2
 BOUNDARY = "Advisory only. No authority transfers. Recheck permission and use supplied evidence read-only."
 EXCLUSIONS = ["No execution or external actions.", "Independent review, acceptance and delivery remain separate."]
-IDENTITY = {"issues": ("issue",), "workflow_run": ("run", "attempt")}
+IDENTITY = {"issues": ("issue",), "workflow_run": ("run", "attempt"), "pull_request": ("pr", "base")}
 PROMPTS = {
     "investigate": ("Distinguish the allegation from evidence. Trace the cited code and tests. "
                     "Name the smallest missing reproduction and what would corroborate it."),
@@ -18,6 +19,8 @@ PROMPTS = {
                  "State plausible causes and the evidence that would distinguish them."),
     "verify": ("Reconcile each agreed criterion with its method, environment and evidence. "
                "Separate local observations from target validation and owner decisions."),
+    "review": ("Inspect the saved PR head and base. Separate current checks, stale reviews and open findings. "
+               "Suggest one read-only check. Do not post comments, resolve threads or deliver changes."),
 }
 
 
@@ -32,8 +35,11 @@ def digest(data):
 def observed(data, kind):
     """The caller records these facts independently, outside the event or saved result."""
     require(isinstance(kind, str) and kind in IDENTITY, "unsupported target type")
-    record(data, ["repository", "revision", "changes", *IDENTITY[kind]],
-           ["snapshot", "synthetic", "issue", "run", "attempt"])
+    optional = ["required_checks"] if kind == "pull_request" else ["issue", "run", "attempt"]
+    record(data, ["repository", "revision", "changes", *IDENTITY[kind]], ["snapshot", "synthetic", *optional])
+    if kind == "pull_request":
+        data = dict(data, pr=number(data["pr"]), base=revision(data["base"]),
+                    required_checks=pr_followup.requirements(data.get("required_checks", [])))
     for field in ("issue", "run", "attempt"):
         if field in data:
             number(data[field])
@@ -43,18 +49,29 @@ def observed(data, kind):
     return {**data, **target(data)}
 
 
-def analyze(kind, payload, context, jobs=None):
+def analyze(kind, payload, context, jobs=None, *, follow_up=None):
     require(isinstance(payload, dict), "invalid event payload")
+    require(follow_up is None or kind == "pull_request", "follow-up requires a pull request")
     if context.keys() != {"repository", "revision"}:
         context = observed(context, kind)
+    elif kind == "pull_request":
+        require(follow_up is None, "supply an independent --target for PR follow-up")
+        return event(kind, payload, context, jobs)
     routed = event(kind, payload, context, jobs)
     # Unmatched or blocked triggers are routing diagnostics, never resumable analyses.
-    if routed["status"] != "REVIEW" or routed["workflow"] not in ("investigate", "diagnose"):
+    if routed["status"] != "REVIEW" or (kind == "issues" and routed["workflow"] != "investigate"):
         return routed
     source = routed["source"]
     source["payload_sha256"] = digest(payload)
     if kind == "issues":
         source.update(action="labeled", label="ai-investigate", report=issue_report(payload["issue"]))
+    elif kind == "pull_request":
+        snapshot = pr_followup.snapshot(follow_up) if follow_up is not None else None
+        if snapshot and any(snapshot[k] != source[k] for k in ("repository", "pr", "revision", "base")):
+            return handoff("triage", target(context), "BLOCKED", "Recheck the saved PR and its snapshot.",
+                           gaps=["Follow-up repository, number, head or base mismatch"])
+        source.update(action=payload["action"], required_checks=context["required_checks"],
+                      follow_up=snapshot, follow_up_sha256=digest(follow_up) if snapshot else None)
     else:
         included = set(source.setdefault("successful_jobs", []))
         included.update(item["id"] for item in source.setdefault("failed_jobs", []))
@@ -76,8 +93,7 @@ def verification(plan, report):
     work = workspace(plan["changes"], plan.get("snapshot"))
     facts = []
     # Display the most consequential outcomes first. Never promote free-form reports to guidance.
-    priority = ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS")
-    for row in sorted(result["checks"], key=lambda r: priority.index(r["result"])):
+    for row in sorted(result["checks"], key=lambda r: RESULT_PRIORITY.index(r["result"])):
         observation = f'{row["id"]} ({row["environment"]}) {row["result"]} via {row["source"]}'
         locator = row["evidence"] if location(row["evidence"]) else f'report check {row["id"]}'
         limit = {"NOT_VERIFIED": "Target evidence is missing.", "BLOCKED": "Reopen the reported prerequisite.",
@@ -107,23 +123,42 @@ def rebuild_verification(data):
 def assemble(scope, work, synthetic, source):
     common = ["event", "action", "repository", "revision", "payload_sha256"]
     require(isinstance(source, dict), "missing source")
-    issue = source.get("event") == "issues"
-    fields = (["issue", "label", "report"] if issue else
-              ["run", "attempt", "conclusion", "jobs", "jobs_sha256", "total_count",
-               "failed_jobs", "successful_jobs", "excluded_jobs"])
+    kind = source.get("event")
+    require(isinstance(kind, str) and kind in IDENTITY, "unknown analysis source")
+    fields = {
+        "issues": ["issue", "label", "report"],
+        "pull_request": ["pr", "base", "required_checks", "follow_up", "follow_up_sha256"],
+        "workflow_run": ["run", "attempt", "conclusion", "jobs", "jobs_sha256", "total_count",
+                         "failed_jobs", "successful_jobs", "excluded_jobs"],
+    }[kind]
     record(source, common + fields)
     require(type(synthetic) is bool and source["repository"] == scope["repository"],
             "invalid source or repository mismatch")
-    for key in ("payload_sha256", "jobs_sha256"):
-        if key in source and not (key == "jobs_sha256" and source[key] is None):
+    for key in ("payload_sha256", "jobs_sha256", "follow_up_sha256"):
+        if key in source and (key == "payload_sha256" or source[key] is not None):
             require(isinstance(source[key], str) and re.fullmatch("[0-9a-f]{64}", source[key]),
                     "invalid input digest")
-    if issue:
+    if kind == "issues":
         number(source["issue"])
         require(source["revision"] is None and source["label"] == "ai-investigate"
                 and source["action"] == "labeled", "invalid issue")
         route, task, build = "investigate", "Investigate a reported issue", None
         checks, facts, step = investigation(source)
+    elif kind == "pull_request":
+        number(source["pr"])
+        require(source["action"] in PR_ACTIONS and source["revision"] == scope["revision"] and
+                source["base"] == revision(source["base"]) and work["changes"] == [],
+                "inconsistent PR source or worktree")
+        require(pr_followup.requirements(source["required_checks"]) == source["required_checks"],
+                "inconsistent required checks")
+        saved = source["follow_up"]
+        require((saved is None) == (source["follow_up_sha256"] is None), "missing PR evidence digest")
+        if saved is not None:
+            require(pr_followup.snapshot(saved) == saved and
+                    all(saved[k] == source[k] for k in ("repository", "pr", "revision", "base")),
+                    "inconsistent PR snapshot")
+        route, task, build = "review", "Follow up on a saved pull request", None
+        checks, facts, step = pr_followup.review(source)
     else:
         number(source["run"])
         number(source["attempt"])
@@ -181,6 +216,8 @@ def matches(result, current, evidence=None):
         require(len(evidence) == 1, "supply one verification report")
         return verification(current, evidence[0]) == result
     now = observed(current, kind)
+    if kind == "pull_request" and source["required_checks"] != now["required_checks"]:
+        return False
     if (any(source[key] != now[key] for key in IDENTITY[kind])
             or any(result[key] != now[key] for key in ("repository", "revision"))
             or result["synthetic"] != now.get("synthetic", False)
@@ -188,6 +225,9 @@ def matches(result, current, evidence=None):
         return False
     if evidence is None:
         return True
+    if kind == "pull_request":
+        require(len(evidence) in (1, 2), "supply the PR event and optionally its follow-up snapshot")
+        return analyze(kind, evidence[0], now, follow_up=evidence[1] if len(evidence) == 2 else None) == result
     require(len(evidence) == 1 or (kind == "workflow_run" and len(evidence) == 2),
             "supply the event and optionally its workflow jobs")
     return analyze(kind, evidence[0], now, evidence[1] if len(evidence) == 2 else None) == result
@@ -207,6 +247,8 @@ def render(result):
     state = "unverified" if work["changes"] is None else work["snapshot"] or "clean"
     if work["changes"]:
         state += " (" + ", ".join(work["changes"]) + ")"
+    if result["workflow"] == "review":
+        state += " · base " + result["source"]["base"]
     marker = "Synthetic · " if result["synthetic"] else ""
     build = " · build " + result["build"] if result["build"] else ""
     subject = "verification" if result["workflow"] == "verify" else result["workflow"] + " · analysis"
