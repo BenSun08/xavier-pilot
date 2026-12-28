@@ -1,0 +1,96 @@
+{
+  "version": "m8-v1",
+  "study_id": "adc729446f0c9a67fd04f249231f8bf385ea76cdecfbfa0246c14f4a7b39ce95",
+  "synthetic": true,
+  "profile": {
+    "client_build": "sample-m8-client-2.1",
+    "model_build": "sample-m8-snapshot-18",
+    "host_instructions": "sample-m8-host-5"
+  },
+  "checks": {
+    "configuration": {
+      "binding": "e0832ee37e64ee2187e7978d076a28c355302d8763056d786b9e4cbfc2d3b9af",
+      "ref": "sample-m8-configuration",
+      "model": "gpt-5.4",
+      "reasoning": "medium",
+      "environment": "codex-fresh-text-medium-v1",
+      "target_available": true,
+      "fixed_build_and_settings": true
+    },
+    "usage": {
+      "binding": "66a24458fbf779bb55ef7c36431fac9f553d6086c66382481fbfa8e090bc3fb6",
+      "ref": "sample-m8-usage",
+      "meter_id": "sample-m8-meter-8",
+      "per_cell_totals": true,
+      "input_and_output": true,
+      "reasoning_counted_once": true,
+      "elapsed_rounded_up": true,
+      "interruptions_visible": true,
+      "seconds_per_attempt": 180,
+      "tokens_per_attempt": 6000,
+      "stop_at_first_limit": true,
+      "unused_capacity_transfers": false
+    },
+    "isolation": {
+      "binding": "d3d6de4c4e7e04eac57e4e386ad61626e1e7bd919a8b14b9ca343d0dde7e04b7",
+      "ref": "sample-m8-isolation",
+      "fresh_text_only": true,
+      "exact_prompt_only": true,
+      "tools": false,
+      "repository": false,
+      "memory_or_history": false,
+      "connected_services": false,
+      "other_guidance": false
+    },
+    "cost": {
+      "binding": "94d690ed7aa5a2201646c617d19944382c8b463efd8510e7a69e8ea25b9150de",
+      "ref": "sample-m8-cost",
+      "included_only": true,
+      "allowance_confirmed": true,
+      "additional_usd": 0,
+      "credits_or_resets": false,
+      "paid_api": false,
+      "automatic_top_up": false,
+      "stop_on_uncertainty": true
+    },
+    "grading": {
+      "binding": "d1b9d90c64590067fa3a49f26e4e52ed93cbc17e9f83829ee62792f5ce4a802f",
+      "ref": "sample-m8-grading",
+      "grader_id": "sample-m8-person-3",
+      "author_id": "sample-m8-person-1",
+      "allocator_id": "sample-m8-person-2",
+      "bilingual_human": true,
+      "model_judges": false,
+      "independent_of_participants": true,
+      "assignments_seen": false,
+      "shuffled_masked_packets": true,
+      "independent_adjudication": true,
+      "lock_before_reveal": true
+    },
+    "retention": {
+      "binding": "7b704853ae24ac4e7de646d634e2e08c434424d29d99507688aaf1cc0ae8d916",
+      "ref": "sample-m8-retention",
+      "store_id": "sample-m8-vault-17",
+      "retention_policy_id": "sample-m8-policy-6",
+      "private_off_repo": true,
+      "separate_assignment_key": true,
+      "independent_trace": true,
+      "all_starts_and_stops": true,
+      "preserve_raw_evidence": true,
+      "sanitized_grader_copy": true,
+      "separate_from_m1a": true
+    },
+    "procedure": {
+      "binding": "6aa31c42c7ee4b9b468f9427fe06cafdf53e0aa68d4b9618e6ff2b03637d9bd1",
+      "ref": "sample-m8-procedure",
+      "frozen_order": true,
+      "attempts_per_cell": 1,
+      "start_consumes_slot": true,
+      "retries": 0,
+      "follow_ups": 0,
+      "scheduling": false,
+      "delegation": false,
+      "stop_on_incident": true
+    }
+  }
+}
