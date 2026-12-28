@@ -1,0 +1,16 @@
+{
+  "action": "completed",
+  "repository": {
+    "full_name": "demo/importer"
+  },
+  "workflow_run": {
+    "status": "completed",
+    "conclusion": "failure",
+    "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "id": 71,
+    "run_attempt": 2,
+    "head_repository": {
+      "full_name": "demo/importer"
+    }
+  }
+}
