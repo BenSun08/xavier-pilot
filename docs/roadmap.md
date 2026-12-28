@@ -2,7 +2,7 @@
 
 ## Current scope · 2026-12-28
 
-The owner authorized offline implementation through M3 and subsequently M4 alongside the open M1-A evaluation. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
+The owner authorized offline implementation through M5 alongside the open M1-A evaluation. Scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
 
 | Milestone | Current outcome | Evidence still needed |
 | --- | --- | --- |
@@ -12,17 +12,30 @@ The owner authorized offline implementation through M3 and subsequently M4 along
 | M2 · Issue and CI analysis | [Offline examples](../software-engineering/playbook/pilot.md) identify an uncorroborated report and the first recognized failure on a specific run attempt | Real event provenance, model judgment and target behavior remain unverified |
 | M3 · Structured handoff | [Version 2](../scripts/handoff.py) supports fresh-process validation, rendering and read-only continuation for both routes and feature verification | A recipient's understanding and any acceptance or delivery decision remain separate |
 | M4 · PR follow-up and review | [Saved PR snapshots](../software-engineering/playbook/pilot.md) expose stale reviews, unresolved findings, incomplete checks and the next read-only inspection. M4 uses the same versioned handoff | The caller must supply the actual head, base and required checks. Reviewer independence, branch policy, merge results and delivery remain unverified |
+| M5 · Recurring maintenance | [Manual comparison](../scripts/reviews.py) of two planned reports flags recurring failures, regressions and verification drift. A versioned handoff preserves current gaps even without a new alert | Real alert burden, independent run identity and usefulness remain unknown. No scheduling or live integration |
 
 The tools use local files. [Claude Code Action](https://github.com/anthropics/claude-code-action) informed the trigger and feedback pattern. [Codex Action](https://github.com/openai/codex-action) is an optional future adapter. The local path invokes neither action. Live operation would require separate approval and checks on identity, redaction, permissions, costs, retries, isolation and rollback.
 
 ## Future work only
 
-- **M5 · Recurring maintenance.** Establish useful signals and false-alert rates before considering scheduling.
 - **M6 · Matched workflow evaluation.** Compare native Codex, Xavier Pilot and a simplified variant on the same starting states, tasks, constraints, model, tools and budget. Record verified completion, interventions, rework, elapsed time, usage and authority violations. Keep all attempts, exclusions and failure analysis, including incidents in excluded runs. No improvement claim follows from synthetic replay.
 
 ## Map from the original sequence
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
+
+## M5 reconciliation and verification · 2026-12-28
+
+At `44bf128`, 91 working-tree tests passed. The local four-file prototype requested review whenever the sets of planned IDs, expectations or environments differed or either report contained a non-pass. Replaying a pending or failed report counted as recurrence. The [new tests](../scripts/test_reviews.py) also exposed mixed synthetic and real inputs and a reused locator credited as restored coverage. Independent review caught a wrong-platform observation losing its original locator and changes to pending reasons going unnoticed. M5 now retains the locator while blocking the observation and flags changed gap details. The [playbook](../software-engineering/playbook/pilot.md) shows how to check both snapshots again in a fresh process. M1-A and the local M6 experiment remain separate.
+
+Run `python3 -B scripts/measure_maintenance.py` from the root. The [fixed cases](../scripts/measure_maintenance.py) ask whether each pair warrants a **new investigation**. Labels were set before implementing the detector. Both versions received the same four inputs per case, with labels withheld. The script records the prototype decisions and checks the input digest before rescoring M5. A pair counts once even with multiple signals. The 26 labeled cases contain 25 unique input pairs, with 16 positive labels, 10 negatives and no exclusions. Invalid snapshot tests are separate.
+
+| Detector | True alerts | Quiet negatives | False alerts / negatives | False alerts / all alerts | Misses / positives |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Local prototype | 14 | 3 | 7/10 | 7/21 | 2/16 |
+| M5 | 15 | 8 | 2/10 | 2/17 | 1/16 |
+
+The prototype missed changed methods and sources on passing checks. M5 suppresses repeated gaps, replayed evidence and reported recoveries while keeping the current result visible. Its two false alerts came from a mirrored failure log and a passing check that reused a relative location across revisions. It missed a run that overwrote a log with identical content. That pair and a replay intentionally have identical inputs and different labels. The detector cannot distinguish them without independent run identity. Preserve separate observations. These constructed scenarios measure detector behavior only. They cannot establish real-world rates, personal benefit or readiness for scheduling.
 
 ## M4 reconciliation and verification · 2026-12-28
 

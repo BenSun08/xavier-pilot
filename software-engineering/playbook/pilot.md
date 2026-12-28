@@ -92,6 +92,36 @@ Both verification examples deliberately exit 1. The [pending report](../examples
 
 Fix the [plan](../examples/plan.json) first. Include `changes` even for a clean workspace and a distinct `snapshot` for a dirty one. Assign each required behavior and environment a unique ID. Generate a new template after a change to intent or target. Preserve old attempts. Record each actual observation, method, evidence locator and provenance (`direct`, `external`, `owner` or `none`). PASS and FAIL require a method, observation, locator and source. BLOCKED needs a reason. Missing rows stay NOT_VERIFIED. The structured checks contain the full evidence, including any untrusted report prose. Review and redact before sharing.
 
+## Compare verification snapshots
+
+> Compare failed.json with maintenance.json against the example plan. Which failures recurred, what changed and which observations should I inspect?
+
+> 只读比较两份验证报告。哪些检查再次失败，哪些只是重复证据？列出证据位置和下一步，不要安排定时任务。
+
+Supply the earlier plan and report first, then the later plan and report. The operator establishes chronology. Each report must match its own plan, revision and workspace snapshot. Different revisions of one repository are allowed. A stale pair, different repositories or mixed synthetic and real inputs are rejected. Save a separate, stable evidence locator for each observation.
+
+```sh
+D=software-engineering/examples
+OUT=$(mktemp -d)
+python3 -B scripts/pilot.py maintenance "$D/plan.json" "$D/failed.json" "$D/plan.json" "$D/maintenance.json" > "$OUT/maintenance.json"
+python3 -B scripts/pilot.py validate "$OUT/maintenance.json"
+python3 -B scripts/pilot.py render "$OUT/maintenance.json"
+python3 -B scripts/pilot.py resume "$OUT/maintenance.json" --read-only --target "$D/plan.json" --evidence "$D/plan.json" "$D/failed.json" "$D/maintenance.json"
+```
+
+The [earlier report](../examples/failed.json) and [later report](../examples/maintenance.json) use the same [plan](../examples/plan.json). Compare [observations](../examples/observations.md) 5 and 8 for the macOS order regression, then 6 and 9 for the repeated Windows failure. Distinct locations suggest separate observations. Check the underlying runs before inferring independence or a common cause.
+
+| Observation | How to read the result |
+| --- | --- |
+| Same ID, expectation, environment, method and source, with distinct evidence | Two failures are `recurring`. PASS to FAIL is a regression. FAIL to PASS is a reported clearance that still needs confirmation. |
+| Replayed failure or persistent gap | No new alert for identical evidence on the same target or an unchanged blocker. A conflicting result at one location needs review, even if the previous report used the wrong platform. |
+| Missing row or changed coverage | Lost coverage or changes in gap state, reason, method, source or reported platform trigger review. A fresh pass after a gap restores coverage without claiming a fix. |
+| Added, removed or redefined criterion, changed method or source | Inspect drift. A current pass cannot settle the comparison. A current failure stays visible. |
+
+`status=REVIEW` means at least one entry in `alerts` needs inspection. `IGNORED` means no new alert. Check `current_status` for the later report and `assessment` for the comparison, even on exit 0. No command schedules a run, sends a notification or initiates a fix.
+
+The saved JSON contains both plans and both reports, including their free text. Redact inputs first and keep the result private. Briefs show controlled descriptions and safe locations only. Resume with the current plan as `--target`, followed by the previous plan, previous report and current report as `--evidence`. Recheck the original artifacts separately. The CLI compares the supplied JSON and never follows the locators. See the [roadmap](../../docs/roadmap.md) for measured false alerts and known misses.
+
 ## Save and resume
 
 Omit `--brief` to capture the same analysis as JSON. This shell example writes a new file in a private temporary directory. For durable work use an approved private location and retain each attempt separately.
@@ -117,7 +147,7 @@ For events, `status=REVIEW` means a brief is available. Read `assessment` for ev
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | A reviewable or ignored event, a passing verification, a template, or successful validation, rendering or resume. Check the actual assessment. |
+| 0 | A reviewable or ignored event or maintenance comparison, a passing verification, a template, or successful validation, rendering or resume. Check the actual assessment. |
 | 1 | A blocked target, failed or incomplete verification, or stale continuation. |
 | 2 | Invalid input, inconsistent record, unsupported schema, or missing current read-only confirmation. |
 
