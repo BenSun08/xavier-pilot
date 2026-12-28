@@ -2,7 +2,7 @@
 
 ## Current scope · 2026-12-28
 
-The owner authorized offline implementation through M6 alongside the open M1-A evaluation. Scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
+The owner authorized offline implementation through M7 alongside the open M1-A evaluation. M7 covers preparation only. No participant runs are authorized for M7. Scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs M1-A participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
 
 | Milestone | Current outcome | Evidence still needed |
 | --- | --- | --- |
@@ -14,16 +14,25 @@ The owner authorized offline implementation through M6 alongside the open M1-A e
 | M4 · PR follow-up and review | [Saved PR snapshots](../software-engineering/playbook/pilot.md) expose stale reviews, unresolved findings, incomplete checks and the next read-only inspection. M4 uses the same versioned handoff | The caller must supply the actual head, base and required checks. Reviewer independence, branch policy, merge results and delivery remain unverified |
 | M5 · Recurring maintenance | [Manual comparison](../scripts/reviews.py) of two planned reports flags recurring failures, regressions and verification drift. A versioned handoff preserves current gaps even without a new alert | Real alert burden, independent run identity and usefulness remain unknown. No scheduling or live integration |
 | M6 · Matched workflow evaluation | [Offline scoring](../scripts/comparison.py) compares native Codex, Xavier Pilot and a simplified variant under a common plan. It preserves attempts, exclusions, failures, effort and authority violations | The [example](../software-engineering/examples/trials.json) uses invented observations. Actual model behavior, personal benefit, adoption and release readiness remain unverified |
+| M7 · Controlled behavioral evaluation | [Frozen design](../software-engineering/evals/m7/README.md) with six synthetic tasks, three exact prompt treatments, independent human rubric, control conditions and budgets. The [checker](../scripts/study.py) exports an empty M6 plan | Zero participant observations. Actual configuration, isolation, grader independence, cost controls and behavior remain unverified |
 
 The tools use local files. [Claude Code Action](https://github.com/anthropics/claude-code-action) informed the trigger and feedback pattern. [Codex Action](https://github.com/openai/codex-action) is an optional future adapter. The local path invokes neither action. Live operation would require separate approval and checks on identity, redaction, permissions, costs, retries, isolation and rollback.
 
 ## Next evidence
 
-For a behavioral comparison, first agree on fresh synthetic tasks, a fixed rubric, the three exact workflow versions, independent grading, an attempt limit and a budget. Reserve any participant runs for separate owner authorization. Keep the supervised M1-A evidence and decisions separate. No automatic adoption, live integration or scheduling follows from these milestones.
+The next proposed step is a readiness decision for the frozen study. Assess whether one fixed client and model build, observable total usage, a fresh context, included-only limits, private records and a masked human grader are feasible. Any participant collection needs separate owner authorization. Keep the supervised M1-A evidence and decisions separate. No automatic adoption, live integration or scheduling follows from these milestones.
 
 ## Map from the original sequence
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
+
+## M7 preparation and verification · 2026-12-28
+
+At `80b2433`, 125 working-tree tests passed. The existing scorer handled supplied attempts. Its invented observations could not establish a prospective task set, treatment wording or independent grading key. The [M7 materials](../software-engineering/evals/m7/README.md) at `90aeb66` fix three English and three Chinese tasks, all six orders of the three treatments, five required checks per answer and a single attempt per pairing. The target and ceilings are design choices. No sessions are authorized and no behavioral effect was measured.
+
+Run `python3 -B scripts/study.py check`. The [study tests](../scripts/test_study.py) check that each preview contains only one treatment, that the grading view omits assignments and that changes to the plan, rubric, source records or assembled prompts prevent a valid freeze. The empty dataset produces six M6 exclusions and no rates. Keep it separate from the eight invented attempts below.
+
+The outstanding contributor guide and owner-side manual helper were reviewed separately. Before rollback, the helper now refuses linked, ambiguous or changed manifests and checks the two candidate files against their reviewed hashes. A disposable regression reproduced a missing path recorded as null causing an error only after the move. It now stops before the move. No M1-A case, trial evidence or allowance changed.
 
 ## M6 reconciliation and verification · 2026-12-28
 

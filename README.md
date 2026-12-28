@@ -23,6 +23,10 @@ python3 -B scripts/pilot.py compare "$D/trials.json" --brief
 
 Omit `--brief` to get a versioned JSON result. The [playbook](software-engineering/playbook/pilot.md) shows how to save it privately, validate it, reopen it with a fresh target and ask a short question in English or Chinese. The [roadmap](docs/roadmap.md) separates implemented behavior from pending decisions.
 
+## Inspect the frozen study
+
+Run `python3 -B scripts/study.py check` to verify the [M7 tasks, workflow prompts, human grading key and budgets](software-engineering/evals/m7/README.md). The six fresh cases have **zero observations**. The 18 prospective attempts describe the design. No participant sessions are authorized. The M6 example above remains a separate scoring demonstration.
+
 ## Other starting points
 
 | Goal | Start here |
@@ -42,6 +46,7 @@ python3 -B -m unittest discover -s scripts
 python3 -B software-engineering/evals/case.py test
 python3 -B software-engineering/examples/demo/test_importer.py
 python3 -B scripts/measure_maintenance.py
+python3 -B scripts/study.py check
 ```
 
 The tests use disposable synthetic repositories and local snapshots. The [maintenance measurement](scripts/measure_maintenance.py) scores false alerts and misses on 26 labeled pairs. These commands do not start chats, install skills, contact GitHub or verify an actual Windows package. A process exit never authorizes a change.

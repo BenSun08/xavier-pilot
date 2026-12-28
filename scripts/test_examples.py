@@ -90,7 +90,8 @@ class Examples(unittest.TestCase):
             for term in ("PASS", "FAIL", "BLOCKED", "NOT_VERIFIED", "method", "independent review"):
                 self.assertIn(term, body)
         for page in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/roadmap.md",
-                     DOMAIN / "playbook/pilot.md", DOMAIN / "evals/manual.md", D / "observations.md"):
+                     DOMAIN / "playbook/pilot.md", DOMAIN / "evals/manual.md",
+                     DOMAIN / "evals/m7/README.md", D / "observations.md"):
             for link in LINK.findall(page.read_text(encoding="utf-8")):
                 if not link.startswith("https://"):
                     target = (page.parent / link).resolve()

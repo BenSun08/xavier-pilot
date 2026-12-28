@@ -124,6 +124,8 @@ The saved JSON contains both plans and both reports, including their free text. 
 
 ## Compare saved workflow attempts
 
+For the separate [M7 study](../evals/m7/README.md), use `python3 -B scripts/study.py check`. Its plan must stay empty. The following commands use invented M6 observations only.
+
 > Compare the three workflows in trials.json. Which cases changed against native Codex? Account for every exclusion, retry and authority violation before interpreting the effort totals.
 
 > 只读比较 trials.json 中的三种工作流。完成数相同时，各自完成了哪些不同的任务？请列出排除项、重试成本和越权记录，不要启动试验。
