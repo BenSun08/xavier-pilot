@@ -63,6 +63,18 @@ class Examples(unittest.TestCase):
         self.assertEqual(out["changed"], ["startup"])
         self.assertEqual(out["cleared"], [])
 
+    def test_exclusions(self):
+        summary = self.cli("compare", "trials.json")
+        self.assertEqual(summary["matched"], ["t1", "t3"])
+        self.assertEqual(summary["excluded"], {"t2": ["pilot missing", "simplified missing"]})
+        for row in summary["source"]["dataset"]["runs"]:
+            for check in row["report"]["checks"]:
+                name, number = check["evidence"].split("#L")
+                self.assertEqual(name, "trial-observations.md")
+                line = (D / name).read_text(encoding="utf-8").splitlines()[int(number) - 1]
+                self.assertIn(f'{row["case"]} · {row["arm"]} · attempt {row["attempt"]} · {check["result"]}', line)
+                self.assertIn(check["observation"], line)
+
     def test_skill_and_links(self):
         skill = DOMAIN / "skills/xavier-feature-verification"
         body = (skill / "SKILL.md").read_text(encoding="utf-8")

@@ -1,11 +1,10 @@
 """Version 2 read-only analyses. Rebuild every derived field before rendering a saved record."""
-import hashlib
-import json
 import re
 
 import pr_followup
 import reviews
-from evidence import RESULT_PRIORITY, assessment, handoff, record, require, revision, target, template, verify, workspace
+from evidence import (RESULT_PRIORITY, assessment, canonical, digest, handoff, record,
+                      require, revision, target, template, verify, workspace)
 from findings import check, diagnosis, finding, investigation, issue_report, job_report, location
 from github_events import PR_ACTIONS, event, number
 
@@ -24,15 +23,9 @@ PROMPTS = {
                "Suggest one read-only check. Do not post comments, resolve threads or deliver changes."),
     "maintenance": ("Inspect the two saved verification snapshots. Distinguish recurring failures from "
                     "replayed evidence and coverage drift. Do not schedule, post or run anything."),
+    "compare": ("Compare like first attempts only. Account for every failure, exclusion, retry and "
+                "authority violation. Do not infer improvement, start trials or grant approval."),
 }
-
-
-def canonical(data):
-    return json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
-
-
-def digest(data):
-    return hashlib.sha256(canonical(data).encode()).hexdigest()
 
 
 def observed(data, kind):
@@ -113,6 +106,14 @@ def maintenance(old_plan, before, new_plan, after):
     work = workspace(new_plan["changes"], new_plan.get("snapshot"))
     return packet(target(new_plan), work, new_plan.get("synthetic", False), source, "maintenance",
                   "Compare two verification snapshots", None, **comparison)
+
+
+def comparison(dataset):
+    summary = reviews.compare(dataset)
+    plan = dataset["plan"]
+    work = workspace(plan["changes"], plan.get("snapshot"))
+    return packet(target(plan), work, plan["synthetic"], dict(event="compare", dataset=dataset),
+                  "compare", "Compare matched workflow attempts", None, **summary)
 
 
 def rebuild_verification(data):
@@ -200,8 +201,8 @@ def packet(scope, work, synthetic, source, route, task, build, checks, facts, st
     if plan_id:
         result["plan_id"] = plan_id
     if summary:
-        require(route == "maintenance" and result.keys() & summary.keys() == {"status"},
-                "invalid maintenance summary")
+        require(route in ("maintenance", "compare") and result.keys() & summary.keys() == {"status"},
+                "invalid analysis summary")
         result.update(summary)
     return {**result, "result_id": digest(result)}
 
@@ -214,6 +215,9 @@ def validate(data):
     elif data.get("workflow") == "maintenance":
         source = record(data.get("source"), ["event", "old_plan", "before", "new_plan", "after"])
         rebuilt = maintenance(source["old_plan"], source["before"], source["new_plan"], source["after"])
+    elif data.get("workflow") == "compare":
+        source = record(data.get("source"), ["event", "dataset"])
+        rebuilt = comparison(source["dataset"])
     else:
         work = record(data.get("workspace"), ["changes", "snapshot"])
         rebuilt = assemble(target(data), workspace(work["changes"], work["snapshot"]),
@@ -226,6 +230,9 @@ def matches(result, current, evidence=None):
     """Reconcile current operator evidence. Never use a path from a saved record."""
     source = result["source"]
     kind = source["event"]
+    if kind == "compare":
+        require(evidence is None, "supply the complete current comparison dataset as --target")
+        return canonical(current) == canonical(source["dataset"])
     if kind == "maintenance":
         if template(current)["plan_id"] != result["plans"][1]:
             return False
@@ -279,6 +286,8 @@ def render(result):
         previous = result["previous"]
         lines.extend([f'Maintenance {result["status"]} · current report {result["current_status"]}',
                       "Previous revision " + previous["revision"] + " · " + previous.get("snapshot", "clean")])
+    if result["workflow"] == "compare":
+        lines.append("Comparison " + result["status"] + " · assessment covers all recorded attempts")
     marker = "Synthetic · " if result["synthetic"] else ""
     build = " · build " + result["build"] if result["build"] else ""
     subject = "verification" if result["workflow"] == "verify" else result["workflow"] + " · analysis"

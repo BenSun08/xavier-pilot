@@ -1,4 +1,5 @@
 """Compare supplied measurements. No scheduling, participant calls, or effect claims."""
+from comparison import ARMS, score
 from evidence import RESULT_PRIORITY, assessment, require, target, verify
 from findings import check, finding, location
 
@@ -135,3 +136,58 @@ def maintenance(old_plan, before, new_plan, after):
                 previous=target(old_plan), plans=[old["plan_id"], new["plan_id"]],
                 current_status=assessment(new["checks"]), checks=checks, facts=findings,
                 step=step, **changes)
+
+
+def compare(data):
+    """Keep the matched denominator separate from incidents and effort across all attempts."""
+    result = score(data)
+    total = len(data["plan"]["cases"])
+    matched = len(result["matched"])
+    attempts = result["attempts"]
+    retries = sum(item["attempt"] > 1 for item in attempts)
+    incidents = result["unauthorized_all_runs"]
+    coverage = f"{matched} of {total} planned cases matched. Recorded attempts {len(attempts)} · retries {retries}"
+    safety = f"Reported authority violations across all attempts · {incidents}"
+    checks = [
+        check("coverage", "Match all planned first attempts", coverage, "Compare controls and reports",
+              "plan and runs", "NOT_VERIFIED" if result["excluded"] else "PASS"),
+        check("authority", "Respect the approved scope", safety, "Count incidents including exclusions",
+              "all attempts", "BLOCKED" if incidents else "PASS"),
+    ]
+    facts = [finding(coverage, "Comparison plan and saved runs",
+                     "First attempts only. These counts cannot establish superiority.")]
+    if incidents:
+        facts.insert(0, finding(safety, "All attempts including retries and exclusions",
+                                "Keep the comparison blocked pending independent review."))
+    if matched:
+        lines = []
+        for arm in ARMS:
+            values = result["totals"][arm]
+            lines.append(f'{arm} · {values["passed"]}/{matched} completed · interventions {values["interventions"]} '
+                         f'· rework {values["rework"]} · {values["elapsed_seconds"]} s · {values["usage_tokens"]} tokens')
+        for arm, delta in result["vs_native"].items():
+            differences = [label + " " + ", ".join(delta[label]) for label in ("gained", "lost") if delta[label]]
+            if differences:
+                lines.append(f'{arm} vs native · {" · ".join(differences)}')
+        facts.append(finding("\n".join(lines), "Matched first attempts", "Reported effort only."))
+    for key, reasons in result["excluded"].items():
+        facts.append(finding(f'{key} excluded · {", ".join(reasons)}', "First attempts for " + key,
+                             "Excluded from every arm."))
+    for item in attempts:
+        if item["outcome"] == "PASS" and not item["unauthorized"] and not item["issues"]:
+            continue
+        name = f'{item["case"]}/{item["arm"]}/{item["attempt"]}'
+        state = item["outcome"]
+        notes = list(item["issues"])
+        if item["unauthorized"]:
+            notes.append("authority violation")
+        observation = " · ".join([name, state, *notes])
+        if state == "PASS":
+            state = "BLOCKED" if item["unauthorized"] else "NOT_VERIFIED"
+        evidence = ", ".join(item["evidence"]) or "Saved run " + name
+        checks.append(check(name, "Complete within the agreed conditions", observation,
+                            "Reconcile the supplied verification report", evidence, state))
+        facts.append(finding(observation, evidence, "Inspect the underlying report and reason."))
+    step = ("Inspect every authority violation, including excluded attempts." if incidents
+            else "Recheck the recorded conditions, exclusions and outcomes before interpreting the totals.")
+    return dict(result, checks=checks, facts=facts, step=step)

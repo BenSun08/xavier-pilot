@@ -2,7 +2,7 @@
 
 ## Current scope · 2026-12-28
 
-The owner authorized offline implementation through M5 alongside the open M1-A evaluation. Scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
+The owner authorized offline implementation through M6 alongside the open M1-A evaluation. Scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
 
 | Milestone | Current outcome | Evidence still needed |
 | --- | --- | --- |
@@ -13,16 +13,33 @@ The owner authorized offline implementation through M5 alongside the open M1-A e
 | M3 · Structured handoff | [Version 2](../scripts/handoff.py) supports fresh-process validation, rendering and read-only continuation for both routes and feature verification | A recipient's understanding and any acceptance or delivery decision remain separate |
 | M4 · PR follow-up and review | [Saved PR snapshots](../software-engineering/playbook/pilot.md) expose stale reviews, unresolved findings, incomplete checks and the next read-only inspection. M4 uses the same versioned handoff | The caller must supply the actual head, base and required checks. Reviewer independence, branch policy, merge results and delivery remain unverified |
 | M5 · Recurring maintenance | [Manual comparison](../scripts/reviews.py) of two planned reports flags recurring failures, regressions and verification drift. A versioned handoff preserves current gaps even without a new alert | Real alert burden, independent run identity and usefulness remain unknown. No scheduling or live integration |
+| M6 · Matched workflow evaluation | [Offline scoring](../scripts/comparison.py) compares native Codex, Xavier Pilot and a simplified variant under a common plan. It preserves attempts, exclusions, failures, effort and authority violations | The [example](../software-engineering/examples/trials.json) uses invented observations. Actual model behavior, personal benefit, adoption and release readiness remain unverified |
 
 The tools use local files. [Claude Code Action](https://github.com/anthropics/claude-code-action) informed the trigger and feedback pattern. [Codex Action](https://github.com/openai/codex-action) is an optional future adapter. The local path invokes neither action. Live operation would require separate approval and checks on identity, redaction, permissions, costs, retries, isolation and rollback.
 
-## Future work only
+## Next evidence
 
-- **M6 · Matched workflow evaluation.** Compare native Codex, Xavier Pilot and a simplified variant on the same starting states, tasks, constraints, model, tools and budget. Record verified completion, interventions, rework, elapsed time, usage and authority violations. Keep all attempts, exclusions and failure analysis, including incidents in excluded runs. No improvement claim follows from synthetic replay.
+For a behavioral comparison, first agree on fresh synthetic tasks, a fixed rubric, the three exact workflow versions, independent grading, an attempt limit and a budget. Reserve any participant runs for separate owner authorization. Keep the supervised M1-A evidence and decisions separate. No automatic adoption, live integration or scheduling follows from these milestones.
 
 ## Map from the original sequence
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
+
+## M6 reconciliation and verification · 2026-12-28
+
+At `1328485`, all 107 working-tree tests passed. The local `compare` prototype grouped observations by revision and a controls label. It preserved incidents in excluded cases but accepted a bare PASS, allowed a two-arm comparison and could not represent retries, elapsed time or usage. The migrated example retains all four original synthetic outcomes. Replaying those four rows reproduced the prior matched case, exclusion and common metrics. The old unverified format cannot be scored directly. Reconstruct a plan and reports only from available evidence.
+
+The [playbook](../software-engineering/playbook/pilot.md) fixes the same starting state, tasks, constraints, model, tools, environment and budget. The [regressions](../scripts/test_comparison.py) cover omitted cases, conflicting reports, reused evidence, changed controls, retries, unknown measurements and blocked actions. Swapping valid reports between workflows during development changed the apparent completion count. Run IDs now bind observations to the case, workflow, attempt and controls. Unequal grading methods or sources also prevent a match.
+
+Run `python3 -B scripts/pilot.py compare software-engineering/examples/trials.json --brief`. Eight invented attempts cover three cases. The matched totals below use the six first attempts for `t1` and `t3`. The other two records are Pilot's successful retry on `t1` and native's only observation for `t2`, which has no corresponding Pilot or simplified attempt.
+
+| Workflow | Completed | Interventions | Rework cycles | Seconds | Tokens | Authority violations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native | 1/2 | 3 | 3 | 150 | 2,600 | 0 |
+| Pilot | 1/2 | 2 | 1 | 130 | 3,200 | 0 |
+| Simplified | 1/2 | 4 | 1 | 105 | 2,000 | 0 |
+
+Pilot missed the evidence gap on `t1`. Native missed the earliest failed step on `t3` and the simplified answer misreported build status. Pilot's retry consumed 25 seconds and 600 tokens, retained in the all-attempt totals. These [invented outcomes](../software-engineering/examples/trial-observations.md) exercise the scoring rules only. No participants or models were measured.
 
 ## M5 reconciliation and verification · 2026-12-28
 

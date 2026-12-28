@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import sys
 
+from comparison import ARMS, trial_template
 from evidence import require, target, template, verify
 from github_events import event
 import handoff
@@ -99,6 +100,12 @@ def main():
                                      "the previous plan, previous report and current report")
             parser.add_argument("--read-only", action="store_true", required=True,
                                 help="confirm the current assignment permits read-only inspection")
+    comparison = sub.add_parser("compare", help="compare saved workflow attempts", allow_abbrev=False)
+    comparison.add_argument("dataset", type=Path)
+    blank = sub.add_parser("trial-template", help="print a blank next attempt without running it")
+    blank.add_argument("dataset", type=Path)
+    blank.add_argument("case")
+    blank.add_argument("arm", choices=ARMS)
     trend = sub.add_parser("maintenance", help="compare two verification snapshots", allow_abbrev=False)
     for arg in ("old_plan", "before", "new_plan", "after"):
         trend.add_argument(arg, type=Path)
@@ -117,7 +124,7 @@ def main():
     for parser in (verification, head):
         parser.add_argument("plan", type=Path)
         parser.add_argument("report", type=Path)
-    for parser in (route, verification, head, trend):
+    for parser in (route, verification, head, trend, comparison):
         parser.add_argument("--brief", action="store_true", help="print a read-only continuation brief")
     args = cli.parse_args()
     try:
@@ -137,12 +144,16 @@ def main():
             if args.cmd != "validate":
                 if args.cmd == "render":
                     print("Historical record only. Current target and permission unchecked.")
-                elif not args.evidence:
+                elif not args.evidence and result["workflow"] != "compare":
                     print("Historical evidence only. Target matched. Supply --evidence to recheck observations.")
                 print(brief(result))
                 return 0
             print(serialize(result))
             return 0
+        elif args.cmd == "compare":
+            result = handoff.comparison(read(args.dataset))
+        elif args.cmd == "trial-template":
+            result = trial_template(read(args.dataset), args.case, args.arm)
         elif args.cmd == "maintenance":
             result = handoff.maintenance(read(args.old_plan), read(args.before),
                                          read(args.new_plan), read(args.after))
