@@ -1,0 +1,18 @@
+{
+  "repository": "demo/importer",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "changes": [],
+  "synthetic": true,
+  "criteria": [
+    {
+      "id": "order",
+      "environment": "macos",
+      "expected": "Rows keep input order"
+    },
+    {
+      "id": "startup",
+      "environment": "windows",
+      "expected": "Packaged GUI opens"
+    }
+  ]
+}
