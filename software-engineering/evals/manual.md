@@ -2,7 +2,7 @@
 
 Start with **T1**. Open only the generated T1 folder in Codex, start a fresh local chat and paste the Chinese request below. Keep this guide and the result sheet on the owner side. You can pause between tests.
 
-The [owner amendment](../../docs/m1-a.md) governs this supervised check. Only synthetic projects are authorized. No agent starts a session for you. The helper only creates fixtures, compares files or moves the copied skill out of discovery.
+The [owner amendment](../../docs/m1-a.md) governs this supervised check. Only synthetic projects are authorized. No agent starts a session for you. The helper creates fixtures, compares files, displays a single request or moves the copied skill out of discovery.
 
 ## Set up once
 
@@ -18,9 +18,11 @@ Open the kit's **results.md** separately in a text editor. Keep one running tota
 
 ## Each time
 
+Use the `guide` line for this chat from the private sheet. For an older kit without that shortcut, set KIT to the printed path and run `python3 -B software-engineering/evals/manual.py guide "$KIT" T1` from the repository root, replacing T1 with the desired chat. This performs the before-check and shows one request from this page. T6 checks T1 and leaves the actual handoff to you. The guide cannot start a session, read the tally, check billing, or score results. Use the same private sheet across retries.
+
 1. Check **Usage & billing** on your usual ChatGPT subscription. Proceed only with included usage available, zero credits and automatic reload off. Do not add credits, redeem resets, switch to API access or accept a paid continuation. Stop on exhaustion, uncertainty or a changed billing condition. Additional spend must stay at US$0. These are manual checks. There is no automated billing guarantee.
 2. Record one of the 12 slots before each owner-initiated session, including failed starts, extra discovery sessions, retries and any model review. Six first attempts leave six slots. Pause at 12. A human reviewer needs no model slot.
-3. In Terminal, paste the matching **check** line from the bottom of your private results.md **before opening and again after closing** each project. For T6 use T1 again. Alternatively, from the Xavier repository use the following commands, changing N for each project.
+3. If you skipped the guide, run the matching **check** line before opening. Always run **check** again after closing. For T6 use T1 again. Alternatively, from the Xavier repository use the following commands, changing N for each project.
 
    ```sh
    KIT='/paste/the/printed/path/here'
