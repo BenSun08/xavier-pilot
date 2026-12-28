@@ -207,9 +207,33 @@ class Analysis(LocalCommand):
         self.save("jobs.json", page)
         self.assertEqual(self.cli(*CI, code=1)["status"], "BLOCKED")
 
+    def test_full_sha256_identity_is_preserved_without_prefix_matching(self):
+        revision = "a" * 40 + "b" * 24
+        target = dict(self.read("target.json"), revision=revision)
+        run = self.read("run.json")
+        run["workflow_run"]["head_sha"] = revision
+        page = self.read("jobs.json")
+        for job in page["jobs"]:
+            job.update(head_sha=revision, tested_sha=revision)
+        self.save("target.json", target)
+        self.save("run.json", run)
+        self.save("jobs.json", page)
+        out = self.cli(*CI)
+        self.assertEqual(out["revision"], revision)
+        self.assertEqual(out["assessment"], "PASS")
+        self.save("saved.json", out)
+        self.assertEqual(self.cli("validate", "saved.json"), out)
+        self.save("target.json", dict(target, revision=revision[:40]))
+        self.assertEqual(self.cli(*CI, code=1)["status"], "BLOCKED")
+        for invalid in (revision[:41], revision[:63], revision + "0", "0" * 40, "0" * 64):
+            self.save("target.json", dict(target, revision=invalid))
+            self.cli(*CI, code=2)
+
     def test_label_and_event_conflicts(self):
         data = self.read("issue.json")
         for changes in ({"workflow_run": self.read("run.json")["workflow_run"]},
+                        {"head_sha": "b" * 40},
+                        {"issue": dict(data["issue"], repository={"full_name": "other/demo"})},
                         {"issue": dict(data["issue"], labels=[{"name": "ai-investigate"},
                                                               {"name": "ai-review"}])},
                         {"issue": dict(data["issue"], number=10)},

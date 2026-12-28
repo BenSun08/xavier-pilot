@@ -26,7 +26,7 @@ class Handoff(LocalCommand):
                 self.assertIn("Historical", historical)
                 self.assertIn(brief, historical)
                 resumed = self.cli("resume", "saved.json", "--target", "target.json", "--read-only")
-                self.assertEqual(brief, resumed)
+                self.assertIn(brief, resumed)
                 for fact in saved["findings"]:
                     for value in fact.values():
                         self.assertIn(value, resumed)
@@ -151,6 +151,19 @@ class Handoff(LocalCommand):
         self.assertNotIn("touch proof", brief)
         self.assertIn("STALE", self.cli("resume", "saved.json", "--target", "plan.json",
                                        "--read-only", code=1))
+
+    def test_verification_needs_explicit_workspace_even_when_clean(self):
+        plan = self.read("plan.json")
+        del plan["changes"]
+        self.save("unknown.json", plan)
+        self.assertIn("changes", self.cli("template", "unknown.json", code=2))
+        self.cli("verify", "unknown.json", "failed.json", code=2)
+
+    def test_scope_only_resume_does_not_present_saved_success_as_rechecked(self):
+        self.save("result.json", self.cli(*CI))
+        resume = ("resume", "result.json", "--target", "target.json", "--read-only")
+        self.assertIn("Historical", self.cli(*resume))
+        self.assertNotIn("Historical", self.cli(*resume, "--evidence", "run.json", "jobs.json"))
 
     def test_resume_requires_independent_current_permission_and_scope(self):
         out = self.cli(*CI)

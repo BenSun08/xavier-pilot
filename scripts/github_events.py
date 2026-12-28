@@ -115,9 +115,12 @@ def event(kind, payload, context, jobs=None):
         if ("issue" in context and number(context["issue"]) != source["issue"] or
                 "number" in payload and number(payload["number"]) != source["issue"]):
             return block("Issue number mismatch")
-        for field in ("head_sha", "revision"):
-            if field in issue and revision(issue[field]) != scope["revision"]:
-                return block("Reported issue revision differs from the target")
+        for item in (payload, issue):
+            if "repository" in item and repo(obj(item["repository"]).get("full_name")) != scope["repository"]:
+                return block("Reported issue repository differs from the target")
+            for field in ("head_sha", "revision", "tested_sha"):
+                if field in item and revision(item[field]) != scope["revision"]:
+                    return block("Reported issue revision differs from the target")
         if issue.get("state") != "open" or "pull_request" in issue:
             return ignore()
         label = obj(payload.get("label")).get("name")

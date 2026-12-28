@@ -16,7 +16,7 @@ from github_events import event
 REPO = "demo/importer"
 SHA = "a" * 40
 TARGET = {"repository": REPO, "revision": SHA}
-PLAN = {**TARGET, "criteria": [
+PLAN = {**TARGET, "changes": [], "criteria": [
     {"id": "order", "environment": "macos", "expected": "Rows keep input order"},
     {"id": "startup", "environment": "windows", "expected": "Packaged GUI opens"},
 ]}

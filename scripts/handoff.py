@@ -73,7 +73,7 @@ def verification(plan, report):
     if not result["checks"]:
         return result  # Stale input diagnostic, with no credited checks.
     source = {"event": "verification", "plan": {k: v for k, v in plan.items() if k != "criteria"}}
-    work = workspace(plan.get("changes", []), plan.get("snapshot"))
+    work = workspace(plan["changes"], plan.get("snapshot"))
     facts = []
     # Display the most consequential outcomes first. Never promote free-form reports to guidance.
     priority = ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS")
@@ -91,7 +91,7 @@ def verification(plan, report):
 def rebuild_verification(data):
     """Reconstitute the original plan to detect omitted or altered criteria."""
     source = record(data["source"], ["event", "plan"])
-    plan = record(source["plan"], ["repository", "revision"], ["snapshot", "changes", "synthetic"])
+    plan = record(source["plan"], ["repository", "revision", "changes"], ["snapshot", "synthetic"])
     checks = data.get("checks")
     require(isinstance(checks, list) and checks, "missing required checks")
     criteria, rows = [], []

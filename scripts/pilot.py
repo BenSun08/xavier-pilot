@@ -110,6 +110,8 @@ def main():
             if args.cmd != "validate":
                 if args.cmd == "render":
                     print("Historical record only. Current target and permission unchecked.")
+                elif not args.evidence:
+                    print("Historical evidence only. Target matched. Supply --evidence to recheck observations.")
                 print(brief(result))
                 return 0
             print(serialize(result))

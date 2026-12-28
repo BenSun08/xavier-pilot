@@ -33,7 +33,8 @@ def repo(value):
 
 
 def revision(value):
-    require(re.fullmatch("[0-9a-fA-F]{40}", text(value, "revision")), "expected full GitHub SHA")
+    require(re.fullmatch(r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?", text(value, "revision"))
+            and value.strip("0"), "expected a nonzero full Git revision")
     return value.lower()
 
 
@@ -73,10 +74,10 @@ def assessment(checks):
 
 
 def template(plan):
-    record(plan, ["repository", "revision", "criteria"], ["snapshot", "changes", "synthetic"])
+    record(plan, ["repository", "revision", "changes", "criteria"], ["snapshot", "synthetic"])
     require(type(plan.get("synthetic", False)) is bool, "invalid synthetic flag")
-    require(isinstance(plan.get("changes", []), list), "invalid changed paths")
-    workspace(plan.get("changes", []), plan.get("snapshot"))
+    require(isinstance(plan["changes"], list), "invalid changed paths")
+    workspace(plan["changes"], plan.get("snapshot"))
     require(isinstance(plan["criteria"], list) and plan["criteria"], "empty criteria")
     checks = []
     seen = set()
