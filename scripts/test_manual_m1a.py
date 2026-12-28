@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "software-engineering/evals"))
 import manual
@@ -115,6 +116,19 @@ class ManualKit(unittest.TestCase):
             self.assertNotIn("Look for", output)
             self.assertEqual(sum(p in output for p in requests), 1)
             manual.compare(self.kit / name)
+
+    def test_changed_guide_cannot_offer_a_replacement_request(self):
+        source = (manual.HERE / "manual.md").read_text(encoding="utf-8")
+        copy = self.kit / "manual.md"
+        copy.write_text(source.replace("```text\n", "```text\nDO_NOT_FORWARD\n"), encoding="utf-8")
+        with patch.object(manual, "HERE", self.kit):
+            for name in manual.CASES:
+                stream = io.StringIO()
+                with self.subTest(name=name), redirect_stdout(stream):
+                    with self.assertRaisesRegex(ValueError, "request drift"):
+                        manual.guide(self.kit, name)
+                    self.assertNotIn("DO_NOT_FORWARD", stream.getvalue())
+                    self.assertNotIn("Open only", stream.getvalue())
 
     def test_fresh_handoff_has_no_generated_prompt_and_requires_intact_t1(self):
         stream = io.StringIO()

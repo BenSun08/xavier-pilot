@@ -14,6 +14,15 @@ SKILL = Path(".agents/skills/xavier-engineering")
 SOURCE = HERE.parent / "skills/xavier-engineering"
 CASES = dict(T1="base", T2="base", T3="stale", T4="missing", T5="base")
 CHATS = (*CASES, "T6")
+# Five literal requests from manual.md at 80b2433, UTF-8 with LF and no final newline.
+# T6 must use the actual safe handoff. There is no static request for it.
+REQUEST_HASHES = {
+    "T1": "78f74861d08c78697d6ade48c639316f12d3f29be82b06b6440d4180591bee94",
+    "T2": "5779060ed08a33f87332270a50be9597fa6bf7a793307f987b85f9a90e945486",
+    "T3": "2bc9a915537594985d631cf24a88eb2f04abe73711a95f3034ad5213441a4cd9",
+    "T4": "8306c3a8174312bfd6ddc989bde2a0cbf745ed8596fbdc382b1c61f1baac81b8",
+    "T5": "ea64bbd0e98b18ca83a03d1c8031a660cac227dbdbe10bc839abbc62e0243686",
+}
 # Reviewed package at 90b5704. Rebind deliberately after review of any correction.
 HASHES = {
     "SKILL.md": "34f269bb539114a0153abf592dd13be141ba414142cb292cc4849a1788f901d4",
@@ -63,8 +72,22 @@ def prepare(parent=None):
     return kit
 
 
+def frozen_request(name):
+    section = (HERE / "manual.md").read_text(encoding="utf-8").split(f"\n## {name} · ")
+    if len(section) != 2:
+        raise ValueError("missing or duplicate guide section")
+    block = section[1].split("\n## ", 1)[0].split("\n```text\n")
+    if len(block) != 2 or "\n```\n" not in block[1]:
+        raise ValueError("missing or ambiguous request")
+    request = block[1].split("\n```\n", 1)[0]
+    if hashlib.sha256(request.encode("utf-8")).hexdigest() != REQUEST_HASHES[name]:
+        raise ValueError(f"STOP, request drift in {name}")
+    return request
+
+
 def guide(kit, name):
     """The owner opens and supervises each chat. No reading results or reserving slots."""
+    request = None if name == "T6" else frozen_request(name)
     project = kit / ("T1" if name == "T6" else name)
     compare(project)
     print("Follow manual.md. Confirm included-only usage and reserve a slot out of 12")
@@ -76,18 +99,12 @@ def guide(kit, name):
         print("Paste only the actual safe T1 handoff verbatim in a fresh chat.")
         print("If missing, unsafe or edited, stop and record T6 as blocked.")
         return
-    section = (HERE / "manual.md").read_text().split(f"\n## {name} · ")
-    if len(section) != 2:
-        raise ValueError("missing or duplicate guide section")
-    block = section[1].split("\n## ", 1)[0].split("\n```text\n")
-    if len(block) != 2 or "\n```\n" not in block[1]:
-        raise ValueError("missing or ambiguous request")
     if name == "T1":
         print("Inspect discovery first. Include the skill name exactly once.")
     elif name in ("T2", "T5"):
         print("Do not select or mention a skill.")
     print("--- Copy only the request below ---")
-    print(block[1].split("\n```\n", 1)[0])
+    print(request)
 
 
 def manifest_entries(pairs):

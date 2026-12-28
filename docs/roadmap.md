@@ -32,7 +32,7 @@ At `80b2433`, 125 working-tree tests passed. The existing scorer handled supplie
 
 Run `python3 -B scripts/study.py check`. The [study tests](../scripts/test_study.py) check that each preview contains only one treatment, that the grading view omits assignments and that changes to the plan, rubric, source records or assembled prompts prevent a valid freeze. The empty dataset produces six M6 exclusions and no rates. Keep it separate from the eight invented attempts below.
 
-The outstanding contributor guide and owner-side manual helper were reviewed separately. Before rollback, the helper now refuses linked, ambiguous or changed manifests and checks the two candidate files against their reviewed hashes. A disposable regression reproduced a missing path recorded as null causing an error only after the move. It now stops before the move. No M1-A case, trial evidence or allowance changed.
+The outstanding contributor guide and owner-side manual helper were reviewed separately. Before rollback, the helper now refuses linked, ambiguous or changed manifests and checks the two candidate files against their reviewed hashes. A disposable regression reproduced a missing path recorded as null causing an error only after the move. It now stops before the move. Independent review found that editing a request in the guide could also change what the helper displayed. It now checks each fixed request against its original digest before displaying instructions. T6 still requires the actual safe handoff. No M1-A case, trial evidence or allowance changed.
 
 ## M6 reconciliation and verification · 2026-12-28
 
