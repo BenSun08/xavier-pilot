@@ -20,6 +20,7 @@ Omit `--brief` for JSON. The [playbook](software-engineering/playbook/pilot.md#s
 | Goal | Start here |
 | --- | --- |
 | Recover a familiar project without edits | [Planning-only recovery](software-engineering/playbook/resume.md) |
+| Recheck a saved decision against current inputs | [Fresh-session exercise](software-engineering/playbook/pilot.md#recover-a-decision-in-a-fresh-session) |
 | Check a reported pass or failure | [Standalone verifier](software-engineering/skills/xavier-feature-verification/SKILL.md) and [CLI example](software-engineering/playbook/pilot.md#verify-one-criterion-without-losing-the-rest) |
 | Inspect a saved report or review | [Issue and CI](software-engineering/playbook/pilot.md#investigate-a-saved-issue-or-failed-workflow) · [PR follow-up](software-engineering/playbook/pilot.md#follow-up-on-a-saved-pull-request) |
 | Investigate a regression or compare workflows | [Maintenance](software-engineering/playbook/pilot.md#compare-verification-snapshots) · [Matched synthetic attempts](software-engineering/playbook/pilot.md#compare-saved-workflow-attempts) |

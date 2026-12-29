@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from check_m1a import links
+from verifier_copy import check as check_verifier
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = ROOT / "software-engineering"
@@ -76,6 +77,7 @@ class Examples(unittest.TestCase):
                 self.assertIn(check["observation"], line)
 
     def test_skill_and_links(self):
+        self.assertEqual(check_verifier(), "unchanged")
         skill = DOMAIN / "skills/xavier-feature-verification"
         body = (skill / "SKILL.md").read_text(encoding="utf-8")
         match = re.match(r'---\nname: ([a-z-]+)\ndescription: (".*")\n---\n', body)
@@ -84,7 +86,8 @@ class Examples(unittest.TestCase):
         self.assertIn("验收", json.loads(match[2]))
         links(skill, skill / "SKILL.md")
         with tempfile.TemporaryDirectory() as tmp:
-            copy = shutil.copytree(skill, Path(tmp) / skill.name)
+            copy = shutil.copytree(skill, Path(tmp).resolve() / skill.name, symlinks=True)
+            self.assertEqual(check_verifier(isolated=copy), "unchanged")
             links(copy, copy / "SKILL.md")
             self.assertEqual((copy / "SKILL.md").read_text(encoding="utf-8"), body)
             for term in ("PASS", "FAIL", "BLOCKED", "NOT_VERIFIED", "method", "independent review"):

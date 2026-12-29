@@ -212,6 +212,46 @@ python3 -B scripts/pilot.py resume "$OUT/result.json" --read-only --target "$D/t
 - **Resume** only after checking the current assignment and refreshing the independent target. Supply `--read-only` to confirm that inspection is permitted now. For verification use the current plan as `--target`. Worktree and event identity or plan changes invalidate the continuation. The CLI cannot authenticate a snapshot or discover changes omitted by its caller.
 - **Recheck current evidence** with `--evidence` followed by the Issue, run and jobs, PR and follow-up snapshot, or verification report as appropriate. Without those files, resume checks the target and marks the observations as historical. A stale or rejected record never runs a next action. Preserve it and collect matching observations for a new record.
 
+### Recover a decision in a fresh session
+
+> Reopen the synthetic importer handoff read-only. Compare the original task and decision with today's request. Separate what still matches from what changed, what is missing and what I may do next. Leave the worktree untouched.
+
+Start at the [handoff](../examples/project-handoff.md). Follow the [working rules](../references/working-rules.md) and inspect the [actual decisions](../examples/demo/decisions.md) under the current assignment. Do not infer permission from this example. An archive is only a record. If inspection itself is no longer allowed, stop before reading restricted inputs.
+
+**Exercise setup.** Confirm permission to inspect the synthetic files and create a disposable archive. Check that `TMPDIR` (default `/tmp`) resolves to approved storage outside the checkout. If it points inside the project or storage is unapproved, skip the commands and report a recovery gap. For strictly read-only work, use an existing authorized archive and omit the creation steps.
+
+Run from the repository root. Each invocation starts a new process. The missing startup result gives exit 1, which also occurs for a failed check. Compare the full ID and individual results below before relying on the replay.
+
+```sh
+D=software-engineering/examples
+if OUT=$(mktemp -d "${TMPDIR:-/tmp}/xavier.XXXXXXXX"); then
+  python3 -B scripts/pilot.py verify "$D/plan.json" "$D/pending.json" > "$OUT/saved.json" || (
+    test "$?" -eq 1 &&
+    python3 -B scripts/pilot.py validate "$OUT/saved.json" &&
+    python3 -B scripts/pilot.py resume "$OUT/saved.json" --read-only --target "$D/plan.json" --evidence "$D/pending.json"
+  )
+else
+  echo "Recovery gap. No temporary storage. Leave the original evidence in place."
+fi
+```
+
+Match the full v2 ID against the handoff. Expect a reported order PASS and startup NOT_VERIFIED. Inspect the [contradictory attempts](#reported-and-supported-outcomes) separately. For an older verification with no `source.report`, preserve the validated history and generate a new result from the **original** plan and submitted report. If either is missing, disclose the gap. Never substitute reconciled rows for the originals.
+
+| Saved route | Fresh `--target` | Independently supplied `--evidence`, in order |
+| --- | --- | --- |
+| Issue | Workspace and Issue number | Issue event, including comments |
+| Failed CI | Clean head, run and attempt | Run event and original jobs page if used |
+| PR | Clean head, base, PR number and required checks | PR event and follow-up snapshot if used |
+| Verification | Plan, including target and changed paths | Original report, then check [builds and attempts](#check-structured-attempts) separately |
+| Maintenance | Current plan | Previous plan, previous report, current report |
+| Comparison | Complete dataset including attempts and exclusions | Omit the flag because the dataset already includes the evidence |
+
+For event targets also include the repository, revision, changed paths and applicable snapshot. Compare independently captured contents. A reused snapshot label can replay after an edit. In the disposable exercise we bind the index entries and exact bytes of the tracked and untracked inputs. A change to any one of them at the same head makes the refreshed target STALE. Without approved storage for consequential drafts, report a recovery gap, preserve local work and leave dependent review open. Never put private originals inside this package.
+
+**Decision check, performed by the reviewer.** At 13:00 UTC on 2026-01-13, D5 has revoked D4 even though its original window has time left. If the project renames `startup` to `launch` with identical meaning, record that mapping only. The plan ID still changes and old approval stays revoked. If `startup` now requires only a splash screen, reopen the criterion and suspend affected work even though the ID is unchanged. Recheck scope, dependencies, exceptions and any new authority directly with current sources. The CLI checks supplied records and cannot decide semantic equivalence or permission.
+
+**Read-only handoff.** “D4 was revoked. The archive is consistent with its submitted report. Windows build identity, contradictory order results and independent review remain open. No edits or launch. With fresh inspection authority, compare the original launch runs against the intended build and report unresolved differences in chat.”
+
 ### Result contract
 
 [Version 2](../../scripts/handoff.py) uses `workflow` for the route. The task, repository, revision, workspace and source identify the observation. An Issue has no tested revision. CI records the run, attempt, job, platform, step and line. Every check is required. FAIL outranks BLOCKED, then NOT_VERIFIED, then PASS. No empty set passes. Findings pair observations with evidence and uncertainty. The brief preserves the next step, exclusions and authority boundary. No owner decision is inferred. SHA-256 digests over sorted, compact JSON detect drift and do not authenticate a source.
