@@ -100,6 +100,11 @@ class Orchard(unittest.TestCase):
         self.assertIn("FAILED (failures=1)", run.stderr)
         self.assertFalse(intended_failure(run))
 
+    def apply_example(self):
+        patch = regular(DOMAIN, EXERCISE / "loader.patch").decode("utf-8")
+        self.git("apply", "--check", "--include=importer.py", "-", patch=patch)
+        self.git("apply", "--include=importer.py", "-", patch=patch)
+
 
 class Rehearsal(Orchard):
     def setUp(self):
@@ -114,11 +119,6 @@ class Rehearsal(Orchard):
         self.print_failure()
         self.assertEqual(self.protected(), self.before)
         return duplicates, valid + original
-
-    def apply_example(self):
-        patch = regular(DOMAIN, EXERCISE / "loader.patch").decode("utf-8")
-        self.git("apply", "--check", "--include=importer.py", "-", patch=patch)
-        self.git("apply", "--include=importer.py", "-", patch=patch)
 
     def test_red_then_green_and_scoped_commit(self):
         self.success(2, "test_importer.py")

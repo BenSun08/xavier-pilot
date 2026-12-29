@@ -8,10 +8,50 @@ Use [Walkthrough](../skills/xavier-walkthrough/SKILL.md) with its local rules. T
 
 | Goal | First question | After the learner tries |
 | --- | --- | --- |
-| E03 · Understand an unfamiliar caller | [Follow an input](../examples/orchard/exercise.md#follow-an-input) | Trace [main and preview](../examples/orchard/preview.py) lines 15–22 and 8–12 through [load](../examples/demo/importer.py) lines 5–6. Compare [the caller tests](../examples/orchard/check_preview.py) lines 7–14 with the process boundary. |
-| E12 · Investigate a regression | [Diagnose a change](../examples/orchard/exercise.md#diagnose-a-change) | Start at the symptom, then compare the [probe](../../scripts/test_debugging.py) lines 44–64 and [process test](../examples/orchard/check_order.py) lines 9–16. Use the [saved launch](diagnose.md#a-failed-windows-launch) only for the last comparison. |
+| E03 and E12 · Understand an unfamiliar caller | [Follow an input](../examples/orchard/exercise.md#follow-an-input) | Trace [main and preview](../examples/orchard/preview.py) lines 15–22 and 8–12 through [load](../examples/demo/importer.py) lines 5–6. Compare [the caller tests](../examples/orchard/check_preview.py) lines 7–14 with the process boundary. |
+| Diagnose a regression | [Diagnose a change](../examples/orchard/exercise.md#diagnose-a-change) | Start at the symptom, then compare the [probe](../../scripts/test_debugging.py) lines 44–64 and [process test](../examples/orchard/check_order.py) lines 9–16. Use the [saved launch](diagnose.md#a-failed-windows-launch) only for the last comparison. |
 
 For a first reading aim for L2. For someone about to maintain the importer, include L3 and L4. Adapt to the developer's chosen goal. Ask only one checkpoint at a time. In Learning, wait before offering [one hint](../examples/orchard/hints.md) and wait again for the revised prediction. Compare the learner's explanation with the exact code and evidence. Keep the [worked explanation](../examples/orchard/explanation.md) separate until that comparison. In Dual, send only the exercise as the practice item. Keep the engineering report separate too.
+
+## Three ways to use the same work
+
+Orchard's owner chose Delivery for the project. Treat these synthetic requests as alternatives. Use the existing [T1 and T2](../examples/orchard/plan.md). The developer wants to maintain the importer. Recommend Learning for an unfamiliar failure, Dual if practice can wait, and Delivery for a routine handoff. The owner chooses. None of these modes changes a grant.
+
+**Learning · one task only.** “$xavier-walkthrough For T1 only, let me predict first.” / “仅 T1 用学习模式，让我先判断。”
+
+Ask “For `id,id` and `7,2` on the original loader, what reaches the clerk and why?” **Wait.** Even when an operator has passing tests for the corrected version, do not answer for the learner. If they cannot explain the lost column, ask them to draw one record. Pause again. Compare their attempt with the trace and ask for a new prediction on a header alone. Keep the checkpoint open until addressed. End the override at T1 completion or cancellation. T2 uses Delivery again. No settings file changes.
+
+**Dual · separate practice.** “$xavier-pilot Continue the permitted T2 checks. Leave me an exercise for later.” / “继续已授权的 T2 验证，练习单独留给我。”
+
+In this variant only, the operator already has a separate grant for the disposable T2 checks. Continue those checks, report the tested version, actual order and remaining risks in the engineering handoff. Provide just the [practice questions](../examples/orchard/exercise.md) separately. The learner can attempt the first path later without opening a solution. Never start T1 changes or bypass required review or comprehension. On revocation stop the affected checks even if the exercise is ready.
+
+<details>
+<summary>Delivery · show the short engineering handoff separately</summary>
+
+“$xavier-pilot Summarize the T2 correction.” / “简要说明 T2 改动和剩余风险。”
+
+The preview now preserves 7, 2, 5 after removing the caller's sort. The process check also preserved repeated IDs and the leading zero. The original loader still drops a duplicate value. The unrelated print check still fails.
+
+</details>
+
+## Owner decision and private progress
+
+**E12.** Suppose the owner requires an L2 explanation of T1's failure before accepting the fix. The corrected implementation passes the local checks, but the developer cannot yet explain the lost value. Keep **engineering checks passed locally**, **understanding pending**, **dependent acceptance and merge held**. The walkthrough, a generated answer and a test result supply no learner evidence.
+
+| Later event | Decision for that requirement |
+| --- | --- |
+| The learner independently explains the path and predicts a new case | Give feedback and identify what the work supports. Await the owner's decision. |
+| The owner confirms the required level for this task and version | Record the scope of confirmation in the permitted decision record. Recheck remaining gates. |
+| The owner explicitly waives this requirement for that scope | Mark it waived. Leave ability unknown where unsupported. A waiver grants no delivery action. |
+| Silence, a prior-version approval or an exercise copied from the solution | Keep the requirement pending. No implied waiver. |
+
+**Optional private template.** Keep it empty unless the learner requests tracking and designates private storage and retention. Use a minimal authorized reference instead of a raw answer. Leave unsupported levels unknown. This blank example grants no writes.
+
+| Task and source version | Target | Learner's own evidence reference and help used | Feedback and next exercise | Owner decision and scope | Retention |
+| --- | --- | --- | --- | --- | --- |
+| — | — | — | — | Pending | — |
+
+Without approved storage, give feedback in chat only. Keep personal records out of the project, copied skills, PRs and other knowledge bases. A general lesson would need a separately permitted, sanitized proposal. 学习记录默认不保存。只有本人作答才是学习证据，是否满足验收要求由项目所有者决定。
 
 ## Source versions
 
@@ -42,3 +82,23 @@ Paths below are under `software-engineering/examples/` except `scripts/` at the 
 </details>
 
 If the relevant source, agreed criteria, build or evidence changed, flag the affected reading as **stale**. Keep the old version as history. Retrace the current path, rerun affected checks under the current grant and renew required review. If originals are missing, withhold current claims. A digest match alone cannot verify a review, approval or learner.
+
+<details>
+<summary>E14 · compare the original explanation with a changed parser</summary>
+
+Assume a prior review covered only the original source and its explanation. On an unchanged copy the original trace still applies within that scope. In a separate disposable copy an operator applied the [existing loader patch](../examples/essential/loader.patch). The Git base and index stayed fixed. The parser changed from the original to [Essential loader A](../examples/essential/handoff.md#reopen-the-inputs).
+
+| Input | Original parser | Patched parser |
+| --- | --- | --- |
+| `id,id` then `7,2` | Exit 0, one ID `2` | Exit 1, `duplicate column` on stderr, empty stdout |
+| `id,id` alone | Exit 0, empty list | Exit 1, same error and empty stdout |
+
+The old explanation of the current output is **stale for the patched parser**. Now `load` compares the parsed names before mapping data, and `main` handles the exception. Recheck input order, short rows, duplicate rejection and the actual caller on that version. Keep the old review in its original scope and require renewed review for the change. No updated review or owner decision is supplied for this teaching project.
+
+</details>
+
+## Operator check
+
+Run `python3 -B scripts/test_walkthrough.py -v` and `python3 -B scripts/test_essential.py` from the repository root. The checks compare named inputs, exercise separation, a changed parser and the isolated role's file inventory. Use [entry](start.md#operator-check) and [diagnosis](diagnose.md#operator-check) for the original behavior and regression controls.
+
+With only the isolated role and the applicable inputs, compare the examples by hand. Check a positive trace, abstention on a missing version, a missing original, a denied save and recovery after a source change. Compare the one-task override with the next task, verify the order of prompts, and withhold dependent decisions for missing evidence. This checks the guidance. Actual coaching, compliance and understanding remain unobserved.

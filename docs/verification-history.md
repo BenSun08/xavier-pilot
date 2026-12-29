@@ -6,7 +6,15 @@ These records describe the revisions and environments named in each entry. For t
 
 ## Map from the original sequence
 
-The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
+The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. M12 now covers offline readiness, onboarding and walkthroughs from the original M4 and M5 topics. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
+
+## WP12.3 Versioned learning
+
+The clean `144c66f` base matched the reviewed WP12.2 tree. Both main jobs passed. The [guide](../software-engineering/playbook/learn.md) uses the same Orchard trace and the same local regression as the previous packages. The role is checked in isolation. No personal notes or participant data are needed.
+
+**WP12.3a.** At `165dd93` the [source checks](../scripts/test_walkthrough.py) matched 14 inputs, including the generated caller for the sorting example. Substituting that caller or withholding the job page exposed the affected inputs. The exercise, progressive hints and explanation are separate files. Manual inspection compared the prediction, trace, trade-off and maintenance questions with the sources. In the original process duplicate names kept the last value and a header alone returned no records.
+
+**WP12.3b.** With the same temporary commit and index, the patched loader invalidated the old explanation. Both duplicate cases exited 1 without partial output. Caller, order and loader controls passed and the separate print failure remained. A misplaced synthetic progress file invalidated the disposable role copy and remained intact. The four walkthrough checks passed on macOS Python 3.9, 3.13 and 3.14. Manual comparison covered the project default, temporary override, separate Dual exercise, denied save and pending comprehension. No automated check can certify those interactions or a learner. See the package PR for the final candidate, independent assessments and CI.
 
 ## WP12.2 Diagnosis
 
@@ -15,6 +23,8 @@ The clean `987d564` base has the same tree as the independently reviewed `ce20bb
 **WP12.2a.** At `56f3712` manual inspection of the isolated procedure stopped after two comparisons. The [CLI](../scripts/pilot.py) identified run 71, attempt 2, Windows job 14, step 4, log line 3. The build remained failed. With just the target attempt changed to 3, current replay returned STALE and direct comparison returned BLOCKED. The same files survived both checks. No actual package inventory or runtime trace was supplied.
 
 **WP12.2b.** On macOS Python 3.13.7 the rehearsal helper first rejected the runner's singular “1 test” success summary. It now checks singular and plural counts. Sorting the caller's output failed both the original order assertion and the new [process check](../software-engineering/examples/orchard/check_order.py). In the [operator rehearsal](../scripts/test_debugging.py) the loader still returned 7, 2, 5 while the caller returned 2, 5, 7. The read-only copy remained faulty. Removing the sort in a separate copy recovered the expected order twice without changing the print failure. Missing runner and dropped-row controls received no credit for reproducing the sort. The three cases passed locally on Python 3.9, 3.13 and 3.14. See the package PR for final review and CI.
+
+Independent inspection at `3ef51ee` covered both tasks, the package and combined behavior with project entry, Essential and saved CI. The reviewer reproduced the diagnosis separately and found no actionable defects. The [automatic GitHub review](https://github.com/BenSun08/xavier-pilot/pull/16#issuecomment-8197601304) failed to complete and provided no review credit. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52598634630) passed.
 
 ## WP12.1 Project entry
 
