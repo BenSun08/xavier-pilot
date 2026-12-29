@@ -1,0 +1,15 @@
+--- a/importer.py
++++ b/importer.py
+@@ -3,7 +3,11 @@
+
+
+ def load(lines):
+-    return list(csv.DictReader(lines))
++    reader = csv.DictReader(lines)
++    names = reader.fieldnames
++    if names is not None and len(names) != len(set(names)):
++        raise ValueError("duplicate column")
++    return list(reader)
+
+
+ def launch():

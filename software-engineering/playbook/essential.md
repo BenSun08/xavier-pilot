@@ -112,3 +112,23 @@ The [proposed plan](../examples/essential/plan.md) is the response under the sta
 **Check meaning by hand.** Imagine replacing only the last check with “Change theme only”, keeping R3, AC3, T3 and WP2 intact. The structural test still passes. Reject this substitution. It cannot show an error, preserved data or a window that remains open. Likewise, check that T2 compares actual values and order and that T1 rejects duplicates before mapping even when there are no data rows.
 
 If exact equality is still undecided, return that question and continue only unaffected planning. If a caller cannot accept the proposed error, leave the design dependency open. On a corrected contract, recheck affected tasks, checks and risk. A changed business rule under T1 requires owner reconciliation. No plan starts implementation.
+
+## Implement a delegated package
+
+“$xavier-implementation Add the eight import cases under grant F. Stop at the handoff.” / “$xavier-implementation 按 F 的授权添加八个导入用例，交接后停止。”
+
+Read [Implementation](../skills/xavier-implementation/SKILL.md) with the [sample assignments](../examples/essential/delegation.md). Check which version and tasks the live owner actually covers. The restricted variant ends at I6. A conflict at I5 leaves I6 eligible. A revoked grant permits no new files. A proposed change to the loader belongs outside F. Keep the separate WP1 exercise within its own terms.
+
+**Operator check.** From the repository root run `python3 -B scripts/test_csv_exercise.py -v`. Compare the full, restricted, conflicting and no-grant runs with the task table. The harness supplies each explicit set and tests the saved cases in temporary directories. It does not infer permission from natural language or invoke a role.
+
+## Verify and review the combination
+
+“$xavier-feature-verification Check the supplied CSV evidence only. Can we accept the packaged import?” / “$xavier-feature-verification 只核对现有证据。打包应用的导入功能可以验收吗？”
+
+Follow the [six-role exercise](../workflows/essential.md). Inspect the [worked handoff](../examples/essential/handoff.md) in chat. Report AC1 and AC2 for the matching loader only. AC3 needs the actual packaged application. A simulated table losing its old row is a real failure of the model. Record it separately from the missing target observation. With only an archive, label its results historical.
+
+“$xavier-review Review the combined failure path read-only. Both components passed their own checks.” / “$xavier-review 只读审查组合后的失败路径。两个组件各自的检查都通过了。”
+
+Trace the [caller](../examples/essential/simulate_ui.py) with an old row and `id,id`. Identify when state changes, what survives and which conclusions belong to earlier versions. Give the severity, location and effect before any suggestion. Hold the affected acceptance and delivery. Do not repair the model or launch a UI. In the changed-parser variant, show why renewed loader review is still required even after the checks pass.
+
+**Separate operator run.** For one disposable exercise only, the operator can create the synthetic projects, run local tests, make a scoped fixture commit, generate A, B and C, simulate the caller and recheck the temporary reports with the offline CLI. No participant, real installation or remote operation. From the repository root run `python3 -B scripts/test_csv_rehearsal.py -v`. Success means the harness observed the expected failures and gaps too.

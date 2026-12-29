@@ -19,7 +19,7 @@ def snapshot(root):
 class Essential(unittest.TestCase):
     def test_declared_roles_only(self):
         self.assertEqual(ROLES, ("xavier-pilot", "xavier-discovery", "xavier-planning",
-                                 "xavier-feature-verification", "xavier-review"))
+                                 "xavier-implementation", "xavier-feature-verification", "xavier-review"))
         for name in ("xavier-engineering", "Xavier-Pilot", "../xavier-pilot", "xavier-impact"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ValueError, "undeclared role"):
@@ -46,10 +46,17 @@ class Essential(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check(name=name, isolated=copy)
                 extra.rename(root / "other.md")
+                saved = (copy / COPY).rename(root / "saved.md")
+                self.assertEqual(check(name=name, isolated=copy), "missing")
+                self.assertFalse((copy / COPY).exists())
                 (copy / COPY).write_text("local edit")
                 with self.assertRaises(ValueError):
                     check(name=name, isolated=copy)
                 self.assertEqual((copy / COPY).read_text(), "local edit")
+                (copy / COPY).rename(root / "edit.md")
+                saved.rename(copy / COPY)
+                self.assertEqual(check(name=name, isolated=copy), "unchanged")
+                self.assertEqual((root / "edit.md").read_text(), "local edit")
 
     def test_paired_selection_exercises(self):
         # Structural coverage only. Compare meaning and decisions manually in each language.
