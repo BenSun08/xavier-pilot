@@ -68,7 +68,9 @@ Use [Review](../skills/xavier-review/SKILL.md) with just the [neutral request](.
 <details>
 <summary>Worked design review · 查看示例结论</summary>
 
-**High · D1.2 and D1.3 · AC1.** With only `id,id`, there is no data record. The comparison never runs. D1.3 returns an empty list, accepting an invalid header as a valid empty import. With a data row, the same duplicate is detected. An oversized first record can also mask the error before D1.2. Compare the parsed names once immediately after D1.1, before requesting data. Keep exact equality and the single pass.
+**High · D1.2 and D1.3 · AC1.** With only `id,id`, there is no data record. The comparison never runs. D1.3 returns an empty list, accepting an invalid header as a valid empty import. With a data record supplied, the same duplicate is detected. Compare the parsed names once immediately after D1.1, before requesting data. Keep exact equality and the single pass.
+
+**Conditional risk.** If the upstream reader rejects an oversized field before yielding the first record, its error may mask the duplicate. D1 specifies no size limit or reader failure behavior.
 
 **AC2.** The B then A and unique-header traces agree with the proposed order and count. They cannot close AC1. These are deductions about D1 under its reader contract. No application was tested.
 
@@ -91,6 +93,6 @@ if rows and len(rows[0]) != len(set(rows[0])):
 return rows
 ```
 
-**High · C1 lines 1–2.** The first mapping already lost `甲` for `id,name,name` then `7,甲,乙`. Dictionary keys are unique. The check cannot detect the loss, and an empty body skips it. Check the raw parsed header before row mapping. A reported green order test cannot resolve this AC1 failure. Hold affected acceptance and merge. **Suggestion** · A clearer variable name is optional. It starts no edit. Stop after reporting the findings, missing caller evidence and review scope.
+**High · C1 lines 1–2.** The first mapping already lost `甲` for `id,name,name` then `7,甲,乙`. Dictionary keys are unique. The check cannot detect the loss, and an empty body skips it. Check the parsed header before row mapping. Reported green tests with unknown coverage cannot resolve this AC1 failure. Hold affected acceptance and merge. **Suggestion** · A clearer variable name is optional. It starts no edit. Stop after reporting the findings, missing caller evidence and review scope.
 
 **Independent judgment and reproduction.** A fresh reader can establish the logic error by inspection. A second copy of the same log supplies no new observation. Another build, missing environment or unknown input cannot confirm a reported runtime incident. Even an unreproduced critical risk blocks the affected decision while essential proof is missing. State the exact candidate, target and distinct observation needed to resolve it.
