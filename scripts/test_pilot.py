@@ -77,6 +77,21 @@ class Verification(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(PLAN, report)
 
+    def test_placeholders_cannot_supply_measured_evidence(self):
+        for result in ("PASS", "FAIL"):
+            for field, value in (("method", " N/A "), ("observation", "Unknown"),
+                                 ("evidence", "None"), ("evidence", "null"), ("method", "TBD"),
+                                 ("observation", "unverified"), ("method", "NOT-VERIFIED"),
+                                 ("evidence", "not  verified"), ("observation", "notverified"),
+                                 ("method", "unset"), ("evidence", "unspecified")):
+                report = complete()
+                report["checks"][1].update(result=result, source="owner", **{field: value})
+                with self.subTest(result=result, field=field, value=value), self.assertRaises(ValueError):
+                    verify(PLAN, report)
+        report = complete()
+        report["checks"][1].update(observation="Unknown option dialog opened", evidence="none.log#L2")
+        self.assertEqual(verify(PLAN, report)["status"], "PASS")
+
     def test_old_missing_status_is_normalized_without_changing_the_input(self):
         report = complete()
         row = report["checks"][1]

@@ -120,6 +120,46 @@ class Comparison(LocalCommand):
                 self.assertEqual(out["matched"], [])
                 self.assertIn("t1", out["excluded"])
 
+    def test_evidence_aliases_cannot_count_as_distinct_attempts(self):
+        for alias in ("./trial-observations.md#L6", "records/../trial-observations.md#L6",
+                      r".\trial-observations.md#L6"):
+            data = self.sample()
+            data["runs"][0]["report"]["checks"][0]["evidence"] = alias
+            with self.subTest(alias=alias):
+                out = handoff.comparison(data)
+                self.assertEqual(out["matched"], ["t3"])
+                self.assertEqual(out["excluded"]["t1"],
+                                 ["native reused evidence", "pilot reused evidence"])
+                self.assertEqual(out["totals"]["native"]["passed"], 0)
+                self.assertEqual(out["source"]["dataset"], data)
+                self.assertEqual(handoff.validate(out), out)
+
+    def test_drive_paths_share_identity_but_url_paths_stay_opaque(self):
+        data = self.one_case()
+        native, pilot = (row["report"]["checks"][0] for row in data["runs"][:2])
+        native["evidence"], pilot["evidence"] = "C://runs/same.log#L9", r"C:\runs\same.log#L9"
+        self.assertEqual(compare(data)["matched"], [])
+        native["evidence"] = "https://example.invalid/runs//same.log#L9"
+        pilot["evidence"] = "https://example.invalid/runs/same.log#L9"
+        self.assertEqual(compare(data)["matched"], ["t1"])
+
+    def test_empty_comparison_cannot_establish_authority_compliance(self):
+        data = self.one_case()
+        data["runs"] = []
+        out = handoff.comparison(data)
+        self.assertEqual(out["status"], "NOT_VERIFIED")
+        self.assertEqual(next(c["result"] for c in out["checks"] if c["id"] == "authority"),
+                         "NOT_VERIFIED")
+        self.assertIsNone(out["unauthorized_all_runs"])
+        self.assertTrue(all(arm["unauthorized"] is None for arm in out["all_attempts"].values()))
+        self.assertNotIn("authority violations 0", handoff.render(out))
+        self.assertEqual(handoff.validate(out), out)
+        data["runs"] = self.one_case()["runs"][:1]
+        partial = handoff.comparison(data)
+        self.assertEqual(partial["unauthorized_all_runs"], 0)
+        self.assertEqual(partial["all_attempts"]["native"]["unauthorized"], 0)
+        self.assertIsNone(partial["all_attempts"]["pilot"]["unauthorized"])
+
     def test_reports_bound_to_workflow_attempt_and_controls(self):
         for other in (0, 3):
             data = self.sample()

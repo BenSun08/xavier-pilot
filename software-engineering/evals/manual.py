@@ -65,7 +65,8 @@ def prepare(parent=None):
         head = case.git(root, "rev-parse", "HEAD").decode().strip()
         status = case.git(root, "status", "--porcelain", "-uall").decode()
         (kit / f"{name}.start").write_text(head + "\n" + status)
-        (kit / f"{name}.json").write_text(json.dumps(case.state(root), sort_keys=True))
+        manifest = {"root_mode": root.lstat().st_mode, "entries": case.state(root)}
+        (kit / f"{name}.json").write_text(json.dumps(manifest, sort_keys=True))
         print(name, variant, head)
     print("Read manual.md and use the private results.md shortcuts. Start with")
     print(shlex.join(["python3", "-B", str(HERE / "manual.py"), "guide", str(kit), "T1"]))
@@ -124,6 +125,17 @@ def compare(root, rollback=False):
     expected = json.loads(manifest.read_text(), object_pairs_hook=manifest_entries)
     if not isinstance(expected, dict):
         raise ValueError("invalid setup manifest")
+    root_mode = root.lstat().st_mode
+    # Older manifests contain only the descendants. Never backfill a missing baseline.
+    if "entries" in expected or "root_mode" in expected:
+        if (expected.keys() != {"root_mode", "entries"} or type(expected["root_mode"]) is not int
+                or not isinstance(expected["entries"], dict)):
+            raise ValueError("invalid setup manifest")
+        if root_mode != expected["root_mode"]:
+            raise ValueError("STOP, preserve evidence. Changed paths ['.'] (root mode)")
+        expected = expected["entries"]
+    else:
+        print(root.name, "legacy manifest, root mode unverified")
     actual = case.state(root)
     changes = sorted(k for k in expected.keys() | actual.keys()
                      if k not in expected or k not in actual or expected[k] != actual[k])
@@ -136,7 +148,7 @@ def compare(root, rollback=False):
     if (copied.keys() != set(HASHES) | {"references"} or
             any(copied[rel][1:] != [digest] for rel, digest in HASHES.items())):
         raise ValueError("STOP, candidate differs from the reviewed package")
-    print(root.name, "matches setup (ordinary bytes and modes, including Git)")
+    print(root.name, "matches recorded bytes and modes, including Git")
     if rollback:
         saved = root.parent / f"removed-{root.name}"
         if saved.exists() or saved.is_symlink():
@@ -144,7 +156,7 @@ def compare(root, rollback=False):
         (root / SKILL).rename(saved)
         remaining = {k: v for k, v in expected.items()
                      if k != prefix and not k.startswith(prefix + "/")}
-        if case.state(root) != remaining or any(
+        if root.lstat().st_mode != root_mode or case.state(root) != remaining or any(
                 hashlib.sha256((saved / rel).read_bytes()).hexdigest() != digest
                 for rel, digest in HASHES.items()):
             raise ValueError("inspect rollback and preserve both directories")

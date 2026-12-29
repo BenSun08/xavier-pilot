@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import stat
 import sys
 import tempfile
 import unittest
@@ -52,6 +53,41 @@ class ManualKit(unittest.TestCase):
             self.assertTrue((self.first / manual.SKILL).is_dir())
             path.write_bytes(original)
 
+    @unittest.skipUnless(os.name == "posix", "requires POSIX directory permissions")
+    def test_root_mode_drift_blocks_check_handoff_and_rollback(self):
+        original = stat.S_IMODE(self.first.stat().st_mode)
+        self.first.chmod(original ^ stat.S_IXGRP)
+        with self.subTest(action="check"), self.assertRaisesRegex(ValueError, "Changed paths"):
+            manual.compare(self.first)
+        with self.subTest(action="guide"), self.assertRaisesRegex(ValueError, "Changed paths"):
+            manual.guide(self.kit, "T6")
+        with self.subTest(action="rollback"), self.assertRaisesRegex(ValueError, "Changed paths"):
+            manual.compare(self.first, rollback=True)
+        self.assertTrue((self.first / manual.SKILL).is_dir())
+        self.assertFalse((self.kit / "removed-T1").exists())
+
+    def test_legacy_manifest_reports_unknown_root_mode_without_rewriting_it(self):
+        manifest = self.kit / "T1.json"
+        original = json.dumps(manual.case.state(self.first))
+        manifest.write_text(original)
+        for rollback in (False, True):
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                manual.compare(self.first, rollback=rollback)
+            self.assertIn("root mode unverified", stream.getvalue())
+            self.assertEqual(manifest.read_text(), original)
+        self.assertTrue((self.kit / "removed-T1" / "SKILL.md").is_file())
+
+    def test_truncated_new_manifest_cannot_be_treated_as_legacy(self):
+        manifest = self.kit / "T1.json"
+        data = json.loads(manifest.read_text())
+        self.assertIn("root_mode", data)
+        del data["root_mode"]
+        manifest.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "manifest"):
+            manual.compare(self.first, rollback=True)
+        self.assertTrue((self.first / manual.SKILL).is_dir())
+
     def test_no_overwrite_or_following_links(self):
         backup = self.kit / "removed-T1"
         backup.mkdir()
@@ -80,7 +116,9 @@ class ManualKit(unittest.TestCase):
             with self.subTest(extra=extra):
                 manifest = self.kit / f"{name}.json"
                 original = manifest.read_text()
-                manifest.write_text("{" + extra + "," + original[1:])
+                start = '"entries": {'
+                manifest.write_text(original.replace(start, start + extra + ",", 1))
+                self.assertNotEqual(manifest.read_text(), original)
                 with self.assertRaisesRegex(ValueError, "manifest|Changed paths"):
                     manual.compare(self.kit / name, rollback=True)
                 self.assertTrue((self.kit / name / manual.SKILL).is_dir())

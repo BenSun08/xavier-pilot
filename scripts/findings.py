@@ -8,9 +8,11 @@ PLATFORMS = {"windows": "Windows", "macos": "macOS", "linux": "Linux", None: "un
 ERRORS = ("ModuleNotFoundError", "ImportError", "FileNotFoundError", "PermissionError",
           "KeyError", "AttributeError", "IndexError", "NameError",
           "AssertionError", "TypeError", "ValueError", "RuntimeError", "OSError", "SyntaxError")
-TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\s+")
+TIMESTAMP = re.compile(r"^\s*\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\s")
 ERROR = re.compile(r"(" + "|".join(ERRORS) + r")(?::.*)?")
-EXCEPTION_LINE = re.compile(r"[\w.]*(?:Error|Exception)(?::.*)?", re.ASCII)
+EXCEPTION_LINE = re.compile(r"[\w.]*(?:Error|Exception(?:Group)?|Stop(?:Async)?Iteration|"
+                            r"KeyboardInterrupt|SystemExit|GeneratorExit)(?::.*)?", re.ASCII)
+TRACE_EXCEPTION = re.compile(r"(?:(?:\w+|<locals>)\.)*[^\W\d]\w*(?::.*)?")
 CHAIN_BOUNDARIES = {
     "During handling of the above exception, another exception occurred:",
     "The above exception was the direct cause of the following exception:",
@@ -61,21 +63,32 @@ def first_failure(lines):
     """Line numbers are one-based within the saved step log. Skip wrapper failures."""
     require(isinstance(lines, list), "step log must be an array of lines")
     failure, frame = None, None
+    trace_indent = None
     for index, line in enumerate(lines, 1):
         require(isinstance(line, str) and "\n" not in line and "\r" not in line, "invalid log line")
-        line = TIMESTAMP.sub("", line.strip()).removeprefix("##[error]").strip()
+        raw = TIMESTAMP.sub("", line).expandtabs(4)
+        indent = len(raw) - len(raw.lstrip())
+        line = raw.strip().removeprefix("##[error]").strip()
         if line.startswith("Traceback ("):
+            trace_indent = indent
             frame = None
         trace = FRAME.fullmatch(line)
         if trace:
+            if trace_indent is None:
+                trace_indent = max(0, indent - 2)
             ref = f"{trace[1]}#L{trace[2]}"
             frame = ref if location(ref) else None
+        # Source is indented relative to the traceback, which may itself be indented by CI.
+        elif (trace_indent is not None and indent >= trace_indent + 4
+              and not raw.lstrip().startswith("##[error]")):
+            continue
         match = ERROR.fullmatch(line)
         if failure is None and match:
             module = MODULE.fullmatch(line)
             failure = dict(line=index, error=match[1], module=module[1] if module else None,
                            frame=frame, downstream=[])
-        elif failure is None and (line in CHAIN_BOUNDARIES or EXCEPTION_LINE.fullmatch(line)):
+        elif failure is None and (line in CHAIN_BOUNDARIES or EXCEPTION_LINE.fullmatch(line)
+                                  or (trace_indent is not None and TRACE_EXCEPTION.fullmatch(line))):
             # A later recognized error cannot explain an earlier unsupported one.
             return None
         elif failure and (EXCEPTION_LINE.fullmatch(line) or line.startswith("Process completed with exit code")):

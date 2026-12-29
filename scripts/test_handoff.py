@@ -124,6 +124,42 @@ class Handoff(LocalCommand):
         self.assertIn("STALE", self.cli("resume", "saved.json", "--target", "changed.json",
                                        "--read-only", code=1))
 
+    def test_wrong_platform_evidence_survives_validation_and_invalidates_changed_replay(self):
+        report = self.read("failed.json")
+        report["checks"][1]["environment"] = "macos"
+        self.save("other.json", report)
+        saved = self.cli("verify", "plan.json", "other.json", code=1)
+        self.assertEqual(saved["assessment"], "BLOCKED")
+        self.save("saved.json", saved)
+        self.assertEqual(self.cli("validate", "saved.json"), saved)
+        resume = ("resume", "saved.json", "--target", "plan.json", "--read-only", "--evidence")
+        self.assertIn("windows) BLOCKED", self.cli(*resume, "other.json"))
+        changed = self.read("other.json")
+        changed["checks"][1].update(result="PASS", method="Launch the macOS app",
+                                    observation="Window opened", source="direct", evidence="other.md#L10")
+        self.save("new.json", changed)
+        self.assertIn("STALE", self.cli(*resume, "new.json", code=1))
+        self.save("invalid.json", dict(changed, approved=True))
+        self.cli(*resume, "invalid.json", code=2)
+        self.assertEqual(saved["source"]["report"], report)
+        self.assertNotIn("Window closed on launch", self.cli("render", "saved.json"))
+        saved["source"]["report"]["checks"][0]["result"] = "FAIL"
+        saved.pop("result_id")
+        saved["result_id"] = digest(saved)
+        self.save("inconsistent.json", saved)
+        self.cli("validate", "inconsistent.json", code=2)
+
+    def test_legacy_verification_remains_historical_without_a_submitted_report(self):
+        saved = self.cli("verify", "plan.json", "failed.json", code=1)
+        saved["source"].pop("report", None)
+        saved.pop("result_id")
+        saved["result_id"] = digest(saved)
+        self.save("old.json", saved)
+        self.assertIn("Historical", self.cli("render", "old.json"))
+        resume = ("resume", "old.json", "--target", "plan.json", "--read-only")
+        self.assertIn("Historical", self.cli(*resume))
+        self.assertIn("STALE", self.cli(*resume, "--evidence", "failed.json", code=1))
+
     def test_rehashing_does_not_allow_contradictions_or_coverage_loss(self):
         saved = self.cli("verify", "plan.json", "failed.json", code=1)
         saved.update(status="PASS", assessment="PASS")

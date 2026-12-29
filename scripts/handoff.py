@@ -80,12 +80,15 @@ def analyze(kind, payload, context, jobs=None, *, follow_up=None):
                     context.get("synthetic", False), source)
 
 
-def verification(plan, report):
+def verification(plan, report, *, legacy=False):
     """Use the plan, never the observations, to establish every required row."""
     result = verify(plan, report)
     if not result["checks"]:
         return result  # Stale input diagnostic, with no credited checks.
     source = {"event": "verification", "plan": {k: v for k, v in plan.items() if k != "criteria"}}
+    if not legacy:
+        # The reconciled checks can omit wrong-platform observations and fill in missing rows.
+        source["report"] = report
     work = workspace(plan["changes"], plan.get("snapshot"))
     facts = []
     # Display the most consequential outcomes first. Never promote free-form reports to guidance.
@@ -118,7 +121,7 @@ def comparison(dataset):
 
 def rebuild_verification(data):
     """Reconstitute the original plan to detect omitted or altered criteria."""
-    source = record(data["source"], ["event", "plan"])
+    source = record(data["source"], ["event", "plan"], ["report"])
     plan = record(source["plan"], ["repository", "revision", "changes"], ["snapshot", "synthetic"])
     checks = data.get("checks")
     require(isinstance(checks, list) and checks, "missing required checks")
@@ -128,8 +131,11 @@ def rebuild_verification(data):
         criteria.append({k: row[k] for k in ("id", "environment", "expected")})
         rows.append({k: v for k, v in row.items() if k != "expected"})
     plan = dict(plan, criteria=criteria)
+    if "report" in source:
+        return verification(plan, source["report"])
+    # Older v2 packets can only be reconstructed from their reconciled rows.
     report = dict(target(plan), plan_id=data.get("plan_id"), checks=rows)
-    return verification(plan, report)
+    return verification(plan, report, legacy=True)
 
 
 def assemble(scope, work, synthetic, source):
