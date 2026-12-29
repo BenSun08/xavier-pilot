@@ -18,6 +18,7 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 | Navigation and local links | [Documentation tests](scripts/test_docs.py) | `python3 -B scripts/test_docs.py` |
 | CLI examples and result contracts | [Entry point](scripts/pilot.py) · [Playbook](software-engineering/playbook/pilot.md) | `python3 -B scripts/test_examples.py` |
 | Report reconciliation and replay | [Evidence](scripts/evidence.py) · [Handoff](scripts/handoff.py) | `python3 -B scripts/test_pilot.py` and `python3 -B scripts/test_handoff.py` |
+| Current proof and verifier distribution | [Structured attempts](scripts/current.py) · [Shared copy](scripts/verifier_copy.py) | `python3 -B scripts/test_current.py` and `python3 -B scripts/test_verifier_copy.py` |
 | Issue, CI or PR analysis | [Events](scripts/github_events.py) · [Findings](scripts/findings.py) · [PR checks](scripts/pr_followup.py) | `python3 -B scripts/test_analysis.py` and `python3 -B scripts/test_pr_followup.py` |
 | Maintenance and workflow comparison | [Reviews](scripts/reviews.py) · [Scoring](scripts/comparison.py) | `python3 -B scripts/test_reviews.py` and `python3 -B scripts/test_comparison.py` |
 | Recovery or evaluation controls | [M1-A](docs/m1-a.md) · [M7–M9 guides](software-engineering/README.md) | `python3 -B scripts/check_m1a.py` and the relevant `scripts/test_*.py` |
@@ -32,6 +33,18 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 - For guidance, follow the path from the entry point as a fresh reader. Try changed examples and inspect the expected outcome and forbidden effects. The local link checks cover simple inline Markdown links, heading fragments and the Chinese page's navigation. Add new public guides to `PAGES` in the documentation tests. Check external references and rendering separately when relevant.
 - Inspect the diff and affected callers. Apply the [review rules by risk and scope](docs/architecture.md#review-across-scopes). Give a fresh reviewer the exact base, candidate, criteria and evidence for read-only inspection. Record findings and dispositions. Recheck affected behavior and renew required review after changes.
 - For improvement claims, retain matched baselines, controls, exclusions, retries, costs and failure analysis. Separate synthetic measurements, actual target observations and hypotheses. Missing evidence stays open.
+
+### Maintain the standalone verifier
+
+Edit the [shared working rules](software-engineering/references/working-rules.md) once. The [mapping](scripts/verifier_copy.py) pairs that source with the [verifier's local reference](software-engineering/skills/xavier-feature-verification/references/working-rules.md). The entry remains role-specific. The pinned planning package and its workflow have their own checks and are outside this map.
+
+```sh
+python3 -B scripts/verifier_copy.py --preview
+python3 -B scripts/verifier_copy.py
+python3 -B scripts/test_verifier_copy.py
+```
+
+The default check reports a missing copy with exit 1. Preview shows the mapping without writing. Conflicts, links or unexpected files stop synchronization. Preserve any different copy and compare it with the last reviewed version and source. Reconcile edits under the current grant, keeping the prior file safely outside the package. With an authorized missing destination, run `python3 -B scripts/verifier_copy.py --sync-missing` to create only that file and its local reference directory if needed. Repeat to confirm `unchanged`. Recheck the diff and isolated copy. This helper has no installation destination.
 
 ## Deliver the reviewed change
 
