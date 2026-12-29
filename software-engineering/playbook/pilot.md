@@ -218,7 +218,9 @@ python3 -B scripts/pilot.py resume "$OUT/result.json" --read-only --target "$D/t
 
 Start at the [handoff](../examples/project-handoff.md). Follow the [working rules](../references/working-rules.md) and inspect the [actual decisions](../examples/demo/decisions.md) under the current assignment. Do not infer permission from this example. An archive is only a record. If inspection itself is no longer allowed, stop before reading restricted inputs.
 
-**Exercise.** Confirm permission to inspect these synthetic files and store a disposable archive under `TMPDIR` (default `/tmp`). Without approved storage, report a recovery gap and skip the commands. The `verify` command deliberately exits 1 for the missing startup result. The example validates and reopens only that expected outcome. Each invocation starts a new process.
+**Exercise setup.** Confirm permission to inspect the synthetic files and create a disposable archive. Check that `TMPDIR` (default `/tmp`) resolves to approved storage outside the checkout. If it points inside the project or storage is unapproved, skip the commands and report a recovery gap. For strictly read-only work, use an existing authorized archive and omit the creation steps.
+
+Run from the repository root. Each invocation starts a new process. The missing startup result gives exit 1, which also occurs for a failed check. Compare the full ID and individual results below before relying on the replay.
 
 ```sh
 D=software-engineering/examples
