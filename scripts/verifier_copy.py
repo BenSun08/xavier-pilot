@@ -1,6 +1,6 @@
 """Check the verifier package or preview and fill a missing repository reference."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import os
 from pathlib import Path
 import stat
@@ -21,6 +21,17 @@ def directory(parent, name):
         yield handle
     finally:
         os.close(handle)
+
+
+@contextmanager
+def root_directory(path):
+    path = Path(path)
+    require(".." not in path.parts, "unexpected parent path")
+    with ExitStack() as stack:
+        handle = stack.enter_context(directory(None, path.anchor or "."))
+        for part in path.parts[1 if path.anchor else 0:]:
+            handle = stack.enter_context(directory(handle, part))
+        yield handle
 
 
 def present(parent, name):
@@ -46,7 +57,7 @@ def inspect(role, source, *, fill=False, entry=None):
     for page, expected in ((body, [COPY.as_posix()]), (source, [])):
         markdown = page.decode("utf-8")
         require(LINK.findall(markdown) == expected and
-                not any(ch in LINK.sub("", markdown) for ch in "[]<>"), "unexpected portable links")
+                not set(markdown) & set("<>") and not set(LINK.sub("", markdown)) & set("[]"), "unexpected portable links")
 
     if not present(role, COPY.parent.name):
         if not fill:
@@ -69,7 +80,7 @@ def inspect(role, source, *, fill=False, entry=None):
 def check(domain=DOMAIN, *, isolated=None, fill=False):
     """Only the in-repository copy may be created. Isolated inspection never writes."""
     require(not (fill and isolated is not None), "read-only isolated check")
-    with directory(None, domain) as root:
+    with root_directory(domain) as root:
         require(present(root, SOURCE.parent.name), "missing source directory")
         with directory(root, SOURCE.parent.name) as refs:
             source = contents(refs, SOURCE.name)
@@ -81,8 +92,11 @@ def check(domain=DOMAIN, *, isolated=None, fill=False):
                 result = inspect(role, source, fill=fill)
                 if isolated is not None:
                     require(result == "unchanged", "incomplete repository copy")
-                    with directory(None, isolated) as copy:
-                        return inspect(copy, source, entry=contents(role, "SKILL.md"))
+                    with root_directory(isolated.parent) as parent:
+                        require(isolated.name == ROLE and present(parent, ROLE), "incorrect role name")
+                        with directory(parent, ROLE) as copy:
+                            require(not os.path.samestat(os.fstat(role), os.fstat(copy)), "same role directory")
+                            return inspect(copy, source, entry=contents(role, "SKILL.md"))
                 return result
 
 

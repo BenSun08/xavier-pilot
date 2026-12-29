@@ -4,6 +4,7 @@ import re
 import unittest
 
 from check_m1a import LINK
+from verifier_copy import check as check_verifier
 
 ROOT = Path(__file__).resolve().parents[1]
 # Public entry points and guides. Keep the pinned package's stricter checks separate.
@@ -45,6 +46,7 @@ def valid_link(page, link):
 
 class Documentation(unittest.TestCase):
     def test_local_navigation(self):
+        self.assertEqual(check_verifier(), "unchanged")
         for name in PAGES:
             page = ROOT / name
             text = page.read_text(encoding="utf-8")

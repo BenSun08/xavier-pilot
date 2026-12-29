@@ -4,8 +4,17 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from verifier_copy import COPY, DOMAIN, ROLE, SOURCE, check
+
+
+def copy_fixture(source, destination):
+    if check(source) != "unchanged":
+        raise ValueError("missing repository copy")
+    (destination / SOURCE).parent.mkdir(parents=True)
+    shutil.copyfile(source / SOURCE, destination / SOURCE)
+    shutil.copytree(source / "skills" / ROLE, destination / "skills" / ROLE, symlinks=True)
 
 
 class VerifierCopy(unittest.TestCase):
@@ -16,9 +25,26 @@ class VerifierCopy(unittest.TestCase):
         self.domain = self.root / "domain"
         self.skill = self.domain / "skills" / ROLE
         self.copy = self.skill / COPY
-        (self.domain / SOURCE).parent.mkdir(parents=True)
-        shutil.copyfile(DOMAIN / SOURCE, self.domain / SOURCE)
-        shutil.copytree(DOMAIN / "skills" / ROLE, self.skill)
+        copy_fixture(DOMAIN, self.domain)
+
+    def test_never_copy_an_unchecked_source(self):
+        (self.skill / "unexpected").symlink_to(self.root, target_is_directory=True)
+        with patch("shutil.copyfile") as read, patch("shutil.copytree") as tree:
+            with self.assertRaises(ValueError):
+                copy_fixture(self.domain, self.root / "other")
+            read.assert_not_called()
+            tree.assert_not_called()
+
+    def test_isolation_and_exact_directory_name(self):
+        with self.assertRaises(ValueError):
+            check(isolated=DOMAIN / "skills" / ROLE)
+        wrong = shutil.copytree(self.skill, self.root / ROLE.upper())
+        with self.assertRaises(ValueError):
+            check(isolated=wrong)
+        alias = self.root / "alias"
+        alias.symlink_to(self.domain / "skills", target_is_directory=True)
+        with self.assertRaises((ValueError, OSError)):
+            check(isolated=alias / ROLE)
 
     def test_standalone_package(self):
         self.assertEqual(check(), "unchanged")
@@ -83,6 +109,10 @@ class VerifierCopy(unittest.TestCase):
                 path.unlink()
                 moved.rename(path)
         os.link(self.copy, self.root / "alias")
+        self.refused()
+
+    def test_reject_html_in_the_link_label(self):
+        (self.skill / "SKILL.md").write_text(f'[<img src="outside.png">]({COPY})')
         self.refused()
 
     def test_only_declared_paths_and_ordinary_files(self):
