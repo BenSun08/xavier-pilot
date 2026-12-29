@@ -1,0 +1,6 @@
+# Keep byte-checked examples and frozen evaluation material stable across checkouts.
+*.md text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.yml text eol=lf

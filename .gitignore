@@ -1,0 +1,10 @@
+# Owner-local definition and design inputs
+/PROJECT.md
+/docs/product/Personal_AI_Assisted_Development_Workflow_V2.md
+/docs/product/Xavier-Pilot-Design-v1.1-EN.md
+
+# Local Python and macOS files
+/.venv/
+__pycache__/
+*.py[co]
+.DS_Store
