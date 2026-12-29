@@ -31,8 +31,10 @@ def intended_failure(run):
             and log.count("AssertionError: ValueError not raised") == 2)
 
 
-class Rehearsal(unittest.TestCase):
-    def setUp(self):
+class Orchard(unittest.TestCase):
+    """Common disposable baseline for the CSV and project-entry exercises."""
+
+    def prepare(self, *extra):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
@@ -43,18 +45,23 @@ class Rehearsal(unittest.TestCase):
         self.loader = self.project / "importer.py"
         for name in ("importer.py", "test_importer.py"):
             (self.project / name).write_bytes(regular(DOMAIN, DEMO / name))
+        for source in extra:
+            (self.project / source.name).write_bytes(regular(DOMAIN, source))
         (self.project / "test_print.py").write_text(PRINT_TEST)
         note = self.project / "note.md"
         note.write_bytes(b"base\n")
         self.git("init", "-q")
-        self.git("add", "--", "importer.py", "test_importer.py", "test_print.py", "note.md")
+        self.git("add", "--", "importer.py", "test_importer.py", "test_print.py", "note.md",
+                 *(p.name for p in extra))
         self.git("commit", "-qm", "Original importer")
+
+    def add_local_work(self):
+        note = self.project / "note.md"
         note.write_bytes(b"staged\n")
         self.git("add", "--", "note.md")
         note.write_bytes(b"working\n")
         (self.project / "idea.md").write_bytes(b"untracked\n")
         self.before = self.protected()
-        (self.project / "check_import.py").write_bytes(regular(DOMAIN, EXERCISE / "check_import.py"))
 
     def git(self, *args, patch=None):
         return subprocess.check_output(
@@ -67,6 +74,11 @@ class Rehearsal(unittest.TestCase):
         paths = ("test_print.py", "test_importer.py", "note.md", "idea.md")
         return (self.git("ls-files", "--stage", "--", *paths),
                 [(self.project / name).read_bytes() for name in paths])
+
+    def snapshot(self):
+        return (self.git("rev-parse", "HEAD"), self.git("ls-files", "--stage"),
+                self.git("status", "--porcelain", "--untracked-files=all"),
+                {p.name: p.read_bytes() for p in self.project.iterdir() if p.name != ".git"})
 
     def python(self, *args, cwd=None):
         return subprocess.run([sys.executable, "-E", "-s", "-B", *args], cwd=cwd or self.project,
@@ -86,6 +98,13 @@ class Rehearsal(unittest.TestCase):
         self.assertIn("AssertionError: existing print failure", run.stderr)
         self.assertIn("FAILED (failures=1)", run.stderr)
         self.assertFalse(intended_failure(run))
+
+
+class Rehearsal(Orchard):
+    def setUp(self):
+        self.prepare()
+        self.add_local_work()
+        (self.project / "check_import.py").write_bytes(regular(DOMAIN, EXERCISE / "check_import.py"))
 
     def check_loader(self):
         duplicates = self.success(5, "check_import.py", "Duplicates")

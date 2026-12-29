@@ -2,15 +2,17 @@
 
 ## Current decision
 
-**2026-12-30 · M11 approved from `6323ae8`.** The owner granted G3 for [WP11.1 through WP11.3](implementation-plan.md#m11-essential-workflow) in sequence under the 2026-12-30 plan, including testing, verification, regression checks, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. No real installation, participant runs, extra spending, release or deployment. G4 and M12–M16 remain separate decisions.
+**2026-12-30 · M12 approved from `cb9334d`.** The owner granted G3 for [WP12.1 through WP12.3](implementation-plan.md#m12-entry-diagnosis-and-learning) in sequence under the 2026-12-30 plan, including testing, verification, regression checks, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. No real installation, participant runs, extra spending, release or deployment. G4, personal comprehension and M13–M16 remain separate decisions.
 
-**M11 offline engineering · packages 3–5 of 19.** The [six-role workflow](../software-engineering/workflows/essential.md) ends at the [CSV handoff](../software-engineering/examples/essential/handoff.md). Use the package PRs for delivery and the [verification history](verification-history.md#wp113-delegation-and-combined-review) for local checks. Actual host selection and the packaged UI remain unverified. This grant ends with M11.
+**M12 offline engineering · packages 6–8 of 19.** Start with [project entry](../software-engineering/playbook/start.md). Keep environment readiness separate from behavior and understanding.
+
+**M11 delivered · packages 3–5 of 19.** The [six-role workflow](../software-engineering/workflows/essential.md) ends at the [CSV handoff](../software-engineering/examples/essential/handoff.md). Use the package PRs for delivery and the [verification history](verification-history.md#wp113-delegation-and-combined-review) for local checks. Actual host selection and the packaged UI remain unverified.
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
 | WP11.1 | [Selection](../software-engineering/playbook/essential.md) and [Discovery](../software-engineering/examples/essential/brief.md) | [PR 12](https://github.com/BenSun08/xavier-pilot/pull/12) merged at `1fa0633`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52586053911) passed. |
 | WP11.2 | [Single design review](../software-engineering/examples/essential/review-brief.md) and [planning](../software-engineering/examples/essential/plan.md) | [PR 13](https://github.com/BenSun08/xavier-pilot/pull/13) merged at `4af3f05`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52588432167) passed. |
-| WP11.3 | [Delegated implementation](../software-engineering/examples/essential/delegation.md), verification and combined review | [WP11.3 package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp11-3-delegation-and-csv) from `4af3f05`. |
+| WP11.3 | [Delegated implementation](../software-engineering/examples/essential/delegation.md), verification and combined review | [PR 14](https://github.com/BenSun08/xavier-pilot/pull/14) merged at `cb9334d`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52594005884) passed. |
 
 **M10 delivered · 2 of 19 packages.** WP10.1 merged in [PR 10](https://github.com/BenSun08/xavier-pilot/pull/10) at `2914011` with [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52576445227). WP10.2 merged in [PR 11](https://github.com/BenSun08/xavier-pilot/pull/11) at `6323ae8` with both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52578867480) passing. See [verification history](verification-history.md#wp102-recovery), the [project handoff](../software-engineering/examples/project-handoff.md) and [fresh-session recovery](../software-engineering/playbook/pilot.md#recover-a-decision-in-a-fresh-session).
 
