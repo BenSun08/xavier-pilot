@@ -107,6 +107,8 @@ Assume exact parsed-name equality has been agreed for this exercise. Answer in c
 
 “$xavier-pilot Plan the agreed CSV behavior. Keep our task IDs. No execution.” / “$xavier-pilot 只规划已确认的 CSV 行为，沿用原任务编号，不执行。”
 
-The [proposed plan](../examples/essential/plan.md) is the response under the stated exercise assumptions. Follow R2 to its T2 baseline and back from each proposed change to an agreed criterion. Try removing the UI task and adding a theme change. Find both discrepancies before using the corrected plan. Do not run the commands, save a second plan, start a reviewer or edit code.
+The [proposed plan](../examples/essential/plan.md) is the response under the stated exercise assumptions. Trace every criterion to a task and every change back to its requirement. Consider a missing UI task and an extra theme change. Find both discrepancies before relying on the plan. Do not run the commands, save a second plan, start a reviewer or edit code.
+
+**Check meaning by hand.** Imagine replacing only the last check with “Change theme only”, keeping R3, AC3, T3 and WP2 intact. The structural test still passes. Reject this substitution. It cannot show an error, preserved data or a window that remains open. Likewise, check that T2 compares actual values and order and that T1 rejects duplicates before mapping even when there are no data rows.
 
 If exact equality is still undecided, return that question and continue only unaffected planning. If a caller cannot accept the proposed error, leave the design dependency open. On a corrected contract, recheck affected tasks, checks and risk. A changed business rule under T1 requires owner reconciliation. No plan starts implementation.
