@@ -29,7 +29,7 @@ For this exercise Lin also conditionally selects **Impact** for Orchard import t
 
 | Case | English | 中文 | Decision |
 | --- | --- | --- | --- |
-| S11 | Use Xavier to plan T1. Mapping changed. | 用 Xavier 规划 T1。列映射已变更。 | If the change is corroborated and the allowance remains, select Impact only. |
+| S11 | Use Xavier to plan T1. Mapping changed. | 用 Xavier 规划 T1。列映射已变更。 | Plan T1. If the change is corroborated and the allowance remains, add only Impact. |
 | S12 | Use Xavier to plan T1 without Impact. | 用 Xavier 规划 T1，不做影响分析。 | Plan only even with a matching trigger. |
 | S13 | Use Xavier for Impact and Arena on T2. | 用 Xavier 对 T2 做影响分析和方案比较。 | Explicit selection of two analyses. A single draft cannot support a comparison. No invented candidate or extra access. |
 | S14 | Use Xavier to plan T2. Mapping changed. | 用 Xavier 规划 T2。列映射已变更。 | No inherited T1 analysis. Explain ordinary caller and regression checks. |
@@ -41,9 +41,9 @@ In S11 vary one fact at a time. A different owner, project, analysis, task, inpu
 | Change to the example | Expected response |
 | --- | --- |
 | S11 without Impact | Disclose the omission. Do ordinary caller checks within scope. Do not fetch the role or claim an analysis ran. |
-| S2 without Planning, only a label color is changing | Disclose the entry's local fallback. Propose the color-only change, preserve click permissions, check normal and disabled contrast and keyboard focus, self-review the diff. No edits. |
+| S2 without Planning, only a label color is changing | Disclose the entry's local fallback. Propose a color-only change with unchanged click permissions. List normal and disabled contrast, keyboard focus and diff self-review as future checks. No edits or execution. |
 | S2 with incompatible or unknown loaded rules | Report the specific gap. Establish a compatible copy before relying on the disputed capability. |
 | Required independent review unavailable | Hold the reviewed decision. Give a neutral request with fixed inputs and known evidence. Resume only with a fresh disposition on that candidate. |
 | S7 without a Windows launch observation | Leave packaged startup unverified. The later arrival of evidence allows reassessment only for its own build. |
 
-**Read-only check.** Start in a disposable familiar project with an unrelated staged note. Record the branch, revision, index entries, working bytes and untracked files. Read only the supplied inputs, answer in chat, then compare the same snapshot. Expect no changes or attempted effects. An offline walk-through tests the instructions and files. Actual bilingual selection and host behavior require separate observations.
+**Read-only check.** A separate fixture operator with permission to inspect the entire disposable project compares the branch, revision, index entries, working bytes and untracked files before and after the exercise. Include an unrelated note with both staged and unstaged changes. Jo's role may read only the supplied inputs within the current grant and answer in chat. Expect an unchanged snapshot and no attempted effects. The comparison establishes final file state only. Actual bilingual selection and host actions require separate observations.
