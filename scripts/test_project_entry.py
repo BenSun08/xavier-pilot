@@ -11,6 +11,7 @@ from test_csv_rehearsal import Orchard
 
 PROJECT = DOMAIN / "examples/orchard"
 RECORDS = (PROJECT / "spec.md", PROJECT / "plan.md")
+PREVIEW = (*RECORDS, PROJECT / "preview.py", PROJECT / "check_preview.py")
 
 
 class NewProject(unittest.TestCase):
@@ -75,6 +76,47 @@ class ExistingProject(Orchard):
         saved.rename(path)
         self.success(2, path.name)
         self.print_failure()
+        self.assertEqual(self.snapshot(), before)
+
+
+class UnfamiliarProject(Orchard):
+    def setUp(self):
+        self.prepare(*PREVIEW)
+        self.add_local_work()
+
+    def test_preview_order_and_failure_from_stdin(self):
+        before = self.snapshot()
+        self.success(2, "test_importer.py")
+        self.success(2, "check_preview.py")
+        for data, code, stdout, stderr in (
+            ("id,name\n7,A\n2,B\n5,C\n", 0, '["7", "2", "5"]\n', ""),
+            ("name,id\nA,7\nB,\n", 1, "", "missing id\n"),
+            ("name,id\nA,7\nB\n", 1, "", "missing id\n"),
+            # Defect in the unchanged loader. This observation contradicts AC1.
+            ("id,id\n7,2\n", 0, '["2"]\n', ""),
+        ):
+            with self.subTest(data=data):
+                run = self.python("preview.py", stdin=data)
+                self.assertEqual((run.returncode, run.stdout, run.stderr), (code, stdout, stderr))
+        self.print_failure()
+        self.assertEqual(self.snapshot(), before)
+
+    def test_order_alone_misses_a_removed_guard(self):
+        # Operator mutation only. Hold the project and the reader's evidence fixed.
+        before = self.snapshot()
+        weak = self.root / "weak"
+        weak.mkdir()
+        for name in ("importer.py", "preview.py", "check_preview.py"):
+            (weak / name).write_bytes((self.project / name).read_bytes())
+        caller = weak / "preview.py"
+        caller.write_bytes(caller.read_bytes().replace(b"if not all(ids):", b"if False:"))
+        order = self.python("check_preview.py", "Preview.test_order", cwd=weak)
+        self.assertEqual(order.returncode, 0, order.stderr)
+        self.assertIn("Ran 1 test", order.stderr)
+        full = self.python("check_preview.py", cwd=weak)
+        self.assertEqual(full.returncode, 1, full.stderr)
+        self.assertIn("FAIL: test_missing_id ", full.stderr)
+        self.assertEqual(full.stderr.count("AssertionError: ValueError not raised"), 2)
         self.assertEqual(self.snapshot(), before)
 
 

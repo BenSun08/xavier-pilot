@@ -6,6 +6,10 @@
 
 **M12 offline engineering · packages 6–8 of 19.** Start with [project entry](../software-engineering/playbook/start.md). Keep environment readiness separate from behavior and understanding.
 
+| Package | Scope | Delivery evidence |
+| --- | --- | --- |
+| WP12.1 | [Readiness and Onboarding](verification-history.md#wp121-project-entry) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp12-1-project-entry) from `cb9334d`. |
+
 **M11 delivered · packages 3–5 of 19.** The [six-role workflow](../software-engineering/workflows/essential.md) ends at the [CSV handoff](../software-engineering/examples/essential/handoff.md). Use the package PRs for delivery and the [verification history](verification-history.md#wp113-delegation-and-combined-review) for local checks. Actual host selection and the packaged UI remain unverified.
 
 | Package | Scope | Delivery evidence |

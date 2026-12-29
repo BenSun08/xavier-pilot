@@ -80,9 +80,9 @@ class Orchard(unittest.TestCase):
                 self.git("status", "--porcelain", "--untracked-files=all"),
                 {p.name: p.read_bytes() for p in self.project.iterdir() if p.name != ".git"})
 
-    def python(self, *args, cwd=None):
+    def python(self, *args, cwd=None, stdin=None):
         return subprocess.run([sys.executable, "-E", "-s", "-B", *args], cwd=cwd or self.project,
-                              capture_output=True, text=True, env=self.env)
+                              input=stdin, capture_output=True, text=True, env=self.env)
 
     def success(self, count, *args):
         run = self.python(*args, "-v")
