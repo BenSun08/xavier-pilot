@@ -109,7 +109,7 @@ D=software-engineering/examples
 python3 -B scripts/current.py "$D/plan.json" "$D/reported.json" "$D/builds.json" "$D/attempts.json"
 ```
 
-Expect `reported` and `status` both PASS. The first is the v2 assessment for `result_id`. The second covers only the structured records supplied here. Exit 0 means supported success, 1 means gaps, conflicts or failure and 2 means invalid inputs. No result grants permission.
+Expect `reported` and `status` both PASS. The first is the v2 assessment for `result_id`. The second covers only the structured records supplied here. A stale report yields `reported: STALE` without a v2 ID. It cannot establish success or suppress a supported failure on the current target. Exit 0 means supported success, 1 means gaps, conflicts or failure and 2 means invalid inputs. No result grants permission.
 
 - Establish the current plan independently. Its `plan_id` from `pilot.py template` binds the criteria, repository, revision, changes and snapshot. Record this ID and intended artifact per criterion in [builds](../examples/builds.json). Use a distinct identity even for a second build at the same commit.
 - From authorized originals, supply [attempts](../examples/attempts.json) in order. Each observation identifies its own plan, observed artifact, unique stable observation ID and report fields including method with inputs. Use one ID across renamed copies, one relative file and line per observation, and exact matching text for the reported attempt. Include all failures and retries. Never manufacture these records by copying the report. Omit absent records and supply an empty list if necessary.

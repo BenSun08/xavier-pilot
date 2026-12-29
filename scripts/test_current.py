@@ -88,7 +88,7 @@ class Current(unittest.TestCase):
 
     def test_gaps_and_placeholders(self):
         for field in ("method", "observation", "evidence"):
-            for marker in ('"unknown"', "‘ Pending ’", "'N/A'", '""'):
+            for marker in ('"unknown"', "‘ Pending ’", "「未知」", "«unknown»", "'N/A'", '""'):
                 value = self.launch[field]
                 self.launch[field] = self.claim[field] = marker
                 self.assertEqual(self.assess()["status"], "NOT_VERIFIED")
@@ -172,6 +172,26 @@ class Current(unittest.TestCase):
 
     def test_missing_observed_identity_is_not_a_known_mismatch(self):
         self.launch["artifact"] = "unknown"
+        self.assertEqual(self.assess()["status"], "NOT_VERIFIED")
+
+    def test_stale_report_cannot_erase_an_independent_failure(self):
+        self.report["revision"] = "b" * 40
+        self.assertEqual(self.assess()["status"], "BLOCKED")
+        self.rows.insert(1, dict(self.launch, observation_id="win-1", result="FAIL",
+                                 evidence="launch.log#L1", observation="Window closed"))
+        result = self.assess()
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["reported"], "STALE")
+        self.assertNotIn("result_id", result)
+        self.assertEqual(result["checks"][0]["result"], "BLOCKED")
+        self.assertEqual([a["result"] for a in result["checks"][1]["attempts"]], ["FAIL", "PASS"])
+
+    def test_partial_claim_cannot_mask_a_known_contradiction(self):
+        self.claim.update(result="FAIL", method='"unknown"', observation="Failed to open")
+        self.assertEqual(self.assess()["status"], "BLOCKED")
+        self.claim.update(result="PASS")
+        self.assertEqual(self.assess()["status"], "BLOCKED")
+        self.claim.update(observation=self.launch["observation"])
         self.assertEqual(self.assess()["status"], "NOT_VERIFIED")
 
     def test_cli_boundary(self):

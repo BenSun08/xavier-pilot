@@ -5,8 +5,9 @@ from pathlib import Path
 import re
 import stat
 import sys
+import unicodedata
 
-from evidence import MISSING_PROOF, assessment, identifier, record, require, text
+from evidence import MISSING_PROOF, assessment, identifier, record, require, template, text
 from findings import location
 from handoff import verification
 from pilot import MAX_BYTES, parse, serialize
@@ -41,7 +42,8 @@ def read_input(path):
 
 
 def missing(value):
-    normalized = " ".join(value.casefold().split()).strip(" '\"‘’“”`")
+    normalized = " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    normalized = normalized.strip(" '\"‘’“”`«»‹›「」『』〝〞„‟‚‛")
     return not normalized or normalized in MISSING_PROOF
 
 
@@ -90,8 +92,13 @@ def reconcile(claim, plan_id, artifact, entries, locations, conflicts, *, incomp
     """Inspect all attempts before considering the report's chosen locator."""
     attempts, excluded, seen = [], [], set()
     mismatch = conflict = matched = possible_failure = False
+    contradicted = False
     for index, row in entries:
         uid = row["observation_id"]
+        if (claim["result"] in ("PASS", "FAIL") and not missing(claim["evidence"])
+                and row["evidence"] == claim["evidence"]):
+            contradicted |= any(claim[k] != row[k] and not missing(claim[k]) and not missing(row[k])
+                                for k in CLAIM)
         if uid in conflicts:
             conflict = True
             reason = "conflicting identity"
@@ -128,6 +135,8 @@ def reconcile(claim, plan_id, artifact, entries, locations, conflicts, *, incomp
         return outcome("BLOCKED", "conflicting observation identity or locator")
     if claim["result"] == "BLOCKED":
         return outcome("BLOCKED", "reported prerequisite or environment mismatch")
+    if contradicted:
+        return outcome("BLOCKED", "contradiction at reported locator")
     if possible_failure and attempts:
         return outcome("BLOCKED", "unresolved possible failure")
     if matched:
@@ -146,11 +155,17 @@ def reconcile(claim, plan_id, artifact, entries, locations, conflicts, *, incomp
 
 def assess(plan, report, builds, log):
     saved = verification(plan, report)
-    if not saved["checks"]:
-        return dict(status="BLOCKED", reason="stale report", checks=[])
-    for row in report["checks"]:
-        validate_proof(row)
-    criteria = {row["id"] for row in saved["checks"]}
+    if saved["checks"]:
+        for row in report["checks"]:
+            validate_proof(row)
+        history = dict(reported=saved["assessment"], result_id=saved["result_id"])
+        claims = saved["checks"]
+    else:
+        # A stale submission cannot support success or suppress independently current failures.
+        history = dict(reported="STALE")
+        claims = [dict(row, expected=criterion["expected"], result="BLOCKED")
+                  for row, criterion in zip(template(plan)["checks"], plan["criteria"])]
+    criteria = {row["id"] for row in claims}
     record(builds, ["plan_id", "artifacts"])
     artifacts = builds["artifacts"]
     require(isinstance(artifacts, dict) and artifacts.keys() <= criteria, "invalid build list")
@@ -158,7 +173,7 @@ def assess(plan, report, builds, log):
     mismatch = builds["plan_id"] != saved["plan_id"]
     snapshot_missing = "snapshot" in plan and missing(plan["snapshot"])
     checks = []
-    for claim in saved["checks"]:
+    for claim in claims:
         key = claim["id"]
         artifact = artifacts.get(key, "")
         require(isinstance(artifact, str), "invalid artifact")
@@ -172,7 +187,7 @@ def assess(plan, report, builds, log):
             check = reconcile(claim, saved["plan_id"], artifact, groups[key], locations, conflicts,
                               incomplete=incomplete or snapshot_missing or missing(artifact))
         checks.append(check)
-    return dict(synthetic=saved["synthetic"], result_id=saved["result_id"], reported=saved["assessment"],
+    return dict(**history, synthetic=plan.get("synthetic", False),
                 checks=checks, status=assessment(checks),
                 boundary="Structured evidence only. Inspect originals and build identity. No authority transfers.")
 
