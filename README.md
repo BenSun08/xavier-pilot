@@ -31,6 +31,10 @@ Run `python3 -B scripts/study.py check` to verify the [M7 tasks, workflow prompt
 
 Run `python3 -B scripts/readiness.py check --brief` to see the seven evidence gaps. With no setup evidence it returns `NOT_VERIFIED` and exits 1. The [M8 guide](software-engineering/evals/m8/README.md) shows how to review one proposed setup privately. The example in the checks below returns `EXAMPLE_ONLY`. Even complete metadata requires independent review and separate owner authorization before collection.
 
+## Check a private host
+
+Run `python3 -B scripts/qualify.py check --brief` for the [M9 host qualification](software-engineering/evals/m9/README.md) checklist. With no records it exits 1. On a POSIX host you can compare a private M8 sheet, a selected executable and seven supporting files with a dated review. The checker never starts the executable. A match covers the reviewed files only. **Collection remains on hold.**
+
 ## Other starting points
 
 | Goal | Start here |
