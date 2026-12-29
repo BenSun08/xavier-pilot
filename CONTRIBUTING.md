@@ -22,6 +22,7 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 | Essential procedures and examples | [Practice guide](software-engineering/playbook/essential.md) | `python3 -B scripts/test_essential.py` and a manual walkthrough in isolation |
 | CSV observations and delegated cases | [Synthetic brief](software-engineering/examples/essential/brief.md) · [Assignments](software-engineering/examples/essential/delegation.md) | `python3 -B scripts/test_csv_exercise.py` |
 | CSV correction, combined review and handoff | [Workflow](software-engineering/workflows/essential.md) · [Expected observations](software-engineering/examples/essential/handoff.md) | `python3 -B scripts/test_csv_rehearsal.py -v` |
+| Project entry and prerequisites | [Orchard cases](software-engineering/playbook/start.md) | `python3 -B scripts/test_project_entry.py -v` and `python3 -B scripts/test_essential.py` |
 | Issue, CI or PR analysis | [Events](scripts/github_events.py) · [Findings](scripts/findings.py) · [PR checks](scripts/pr_followup.py) | `python3 -B scripts/test_analysis.py` and `python3 -B scripts/test_pr_followup.py` |
 | Maintenance and workflow comparison | [Reviews](scripts/reviews.py) · [Scoring](scripts/comparison.py) | `python3 -B scripts/test_reviews.py` and `python3 -B scripts/test_comparison.py` |
 | Recovery or evaluation controls | [M1-A](docs/m1-a.md) · [M7–M9 guides](software-engineering/README.md) | `python3 -B scripts/check_m1a.py` and the relevant `scripts/test_*.py` |
@@ -39,7 +40,7 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 
 ### Maintain the standalone verifier
 
-Edit the [shared working rules](software-engineering/references/working-rules.md) once. The [mapping](scripts/verifier_copy.py) pairs that source with the [verifier's local reference](software-engineering/skills/xavier-feature-verification/references/working-rules.md) and each declared Essential role's own copy. The entry remains role-specific. The pinned planning package and its workflow have their own checks and are outside this map. The verifier remains the default. Select one other declared role with `--role` for any mode.
+Edit the [shared working rules](software-engineering/references/working-rules.md) once. The [mapping](scripts/verifier_copy.py) pairs that source with the [verifier's local reference](software-engineering/skills/xavier-feature-verification/references/working-rules.md) and each declared role's own copy. Essential remains a six-role subset. The entry remains role-specific. The pinned planning package and its workflow have their own checks and are outside this map. The verifier remains the default. Select one other declared role with `--role` for any mode.
 
 ```sh
 python3 -B scripts/verifier_copy.py --preview

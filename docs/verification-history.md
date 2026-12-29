@@ -8,6 +8,14 @@ These records describe the revisions and environments named in each entry. For t
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## WP12.1 Project entry
+
+The clean `cb9334d` base matched the WP11.3 tip tree. Both main jobs passed. On macOS Python 3.13.7 the baseline passed 248 repository tests and two demo tests. The [operator checks](../scripts/test_project_entry.py) use temporary directories. The [reader cases](../software-engineering/playbook/start.md) require separate manual comparison with each isolated procedure.
+
+**WP12.1a.** At `e3a792a` the empty loader failed the order assertion. The minimal increment passed both checks twice. In the existing project, clean and locally edited copies retained the same two passes and pre-existing print failure. The index, working files and untracked note survived. Removing the test file produced exit 2 before any test. Restoring it recovered the prior results. The S1 and P1 inspection reuses T2 and leaves changed T1 intent open. No external workflow ran.
+
+**WP12.1b.** Before the guard, both an empty field and a short row failed the expected exception check. The corrected caller reports one error with empty stdout in each case and preserves 7, 2, 5 on valid input. Disabling the guard still passed the order-only check. A repeated ID header still loses a value in the unchanged loader. The five project-entry tests passed locally with Python 3.9, 3.13 and 3.14. See the package PR for final review and CI. Host selection, the desktop caller and actual developer understanding remain unverified.
+
 ## WP11.3 Delegation and combined review
 
 The clean `4af3f05` base matched the reviewed WP11.2 tree. Both main jobs passed. The [workflow](../software-engineering/workflows/essential.md) uses six isolated directories and one common rules source. The [operator checks](../scripts/test_essential.py) cover the original, unexpected files, missing rules, differing rules and recovery. Compare each procedure with the worked decisions by hand. Structural checks cannot establish host behavior.

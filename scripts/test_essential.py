@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from check_m1a import links, regular
-from verifier_copy import COPY, DOMAIN, ROLES, check
+from verifier_copy import COPY, DOMAIN, ESSENTIAL, ROLES, check
 
 
 def snapshot(root):
@@ -18,8 +18,9 @@ def snapshot(root):
 
 class Essential(unittest.TestCase):
     def test_declared_roles_only(self):
-        self.assertEqual(ROLES, ("xavier-pilot", "xavier-discovery", "xavier-planning",
-                                 "xavier-implementation", "xavier-feature-verification", "xavier-review"))
+        self.assertEqual(ESSENTIAL, ("xavier-pilot", "xavier-discovery", "xavier-planning",
+                                     "xavier-implementation", "xavier-feature-verification", "xavier-review"))
+        self.assertEqual(ROLES, ESSENTIAL + ("xavier-project-readiness", "xavier-onboarding"))
         for name in ("xavier-engineering", "Xavier-Pilot", "../xavier-pilot", "xavier-impact"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ValueError, "undeclared role"):
