@@ -87,7 +87,8 @@ class Orchard(unittest.TestCase):
     def success(self, count, *args):
         run = self.python(*args, "-v")
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn(f"Ran {count} tests", run.stderr)
+        unit = "test" if count == 1 else "tests"
+        self.assertIn(f"Ran {count} {unit} in ", run.stderr)
         self.assertTrue(run.stderr.rstrip().endswith("\nOK"), run.stderr)
         return run.stderr
 
