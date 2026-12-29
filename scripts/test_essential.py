@@ -21,7 +21,7 @@ class Essential(unittest.TestCase):
         self.assertEqual(ESSENTIAL, ("xavier-pilot", "xavier-discovery", "xavier-planning",
                                      "xavier-implementation", "xavier-feature-verification", "xavier-review"))
         self.assertEqual(ROLES, ESSENTIAL + ("xavier-project-readiness", "xavier-onboarding",
-                                             "xavier-debugging"))
+                                             "xavier-debugging", "xavier-walkthrough"))
         for name in ("xavier-engineering", "Xavier-Pilot", "../xavier-pilot", "xavier-impact"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ValueError, "undeclared role"):
