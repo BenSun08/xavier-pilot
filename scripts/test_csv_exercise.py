@@ -70,6 +70,7 @@ class CsvExercise(unittest.TestCase):
                 with path.open("x", encoding="utf-8") as output:
                     json.dump({"lines": inputs, "expected": wanted}, output)
                 saved = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(saved, {"lines": inputs, "expected": wanted}, task)
                 self.assertEqual(self.observe([saved["lines"]]), [saved["expected"]])
                 results[task] = "pass"
         return results
