@@ -10,7 +10,7 @@ import stat
 from check_m1a import DOMAIN, LINK, require
 
 ROLE = "xavier-feature-verification"
-ROLES = ("xavier-pilot", "xavier-discovery", ROLE)
+ROLES = ("xavier-pilot", "xavier-discovery", ROLE, "xavier-review")
 # Paths relative to software-engineering/ and the standalone role respectively.
 SOURCE = Path("references/working-rules.md")
 COPY = Path("references/working-rules.md")

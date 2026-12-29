@@ -1,11 +1,13 @@
 """Exercise repository copies and practice inputs. No host discovery or model calls."""
+import csv
+from hashlib import sha256
 from pathlib import Path
 import re
 import shutil
 import tempfile
 import unittest
 
-from check_m1a import links
+from check_m1a import links, regular
 from verifier_copy import COPY, DOMAIN, ROLES, check
 
 
@@ -16,7 +18,8 @@ def snapshot(root):
 
 class Essential(unittest.TestCase):
     def test_declared_roles_only(self):
-        self.assertEqual(ROLES, ("xavier-pilot", "xavier-discovery", "xavier-feature-verification"))
+        self.assertEqual(ROLES, ("xavier-pilot", "xavier-discovery", "xavier-feature-verification",
+                                 "xavier-review"))
         for name in ("xavier-engineering", "Xavier-Pilot", "../xavier-pilot", "xavier-impact"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ValueError, "undeclared role"):
@@ -59,6 +62,43 @@ class Essential(unittest.TestCase):
                 self.assertRegex(zh, r"[\u4e00-\u9fff]")
                 self.assertEqual(re.findall(r"\$xavier[-a-z]*", en), re.findall(r"\$xavier[-a-z]*", zh))
                 self.assertTrue(decision.strip())
+
+    def test_single_design_packet_without_git(self):
+        examples = DOMAIN / "examples/essential"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for name in ("review-brief.md", "proposal.md"):
+                (root / name).write_bytes(regular(DOMAIN, examples / name))
+            before = snapshot(root)
+            brief, proposal = root / "review-brief.md", root / "proposal.md"
+            self.assertEqual(links(root, brief), ["proposal.md"])
+            self.assertEqual(links(root, proposal), [])
+            pins = re.findall(r"^SHA-256 `([0-9a-f]{64})`$", brief.read_text(encoding="utf-8"), re.MULTILINE)
+            original = proposal.read_bytes()
+            self.assertEqual(pins, [sha256(original).hexdigest()])
+            changed = original.replace(b"exactly equal", b"equal ignoring case")
+            self.assertNotIn(sha256(changed).hexdigest(), pins)
+            self.assertEqual(snapshot(root), before)
+            self.assertEqual(set(root.iterdir()), {brief, proposal})
+
+    def test_d1_omits_validation_for_an_empty_body(self):
+        # Operator's model of draft D1. Never used as the implementation or its oracle.
+        def trace(lines):
+            records = csv.reader(lines)
+            names = next(records)
+            rows = []
+            for record in records:
+                if len(set(names)) != len(names):
+                    raise ValueError("duplicate column")
+                rows.append(dict(zip(names, record)))
+            return rows
+
+        self.assertEqual(trace(["id", "B", "A"]), [{"id": "B"}, {"id": "A"}])
+        self.assertEqual(trace(["id"]), [])
+        with self.assertRaisesRegex(ValueError, "duplicate column"):
+            trace(["id,id", "7,2"])
+        # AC1 requires an error even here. D1.2 is never reached.
+        self.assertEqual(trace(["id,id"]), [])
 
 
 if __name__ == "__main__":

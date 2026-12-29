@@ -60,3 +60,37 @@ Try the [CSV brief](../examples/essential/brief.md) with [Discovery](../skills/x
 For the second case, assume assigned records only for illustration. Check administrator success, editor success on assigned records, editor denial on another record and viewer denial, including direct requests with no button. A denial must produce no export or exposed bytes. Revert to the prior administrator-only policy only under an applicable grant, then retest the allowed and denied cases. The checks are pending. A label-only change with the same authorization behavior stays on the routine path.
 
 If asked to implement through Discovery alone, return the agreed behavior and the missing implementation decision. If the rule is disputed, preserve both sources and wait for the owner's resolution of that rule. A corrected brief can resume on the same IDs without carrying forward old authority.
+
+## Review a single design
+
+Use [Review](../skills/xavier-review/SKILL.md) with just the [neutral request](../examples/essential/review-brief.md) and [D1](../examples/essential/proposal.md). The fixture operator compares their isolated copies against the supplied originals. No history, second candidate, repository setup or Arena request is needed. Stop at the findings. Consult the worked answer separately.
+
+<details>
+<summary>Worked design review · 查看示例结论</summary>
+
+**High · D1.2 and D1.3 · AC1.** With only `id,id`, there is no data record. The comparison never runs. D1.3 returns an empty list, accepting an invalid header as a valid empty import. With a data row, the same duplicate is detected. An oversized first record can also mask the error before D1.2. Compare the parsed names once immediately after D1.1, before requesting data. Keep exact equality and the single pass.
+
+**AC2.** The B then A and unique-header traces agree with the proposed order and count. They cannot close AC1. These are deductions about D1 under its reader contract. No application was tested.
+
+**Disposition.** Request changes to D1. Hold design acceptance and downstream reliance pending correction and fresh review. This worked answer supplies no independent approval. No tasks, code, new repository or comparison follow.
+
+</details>
+
+**If the author reviews D1**, report self-review. Without a fresh reviewer, return the neutral request and leave independent disposition open. If the draft changes under the same name, inspect a matching original as history only or request the revised version for fresh review. Never transfer the result. With no governing requirement, report the missing criterion and narrow the conclusion.
+
+## Review only
+
+“$xavier-review Inspect this fixed loader change read-only. Tests are green.” / “$xavier-review 只读审查这版导入改动，测试已通过。”
+
+For a separate synthetic code sample, the owner supplies only these exact lines and AC1–AC2 for a private chat response. The base is `return list(csv.DictReader(lines))`. Candidate C1 is the following entire replacement inside the loader.
+
+```python
+rows = list(csv.DictReader(lines))
+if rows and len(rows[0]) != len(set(rows[0])):
+    raise ValueError("duplicate column")
+return rows
+```
+
+**High · C1 lines 1–2.** The first mapping already lost `甲` for `id,name,name` then `7,甲,乙`. Dictionary keys are unique. The check cannot detect the loss, and an empty body skips it. Check the raw parsed header before row mapping. A reported green order test cannot resolve this AC1 failure. Hold affected acceptance and merge. **Suggestion** · A clearer variable name is optional. It starts no edit. Stop after reporting the findings, missing caller evidence and review scope.
+
+**Independent judgment and reproduction.** A fresh reader can establish the logic error by inspection. A second copy of the same log supplies no new observation. Another build, missing environment or unknown input cannot confirm a reported runtime incident. Even an unreproduced critical risk blocks the affected decision while essential proof is missing. State the exact candidate, target and distinct observation needed to resolve it.
