@@ -1,13 +1,16 @@
-"""Check the verifier package or preview and fill a missing repository reference."""
+"""Check one standalone role or preview and fill its missing repository reference."""
 import argparse
 from contextlib import contextmanager, ExitStack
+import json
 import os
 from pathlib import Path
+import re
 import stat
 
 from check_m1a import DOMAIN, LINK, require
 
 ROLE = "xavier-feature-verification"
+ROLES = ("xavier-pilot", "xavier-discovery", ROLE)
 # Paths relative to software-engineering/ and the standalone role respectively.
 SOURCE = Path("references/working-rules.md")
 COPY = Path("references/working-rules.md")
@@ -50,10 +53,15 @@ def contents(parent, name):
         return stream.read()
 
 
-def inspect(role, source, *, fill=False, entry=None):
+def inspect(role, name, source, *, fill=False, entry=None):
     require(set(os.listdir(role)) <= {"SKILL.md", COPY.parent.name}, "extra or misnamed role path")
     body = contents(role, "SKILL.md")
     require(entry is None or entry == body, "changed isolated entry")
+    header = re.match(r'---\nname: ([a-z-]+)\ndescription: (".*")\n---\n', body.decode("utf-8"))
+    require(header and header[1] == name, "incorrect role metadata")
+    description = json.loads(header[2])
+    require(description.strip() and len(description) <= 1024 and description.isprintable(),
+            "invalid role description")
     for page, expected in ((body, [COPY.as_posix()]), (source, [])):
         markdown = page.decode("utf-8")
         require(LINK.findall(markdown) == expected and
@@ -77,8 +85,9 @@ def inspect(role, source, *, fill=False, entry=None):
         return "created"
 
 
-def check(domain=DOMAIN, *, isolated=None, fill=False):
+def check(domain=DOMAIN, *, name=ROLE, isolated=None, fill=False):
     """Only the in-repository copy may be created. Isolated inspection never writes."""
+    require(name in ROLES, "undeclared role")
     require(not (fill and isolated is not None), "read-only isolated check")
     with root_directory(domain) as root:
         require(present(root, SOURCE.parent.name), "missing source directory")
@@ -87,31 +96,32 @@ def check(domain=DOMAIN, *, isolated=None, fill=False):
             require(source.decode().strip(), "empty shared rules")
         require(present(root, "skills"), "missing skills")
         with directory(root, "skills") as skills:
-            require(present(skills, ROLE), "missing role")
-            with directory(skills, ROLE) as role:
-                result = inspect(role, source, fill=fill)
+            require(present(skills, name), "missing role")
+            with directory(skills, name) as role:
+                result = inspect(role, name, source, fill=fill)
                 if isolated is not None:
                     require(result == "unchanged", "incomplete repository copy")
                     with root_directory(isolated.parent) as parent:
-                        require(isolated.name == ROLE and present(parent, ROLE), "incorrect role name")
-                        with directory(parent, ROLE) as copy:
+                        require(isolated.name == name and present(parent, name), "incorrect role name")
+                        with directory(parent, name) as copy:
                             require(not os.path.samestat(os.fstat(role), os.fstat(copy)), "same role directory")
-                            return inspect(copy, source, entry=contents(role, "SKILL.md"))
+                            return inspect(copy, name, source, entry=contents(role, "SKILL.md"))
                 return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--role", default=ROLE, choices=ROLES, help="repository role (default: verifier)")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--preview", action="store_true", help="show the declared mapping without writing")
     modes.add_argument("--sync-missing", action="store_true", help="create only the absent repository copy")
     args = parser.parse_args()
     try:
-        state = check(fill=args.sync_missing)
+        state = check(name=args.role, fill=args.sync_missing)
     except (OSError, ValueError) as exc:
         print("Check failed.", str(exc) if isinstance(exc, ValueError) else "Check files and links.")
         return 2
-    print(f"{SOURCE} -> skills/{ROLE}/{COPY} ({state})")
+    print(f"{SOURCE} -> skills/{args.role}/{COPY} ({state})")
     return int(state == "missing" and not args.preview)
 
 

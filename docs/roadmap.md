@@ -2,9 +2,11 @@
 
 ## Current decision
 
-**2026-12-30 · M10 approved from `f9d55cc`.** The owner granted G3 for [WP10.1 and WP10.2](implementation-plan.md#m10-verification-and-recovery) in sequence under the 2026-12-30 plan, including verification, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. No real installation, participant runs, extra spending, release or deployment. G4 and M11–M16 remain separate decisions.
+**2026-12-30 · M11 approved from `6323ae8`.** The owner granted G3 for [WP11.1 through WP11.3](implementation-plan.md#m11-essential-workflow) in sequence under the 2026-12-30 plan, including testing, verification, regression checks, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. No real installation, participant runs, extra spending, release or deployment. G4 and M12–M16 remain separate decisions.
 
-**M10 offline engineering · 2 of 19 packages.** WP10.1a and WP10.1b merged in [PR 10](https://github.com/BenSun08/xavier-pilot/pull/10) at `2914011`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52576445227) passed. WP10.2a supplies the standalone working rules, copy check and [project handoff](../software-engineering/examples/project-handoff.md). WP10.2b exercises [fresh-session recovery](../software-engineering/playbook/pilot.md#recover-a-decision-in-a-fresh-session). See [verification history](verification-history.md#wp102-recovery) and the package PR for review and delivery. The M10 grant ends here. M11 requires a new decision.
+**M11 offline engineering.** WP11.1 covers [selection](../software-engineering/playbook/essential.md) and [Discovery](../software-engineering/examples/essential/brief.md). See [verification history](verification-history.md#wp111-selection-and-discovery) and the package PR for checks and review. Actual host selection remains unverified.
+
+**M10 delivered · 2 of 19 packages.** WP10.1 merged in [PR 10](https://github.com/BenSun08/xavier-pilot/pull/10) at `2914011` with [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52576445227). WP10.2 merged in [PR 11](https://github.com/BenSun08/xavier-pilot/pull/11) at `6323ae8` with both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52578867480) passing. See [verification history](verification-history.md#wp102-recovery), the [project handoff](../software-engineering/examples/project-handoff.md) and [fresh-session recovery](../software-engineering/playbook/pilot.md#recover-a-decision-in-a-fresh-session).
 
 | To answer | Read |
 | --- | --- |

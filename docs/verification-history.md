@@ -8,6 +8,14 @@ These records describe the revisions and environments named in each entry. For t
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## WP11.1 Selection and discovery
+
+The clean `6323ae8` baseline passed 233 repository tests and two demo tests on macOS Python 3.13.7. Both main jobs passed after WP10.2. M11 uses separate synthetic exercises. Neither the original recovery skill nor its evidence supplies an implementation grant.
+
+**WP11.1a.** The original copy check accepted mismatched role metadata. A [negative control](../scripts/test_verifier_copy.py) failed before the fix. The [entry](../software-engineering/skills/xavier-pilot/SKILL.md) and verifier now share one checked rules source. In [14 paired requests](../software-engineering/playbook/essential.md), manual inspection distinguished selection, optional work and action limits. Independent review of `49d4e83` identified conflicting observer access and ambiguous planning scope. At `22c63e2`, the operator owns the snapshot comparison and Impact supplements planning. Reinspection found the synthetic index, staged and working bytes and untracked note unchanged. Independent task re-review found no remaining defects.
+
+**WP11.1b.** The [disposable check](../scripts/test_csv_exercise.py) reproduced the [brief's observations](../software-engineering/examples/essential/brief.md). A repeated column lost the first value and an empty body hid a repeated header. Distinct names preserved all three records. Review of `61ca78a` exposed an ambiguous timing requirement. In a local comparison, late validation reported an oversized field first. Checking the parsed header before mapping rows reported the duplicate. Discovery leaves case and whitespace to the owner. An export permission change reopens scope even if only one line changes. Compare the isolated procedures with the expected decisions manually. [Copy and pairing checks](../scripts/test_essential.py) establish structure only. See the package PR for final revisions, review and CI.
+
 ## WP10.2 Recovery
 
 The clean `2914011` tree matched the reviewed WP10.1 candidate. Existing link checks accepted extra files and an unchanged snapshot label could still match after edits. The two tasks exercise these limits without changing v2 or the pinned planning package.
