@@ -4,12 +4,13 @@
 
 **2026-12-30 · M12 approved from `cb9334d`.** The owner granted G3 for [WP12.1 through WP12.3](implementation-plan.md#m12-entry-diagnosis-and-learning) in sequence under the 2026-12-30 plan, including testing, verification, regression checks, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. No real installation, participant runs, extra spending, release or deployment. G4, personal comprehension and M13–M16 remain separate decisions.
 
-**M12 offline engineering · packages 6–8 of 19.** Start with [project entry](../software-engineering/playbook/start.md). Keep environment readiness separate from behavior and understanding.
+**M12 offline engineering · packages 6–8 of 19.** Start with [project entry](../software-engineering/playbook/start.md), [diagnose a failure](../software-engineering/playbook/diagnose.md) or [try the exercise](../software-engineering/examples/orchard/exercise.md) before reading the explanation. The four new roles use the same local rules as Essential. These examples establish no host selection, learner result or target deployment. This grant ends with WP12.3.
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
 | WP12.1 | [Readiness and Onboarding](verification-history.md#wp121-project-entry) | [PR 15](https://github.com/BenSun08/xavier-pilot/pull/15) merged at `987d564`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52597264024) passed. |
-| WP12.2 | [Debugging](../software-engineering/playbook/diagnose.md) · [local checks](verification-history.md#wp122-diagnosis) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp12-2-debugging) from `987d564`. |
+| WP12.2 | [Debugging](../software-engineering/playbook/diagnose.md) · [local checks](verification-history.md#wp122-diagnosis) | [PR 16](https://github.com/BenSun08/xavier-pilot/pull/16) merged at `144c66f`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52598905925) passed. |
+| WP12.3 | [Walkthrough](../software-engineering/playbook/learn.md) · [local checks](verification-history.md#wp123-versioned-learning) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp12-3-walkthrough) from `144c66f`. |
 
 **M11 delivered · packages 3–5 of 19.** The [six-role workflow](../software-engineering/workflows/essential.md) ends at the [CSV handoff](../software-engineering/examples/essential/handoff.md). Use the package PRs for delivery and the [verification history](verification-history.md#wp113-delegation-and-combined-review) for local checks. Actual host selection and the packaged UI remain unverified.
 

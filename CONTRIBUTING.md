@@ -24,6 +24,7 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 | CSV correction, combined review and handoff | [Workflow](software-engineering/workflows/essential.md) · [Expected observations](software-engineering/examples/essential/handoff.md) | `python3 -B scripts/test_csv_rehearsal.py -v` |
 | Project entry and prerequisites | [Orchard cases](software-engineering/playbook/start.md) | `python3 -B scripts/test_project_entry.py -v` and `python3 -B scripts/test_essential.py` |
 | Bounded diagnosis and regression | [Reported and reproduced failures](software-engineering/playbook/diagnose.md#operator-check) | `python3 -B scripts/test_debugging.py -v` and the linked CI controls |
+| Versioned learning and comprehension | [Reading guide](software-engineering/playbook/learn.md#operator-check) | `python3 -B scripts/test_walkthrough.py -v` and the isolated walkthrough |
 | Issue, CI or PR analysis | [Events](scripts/github_events.py) · [Findings](scripts/findings.py) · [PR checks](scripts/pr_followup.py) | `python3 -B scripts/test_analysis.py` and `python3 -B scripts/test_pr_followup.py` |
 | Maintenance and workflow comparison | [Reviews](scripts/reviews.py) · [Scoring](scripts/comparison.py) | `python3 -B scripts/test_reviews.py` and `python3 -B scripts/test_comparison.py` |
 | Recovery or evaluation controls | [M1-A](docs/m1-a.md) · [M7–M9 guides](software-engineering/README.md) | `python3 -B scripts/check_m1a.py` and the relevant `scripts/test_*.py` |

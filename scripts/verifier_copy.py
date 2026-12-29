@@ -12,7 +12,8 @@ from check_m1a import DOMAIN, LINK, require
 ROLE = "xavier-feature-verification"
 ESSENTIAL = ("xavier-pilot", "xavier-discovery", "xavier-planning", "xavier-implementation",
              ROLE, "xavier-review")
-ROLES = ESSENTIAL + ("xavier-project-readiness", "xavier-onboarding", "xavier-debugging")
+ROLES = ESSENTIAL + ("xavier-project-readiness", "xavier-onboarding", "xavier-debugging",
+                     "xavier-walkthrough")
 # Paths relative to software-engineering/ and the standalone role respectively.
 SOURCE = Path("references/working-rules.md")
 COPY = Path("references/working-rules.md")

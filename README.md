@@ -21,6 +21,7 @@ Omit `--brief` for JSON. The [playbook](software-engineering/playbook/pilot.md#s
 | --- | --- |
 | Decide when to use Xavier and where to stop | [Essential practice requests · 中英对照](software-engineering/playbook/essential.md) |
 | Check prerequisites and protect unfinished work | [Project entry · 从哪里开始](software-engineering/playbook/start.md) |
+| Predict a CSV result and trace the code | [Exercise only · 先做预测](software-engineering/examples/orchard/exercise.md) · [Reading guide](software-engineering/playbook/learn.md) |
 | Follow a CSV change from intent to combined review | [Six-role walkthrough](software-engineering/workflows/essential.md) · [Worked handoff](software-engineering/examples/essential/handoff.md) |
 | Recover a familiar project without edits | [Planning-only recovery](software-engineering/playbook/resume.md) |
 | Recheck a saved decision against current inputs | [Fresh-session exercise](software-engineering/playbook/pilot.md#recover-a-decision-in-a-fresh-session) |
