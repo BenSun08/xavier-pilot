@@ -124,7 +124,7 @@ The [earlier report](../examples/failed.json) and [later report](../examples/mai
 
 `status=REVIEW` means at least one entry in `alerts` needs inspection. `IGNORED` means no new alert. Check `current_status` for the later report and `assessment` for the comparison, even on exit 0. No command schedules a run, sends a notification or initiates a fix.
 
-The saved JSON contains both plans and both reports, including their free text. Redact inputs first and keep the result private. Briefs show controlled descriptions and safe locations only. Resume with the current plan as `--target`, followed by the previous plan, previous report and current report as `--evidence`. Recheck the original artifacts separately. The CLI compares the supplied JSON and never follows the locators. See the [roadmap](../../docs/roadmap.md) for measured false alerts and known misses.
+The saved JSON contains both plans and both reports, including their free text. Redact inputs first and keep the result private. Briefs show controlled descriptions and safe locations only. Resume with the current plan as `--target`, followed by the previous plan, previous report and current report as `--evidence`. Recheck the original artifacts separately. The CLI compares the supplied JSON and never follows the locators. See the [M5 verification record](../../docs/verification-history.md#m5-reconciliation-and-verification--2026-12-28) for measured false alerts and known misses.
 
 ## Compare saved workflow attempts
 

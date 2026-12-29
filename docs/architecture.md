@@ -2,7 +2,9 @@
 
 **Revised design · program baseline `905dc5f` · reviewed draft `759cd0a` · target `0.1.0`**
 
-The owner accepted the review recommendations and retained 16 roles. This revision describes the intended system. The [roadmap](roadmap.md) separates existing behavior from proposed milestones. The [implementation plan](implementation-plan.md) awaits a separate owner decision **before any implementation**.
+The owner accepted the review recommendations and retained 16 roles. This revision describes the intended system. The [roadmap](roadmap.md) separates existing behavior from proposed milestones. The owner must explicitly approve a package or bounded set from the [implementation plan](implementation-plan.md) before work starts.
+
+[Roles](#2-one-entry-and-fifteen-specialists) · [CSV walkthrough](#3-from-design-review-to-a-csv-example) · [Decisions and review](#4-what-moves-work-forward) · [Evidence](#5-evidence-and-a-fresh-session) · [Distribution](#6-portable-distribution) · [Baseline findings](#7-repository-findings-and-migration) · [Evaluation](#8-how-to-test-the-design)
 
 [Interview decisions](adr/0001-first-party-skills.md) · [Glossary](../GLOSSARY.md) · [Scenario index](scenarios.md) · [中文评阅稿](xavier-pilot-review.html)
 

@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from check_m1a import LINK, links
+from check_m1a import links
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = ROOT / "software-engineering"
@@ -89,13 +89,6 @@ class Examples(unittest.TestCase):
             self.assertEqual((copy / "SKILL.md").read_text(encoding="utf-8"), body)
             for term in ("PASS", "FAIL", "BLOCKED", "NOT_VERIFIED", "method", "independent review"):
                 self.assertIn(term, body)
-        for page in (ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "docs/roadmap.md",
-                     DOMAIN / "playbook/pilot.md", DOMAIN / "evals/manual.md",
-                     DOMAIN / "evals/m7/README.md", D / "observations.md"):
-            for link in LINK.findall(page.read_text(encoding="utf-8")):
-                if not link.startswith("https://"):
-                    target = (page.parent / link).resolve()
-                    self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), link)
 
     def test_synthetic_evidence_can_be_reopened(self):
         def line(root, ref):

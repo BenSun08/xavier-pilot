@@ -1,0 +1,64 @@
+"""Check public navigation without loading owner-local inputs or fetching URLs."""
+from pathlib import Path
+import re
+import unittest
+
+from check_m1a import LINK
+
+ROOT = Path(__file__).resolve().parents[1]
+# Public entry points and guides. Keep the pinned package's stricter checks separate.
+PAGES = (
+    "AGENTS.md", "README.md", "CONTRIBUTING.md", "GLOSSARY.md",
+    "docs/roadmap.md", "docs/verification-history.md", "docs/architecture.md",
+    "docs/implementation-plan.md", "docs/scenarios.md", "docs/xavier-pilot-review.html",
+    "docs/adr/0001-first-party-skills.md",
+    "software-engineering/README.md", "software-engineering/playbook/pilot.md",
+    "software-engineering/playbook/resume.md", "software-engineering/evals/manual.md",
+    "software-engineering/evals/m7/README.md", "software-engineering/evals/m8/README.md",
+    "software-engineering/evals/m9/README.md", "software-engineering/examples/observations.md",
+)
+
+
+def anchors(page):
+    text = page.read_text(encoding="utf-8")
+    if page.suffix == ".html":
+        return set(re.findall(r'\bid="([^"]+)"', text))
+    # Our linked headings are unique, plain ATX headings.
+    headings = re.findall(r"^#{1,6} (.+)$", text, re.MULTILINE)
+    return {re.sub(r"[^\w -]", "", h.strip().lower()).replace(" ", "-") for h in headings}
+
+
+def valid_link(page, link):
+    filename, _, fragment = link.partition("#")
+    if Path(filename).is_absolute():
+        return False
+    target = (page.parent / filename).resolve() if filename else page
+    if not target.is_relative_to(ROOT) or not target.is_file():
+        return False
+    relative = target.relative_to(ROOT).as_posix()
+    if relative == "PROJECT.md" or relative.startswith("docs/product/"):
+        return False
+    return not fragment or (relative in PAGES and fragment in anchors(target))
+
+
+class Documentation(unittest.TestCase):
+    def test_local_navigation(self):
+        for name in PAGES:
+            page = ROOT / name
+            text = page.read_text(encoding="utf-8")
+            links = re.findall(r'\bhref="([^"]+)"', text) if page.suffix == ".html" else LINK.findall(text)
+            for link in links:
+                if not link.startswith("https://"):
+                    with self.subTest(page=name, link=link):
+                        self.assertTrue(valid_link(page, link), link)
+
+    def test_reject_missing_targets_and_escapes(self):
+        for link in ("missing.md", "docs/roadmap.md#missing", "#missing", "../README.md",
+                     "PROJECT.md", "docs/product/local.md",
+                     "docs/xavier-pilot-review.html#missing", str(ROOT / "README.md")):
+            with self.subTest(link=link):
+                self.assertFalse(valid_link(ROOT / "README.md", link), link)
+
+
+if __name__ == "__main__":
+    unittest.main()

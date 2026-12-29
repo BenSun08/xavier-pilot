@@ -1,14 +1,16 @@
 # Xavier Pilot 0.1.0 implementation plan
 
-**Proposed for owner confirmation · 2026-12-30 · G3 pending · 0 of 19 packages started**
+**Plan revision · 2026-12-30 · [Current decision](roadmap.md#current-decision)**
 
-The owner approved the review direction and retained one entry and fifteen specialist roles. Only design and planning are authorized here. **Stop before implementation.** No package is active. A request to revise this plan leaves that stop in place. The first recommended decision concerns **WP10.1 alone**.
+The owner retained one entry and fifteen specialist roles. This plan defines the work. **Stop before implementation unless the owner explicitly authorizes the scope.** A request to revise the plan grants no implementation authority. See the [first proposed decision](#implementation-decision).
 
 [Roadmap and current capabilities](roadmap.md) · [Architecture and role numbers](architecture.md) · [Decision history](adr/0001-first-party-skills.md) · [24 source scenarios](scenarios.md) · [中文评阅稿](xavier-pilot-review.html)
 
 [M10 Verification](#m10-verification-and-recovery) · [M11 Essential](#m11-essential-workflow) · [M12 Learning](#m12-entry-diagnosis-and-learning) · [M13 Analyses](#m13-optional-analyses) · [M14 Delivery](#m14-delivery-and-improvement) · [M15 Distribution](#m15-distribution-and-offline-review) · [M16 Validation](#m16-external-validation-and-readiness)
 
 ## How to use this plan
+
+For one package, read the [shared rules](#scope-and-evidence-shared-by-all-packages), its **Needs**, tasks and acceptance criteria, then follow only the relevant design and case references. Use the [development guide](../CONTRIBUTING.md) for repository checks and delivery.
 
 Start from the program at `905dc5f`, the reviewed draft at `759cd0a` and this revision of the design. Before carrying out any approved scope, identify the live revision and worktree, compare the approved content and recheck applicable instructions. Retain the owner's explicit decision with its covered packages, targets, actions, limits and exclusions. A change to requirements, authority or a material dependency suspends only affected work. An optional analysis remains opt-in even when installed.
 
@@ -306,4 +308,4 @@ The owner can approve a specific package, a bounded set or a revision of this pl
 
 **Recommended first scope for consideration** — WP10.1 only. It addresses a reproduced false positive using the already available verifier. Stop after the evidence, independent review and handoff for that package. It does not require starting a model trial, installing a skill or changing the historical format.
 
-**Current disposition** — Awaiting explicit owner confirmation. This document records no implementation approval.
+**For a bounded set**, check the existing grant and technical prerequisites at each boundary. Continue through eligible work already covered. Record progress and any scope changes in the [roadmap](roadmap.md#current-decision). Stop at the end of the grant. M16 still requires the separate decisions above.
