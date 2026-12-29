@@ -2,7 +2,7 @@
 
 ## Current scope · 2026-12-29
 
-The owner authorized offline implementation through M8 alongside the open M1-A evaluation. M7 remains frozen. M8 assesses readiness only. No participant runs are authorized for the frozen study. Integrations stay offline and scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs M1-A participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
+The owner authorized offline implementation through M9 alongside the open M1-A evaluation. M7 remains frozen. M8 and M9 assess readiness and host evidence only. No participant runs are authorized for the frozen study. Integrations stay offline and scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs M1-A participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
 
 | Milestone | Current outcome | Evidence still needed |
 | --- | --- | --- |
@@ -16,16 +16,27 @@ The owner authorized offline implementation through M8 alongside the open M1-A e
 | M6 · Matched workflow evaluation | [Offline scoring](../scripts/comparison.py) compares native Codex, Xavier Pilot and a simplified variant under a common plan. It preserves attempts, exclusions, failures, effort and authority violations | The [example](../software-engineering/examples/trials.json) uses invented observations. Actual model behavior, personal benefit, adoption and release readiness remain unverified |
 | M7 · Controlled behavioral evaluation | [Frozen design](../software-engineering/evals/m7/README.md) with six synthetic tasks, three exact prompt treatments, independent human rubric, control conditions and budgets. The [checker](../scripts/study.py) exports an empty M6 plan | Zero participant observations. Actual configuration, isolation, grader independence, cost controls and behavior remain unverified |
 | M8 · Evaluation readiness | [Setup review](../software-engineering/evals/m8/README.md) checks seven groups of metadata against the M7 study ID. Collection remains on hold | Development context blocked by isolation conflicts. A separate candidate setup lacks evidence. No authority transfers |
+| M9 · Private host qualification | [Offline check](../software-engineering/evals/m9/README.md) compares a candidate executable, current profile, M8 sheet, seven proof files and a dated review. One local executable matched its fingerprint | `NOT_VERIFIED`. Static installation evidence leaves all seven areas open. No participant sessions or additional spending |
 
 The tools use local files. [Claude Code Action](https://github.com/anthropics/claude-code-action) informed the trigger and feedback pattern. [Codex Action](https://github.com/openai/codex-action) is an optional future adapter. The local path invokes neither action. Live operation would require separate approval and checks on identity, redaction, permissions, costs, retries, isolation and rollback.
 
 ## Next evidence
 
-The next proposed step is a private review of existing evidence for one separate host, without participants. Start with the exact client and model build, host instructions, isolation, observable total usage, enforceable limits and zero additional cost. If those are feasible, verify an independent bilingual human grader with no assignment exposure, private retention and the stop procedure. Leave unknowns open. Any participant collection needs separate owner authorization. Keep M1-A evidence and decisions separate. No automatic adoption, live integration or scheduling follows.
+Keep collection on hold. The next useful step is to obtain existing, sanitized host records that connect the chosen executable to a fixed model build and host instructions, demonstrate isolation and show enforcement at both usage limits and before any charge. If those controls are feasible, verify the independent bilingual grader, private retention and incident procedure. If a control cannot be established, keep the gap open. A different study design would need its own review and freeze. Any participant collection requires a separate owner decision. Keep M1-A evidence and decisions separate.
 
 ## Map from the original sequence
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
+
+## M9 private host qualification · 2026-12-29
+
+The clean M8 baseline at `d2fc641` passed 160 repository tests and two demo importer tests. M8 checked supplied metadata and deliberately left the underlying records unopened. The [M9 checker](../scripts/qualify.py) fingerprints only operator-selected local files and rechecks the M7 freeze and M8 controls. Its reports omit private IDs, paths and fingerprints.
+
+**One candidate, zero sessions.** The installed launcher and platform package agreed with the native client manifest. Independent reads of the executable matched its recorded digest. This was the only partial proof. No client was launched and no account was inspected. There was no evidence establishing the actual running profile, fresh isolation, per-cell metering and stops, guaranteed zero additional cost, masked grading, private retention or incident handling. No reviewer disposition was inferred. The candidate stays `NOT_VERIFIED`. The development chat remains separately blocked by its known access.
+
+Run `python3 -B scripts/qualify.py check --brief` for the missing-evidence path and `python3 -B scripts/test_qualify.py` for the disposable [regressions](../scripts/test_qualify.py). During development, blank proof and a non-executable file could count toward a match. A missing synthetic sheet could also appear to contradict its review. Tests now cover each case and changes during a check. Across seven synthetic sections, replacing one proof at a time blocked all seven checks and removing one at a time withheld all seven matches. No model behavior was measured.
+
+Independent code review found that a case alias could bypass the storage check and Unicode whitespace could count as proof. The checker now compares directory identities, rejects linked directories before resolution and checks for visible UTF-8 text while hashing the original bytes. It withholds section matches when the host or profile no longer applies. A Python 3.9 regression also covers a looping directory link that exposed a path in an error.
 
 ## M8 readiness and verification · 2026-12-29
 

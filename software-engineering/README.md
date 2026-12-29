@@ -6,4 +6,6 @@ The [M7 study guide](evals/m7/README.md) explains how to inspect the frozen comp
 
 Use the [M8 readiness guide](evals/m8/README.md) to check configuration, metering, isolation, cost, grading, retention and procedure against that freeze. The offline checker lists gaps and conflicts. No participant sessions are authorized.
 
+The [M9 host qualification guide](evals/m9/README.md) shows how to recheck that sheet against an executable and private supporting records. Keep original evidence and reviewer decisions outside the repository.
+
 The [recovery workflow](workflows/recovery.md) owns its policy. Keep its reviewed reference identical and run `python3 -B scripts/check_m1a.py`. The [six supervised chats](evals/manual.md) and [owner amendment](../docs/m1-a.md) supersede earlier trial instructions for this slice. Preserve [frozen cases](evals/cases.md) and private evidence separately.
