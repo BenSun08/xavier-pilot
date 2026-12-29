@@ -14,4 +14,4 @@ Respond in the developer's language. Apply the local [working rules](references/
 
 ## Example
 
-A loader maps repeated column names to a single value. The goal is to reject duplicates before data loss, including a file with only headers. Keep valid row order. Ask whether `Name,name` and `name, name` should also be rejected. Exact equality after CSV parsing is one option. Trimming or folding case may reject previously valid input. Leave the choice open if no applicable decision exists. A later request to silently rename columns changes the outcome and needs a new owner decision.
+A loader maps repeated column names to a single value. Reject duplicates before mapping any row, including for a file with only headers. Keep valid row order. If no applicable decision exists, ask whether `Name,name` and `name, name` should also be rejected. Exact equality after CSV parsing is one option. Trimming or folding case may reject previously valid input. A later request to silently rename columns changes the outcome and needs a new owner decision.

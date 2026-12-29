@@ -19,7 +19,7 @@ At `6323ae8`, [load](../demo/importer.py) converts CSV rows to dictionaries on l
 
 ## Expected behavior and open choice
 
-- **R1 / AC1.** Importers need a clear duplicate-column validation error before any rows are returned, including for a header-only file. No silent renaming or partial results.
+- **R1 / AC1.** Report a clear duplicate-column validation error before mapping any data row or returning any result, even for a header-only file. No silent renaming or partial results. For T1, follow `id,id` with an oversized field. The duplicate must win. A reader that collects rows first can report the field-size error instead.
 - **R2 / AC2.** Preserve distinct columns, values, row count and input order, including the two existing regression cases.
 - **R3 / AC3.** In a packaged application, show the error, keep previous data and remain open. The fixture has no such application. This criterion requires separate target evidence.
 
