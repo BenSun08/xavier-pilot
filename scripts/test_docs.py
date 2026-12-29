@@ -16,6 +16,7 @@ PAGES = (
     "software-engineering/examples/launch.md", "software-engineering/examples/project-handoff.md",
     "software-engineering/examples/demo/decisions.md", "software-engineering/references/working-rules.md",
     "software-engineering/README.md", "software-engineering/playbook/pilot.md",
+    "software-engineering/playbook/essential.md",
     "software-engineering/playbook/resume.md", "software-engineering/evals/manual.md",
     "software-engineering/evals/m7/README.md", "software-engineering/evals/m8/README.md",
     "software-engineering/evals/m9/README.md", "software-engineering/examples/observations.md",

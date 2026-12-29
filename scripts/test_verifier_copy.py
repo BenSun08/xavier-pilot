@@ -87,6 +87,13 @@ class VerifierCopy(unittest.TestCase):
         self.refused()
         self.assertEqual(self.copy.read_text(), "local edits")
 
+    def test_wrong_role_cannot_receive_shared_rules(self):
+        entry = self.skill / "SKILL.md"
+        entry.write_text(entry.read_text().replace("name: " + ROLE, "name: xavier-pilot"))
+        self.copy.rename(self.root / "kept")
+        self.refused()
+        self.assertFalse(self.copy.exists())
+
     def test_extra_file_or_wrong_case(self):
         self.copy.with_name("extra.md").write_text("keep")
         self.refused()
@@ -112,7 +119,8 @@ class VerifierCopy(unittest.TestCase):
         self.refused()
 
     def test_reject_html_in_the_link_label(self):
-        (self.skill / "SKILL.md").write_text(f'[<img src="outside.png">]({COPY})')
+        entry = self.skill / "SKILL.md"
+        entry.write_text(entry.read_text().replace("[working rules]", '[<img src="outside.png">]'))
         self.refused()
 
     def test_only_declared_paths_and_ordinary_files(self):
@@ -120,7 +128,8 @@ class VerifierCopy(unittest.TestCase):
         os.mkfifo(self.copy)
         self.refused()
         self.copy.rename(self.root / "fifo")
-        (self.skill / "SKILL.md").write_text("[external](../outside.md)")
+        entry = self.skill / "SKILL.md"
+        entry.write_text(entry.read_text().replace(COPY.as_posix(), "../outside.md"))
         self.refused()
         self.assertFalse(self.copy.exists())
 
