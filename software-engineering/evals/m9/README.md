@@ -26,7 +26,7 @@ Inspect existing records only. Start with the first four rows. If any cannot be 
 
 ## Review a private snapshot
 
-Use an owner-only POSIX directory outside this checkout on a trusted local filesystem. Keep one snapshot per host and review. Use plain files with no symbolic or hard links. Place the existing M8 sheet at `readiness.json`. Each optional proof is a dated, sanitized extract corresponding to that section's private `ref`. Keep originals under separate control. Do not include identities, account data, credentials, participant material, the assignment key or raw logs.
+Use an owner-only POSIX directory outside this checkout on a trusted local filesystem. Keep one snapshot per host and review. Use plain files with no symbolic or hard links. Place the existing M8 sheet at `readiness.json`. Each proof is a dated, sanitized UTF-8 text extract corresponding to that section's private `ref`. Omit unavailable proofs. Keep originals under separate control. Do not include identities, account data, credentials, participant material, the assignment key or raw logs.
 
 1. Select an opaque host ID and the exact native client executable. Resolve any launcher or shortcut independently. Supply the executable path directly. Its contents are only hashed. Metadata and each proof are limited to 2,000,000 bytes, the executable to 1 GiB.
 2. Set `M9_DIR` to the snapshot directory, `M9_HOST_ID` to its opaque host ID and `M9_CLIENT` to the executable path. Create a blank review in a **new** snapshot. The shell saves output only on success and refuses to overwrite an existing review.
@@ -61,4 +61,6 @@ Omit `--brief` to see all missing fields and conflicts. Neither report displays 
 | `EVIDENCE_MATCHED` | 0 | The files match a current, fully supported record. Reopen the originals for a separate owner decision. |
 | Invalid input | 2 | Check the freeze, permissions, file types, sizes, dates and format. Retry a changing snapshot only once the inputs are stable. |
 
-A client match covers file bytes alone. Each section binding covers the study, M8 sheet, host ID, executable fingerprint, synthetic flag, section name and proof bytes. The checker treats proof as opaque data. It cannot authenticate the reviewer or the host, establish what the evidence means, detect deliberate rewriting, guarantee storage privacy or enforce live limits. A match never authorizes collection, grading, acceptance or delivery.
+In the report, `binding` refers to the M8 sheet and `proof_binding` to the M9 evidence. A section marked `current_scope` has supporting files but lacks an applicable host, configuration or current review.
+
+A client match covers file bytes alone. Each proof binding covers the study, M8 sheet, host ID, executable fingerprint, synthetic flag, section name and original proof bytes. The checker detects blank text. It cannot authenticate the reviewer or the host, establish what the evidence means, detect deliberate rewriting, guarantee storage privacy or enforce live limits. A match never authorizes collection, grading, acceptance or delivery.

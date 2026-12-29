@@ -135,7 +135,7 @@ class HostReview(unittest.TestCase):
         self.proof("cost").write_bytes(b"replacement")
         out = self.check()
         self.assertEqual(out["status"], "BLOCKED")
-        self.assertIn("binding", out["checks"]["cost"]["conflicts"])
+        self.assertIn("proof_binding", out["checks"]["cost"]["conflicts"])
 
     def test_current_host_client_and_profile_are_checked_independently(self):
         self.review()
@@ -146,10 +146,13 @@ class HostReview(unittest.TestCase):
         ]:
             out = self.cli("check", self.folder, *args, code=1)
             self.assertEqual(out["checks"][name]["status"], "BLOCKED")
+            self.assertEqual(out["checks"]["grading"]["status"], "NOT_VERIFIED")
+            self.assertIn("current_scope", out["checks"]["grading"]["missing"])
         self.client.write_bytes(b"new client")
         out = self.check()
         self.assertEqual(out["client_status"], "BLOCKED")
         self.assertEqual(out["status"], "BLOCKED")
+        self.assertFalse(any(row["status"] == "MATCHED" for row in out["checks"].values()))
 
     def test_changed_m8_records_revoke_the_review_even_when_m8_still_says_review(self):
         self.review()
@@ -159,6 +162,7 @@ class HostReview(unittest.TestCase):
         self.assertEqual(out["m8_status"], "REVIEW")
         self.assertEqual(out["status"], "BLOCKED")
         self.assertIn("record_id", out["checks"]["scope"]["conflicts"])
+        self.assertEqual(out["checks"]["retention"]["status"], "NOT_VERIFIED")
 
     def test_expired_support_does_not_hide_rejection_or_unknowns(self):
         record = self.review()
@@ -223,6 +227,9 @@ class HostReview(unittest.TestCase):
         link.symlink_to(self.folder)
         self.cli("check", link, *self.identity, code=2)
         link.unlink()
+        link.symlink_to(link)
+        self.cli("check", link, *self.identity, code=2)
+        link.unlink()
         link.symlink_to(self.client)
         self.cli("template", self.folder, "--host", HOST, "--client", link, code=2)
         for slot in ("usage.proof", "review.json", "readiness.json"):
@@ -276,7 +283,7 @@ class HostReview(unittest.TestCase):
         path.write_bytes(b"new evidence")
         out = self.check()
         self.assertEqual(out["status"], "NOT_VERIFIED")
-        self.assertIn("binding", out["checks"]["cost"]["missing"])
+        self.assertIn("proof_binding", out["checks"]["cost"]["missing"])
 
     def test_missing_synthetic_source_is_still_synthetic_and_not_a_conflict(self):
         save(self.folder / "readiness.json", json.loads(SAMPLE.read_bytes()))
@@ -292,15 +299,49 @@ class HostReview(unittest.TestCase):
     def test_whitespace_and_empty_proofs_do_not_count(self):
         self.proof("configuration").write_bytes(b" \n\t")
         self.proof("isolation").write_bytes(b"")
+        self.proof("cost").write_bytes(b"\xef\xbb\xbf\r\n")
+        self.proof("usage").write_bytes("\u3000\u00a0\n".encode())
+        self.proof("procedure").write_bytes(b"\x00")
         self.review()
         out = self.check()
         self.assertEqual(out["status"], "NOT_VERIFIED")
-        for name in ("configuration", "isolation"):
+        for name in ("configuration", "isolation", "cost", "usage", "procedure"):
             self.assertIn("proof", out["checks"][name]["missing"])
+
+    def test_m8_and_m9_binding_errors_have_distinct_names(self):
+        self.sheet["checks"]["usage"]["binding"] = None
+        save(self.folder / "readiness.json", self.sheet)
+        self.proof("usage").unlink()
+        data = self.review()
+        data["host_id"] = "sample-m8-another-host"
+        self.save_review(data)
+        checks = self.check()["checks"]
+        self.assertEqual(checks["scope"]["conflicts"].count("host_id"), 1)
+        self.assertCountEqual(checks["usage"]["missing"], ["binding", "proof", "proof_binding"])
+
+    def test_project_directory_alias_is_also_refused(self):
+        alias = self.base.with_name(self.base.name.upper())
+        if not alias.exists():
+            alias = self.base / "directory-alias"
+            alias.symlink_to(self.base)
+        self.assertTrue(alias.samefile(self.base))
+        with patch.object(qualify, "ROOT", alias), self.assertRaises(ValueError):
+            qualify.private_folder(self.folder)
 
     def test_non_executable_client_cannot_match_even_with_identical_contents(self):
         self.review()
         self.client.chmod(0o600)
+        self.check(code=2)
+
+    def test_valid_utf8_proof_is_bound_to_original_bytes_and_invalid_text_is_private(self):
+        path = self.proof("usage")
+        raw = "用量记录".encode()
+        path.write_bytes(b"\xef\xbb\xbf" + raw)
+        self.review()
+        self.assertEqual(self.check(code=0)["status"], "EVIDENCE_MATCHED")
+        path.write_bytes(raw)
+        self.assertEqual(self.check()["status"], "BLOCKED")
+        path.write_bytes(b"\xffprivate-marker")
         self.check(code=2)
 
     def test_changed_proof_during_review_stops_the_check(self):

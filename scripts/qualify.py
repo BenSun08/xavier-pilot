@@ -20,10 +20,14 @@ REVIEW = ("reviewer_id", "reviewed_on", "valid_through", "sections")
 def private_folder(path):
     require(os.name == "posix" and hasattr(os, "O_NOFOLLOW"), "private inputs require POSIX file checks")
     info = path.lstat()
-    require(stat.S_ISDIR(info.st_mode) and not path.resolve().is_relative_to(ROOT),
+    require(stat.S_ISDIR(info.st_mode), "expected an ordinary private directory")
+    resolved = path.resolve(strict=True)
+    # An alternate capitalization can denote this same checkout on macOS.
+    require(os.path.samestat(info, resolved.stat()) and
+            not any(parent.samefile(ROOT) for parent in (resolved, *resolved.parents)),
             "use a dedicated private directory outside the project")
     require(info.st_uid == os.getuid() and not info.st_mode & 0o077, "use an owner-only directory")
-    return path.resolve()
+    return resolved
 
 
 def identity(info):
@@ -57,7 +61,9 @@ def local_file(path, *, seen, metadata=False, client=False):
             if metadata:
                 result = parse(raw.decode("utf-8"))
             else:
-                result = hashlib.sha256(raw).hexdigest() if raw.strip() else None
+                text = raw.decode("utf-8-sig")
+                present = any(ch.isprintable() and not ch.isspace() for ch in text)
+                result = hashlib.sha256(raw).hexdigest() if present else None
         else:
             checksum = hashlib.sha256()
             remaining = before.st_size
@@ -122,7 +128,7 @@ def scope(current, saved, today):
         missing.append("reviewer_id")
     if not current["synthetic"] and not saved.get("synthetic"):
         for key in ("host_id", "reviewer_id"):
-            if readiness.example_id(saved.get(key)):
+            if readiness.example_id(saved.get(key)) and key not in conflicts:
                 conflicts.append(key)
     dates = {}
     for key in ("reviewed_on", "valid_through"):
@@ -148,19 +154,23 @@ def assess(m8, current, proofs, review, today):
     saved = review or {}
     header = {k: saved.get(k) for k in HEADER}
     checks = {"scope": scope(current, saved, today)}
+    applicable = (checks["scope"]["status"] == "MATCHED"
+                  and m8["checks"]["configuration"]["status"] == "SUPPLIED")
     for name, control in m8["checks"].items():
         missing, conflicts = list(control["missing"]), list(control["conflicts"])
         row = saved.get("sections", {}).get(name, {})
         if not proofs[name]:
             missing.append("proof")
         if not row.get("binding"):
-            missing.append("binding")
+            missing.append("proof_binding")
         elif proofs[name] and row["binding"] != binding(header, name, proofs[name]):
-            conflicts.append("binding")
+            conflicts.append("proof_binding")
         if row.get("finding") == "CONTRADICTED":
             conflicts.append("finding")
         elif row.get("finding") != "SUPPORTED":
             missing.append("finding")
+        if not applicable and not missing and not conflicts:
+            missing.append("current_scope")
         checks[name] = result(missing, conflicts)
 
     synthetic = m8["synthetic"] or saved.get("synthetic", False)

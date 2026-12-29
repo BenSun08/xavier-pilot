@@ -36,6 +36,8 @@ The clean M8 baseline at `d2fc641` passed 160 repository tests and two demo impo
 
 Run `python3 -B scripts/qualify.py check --brief` for the missing-evidence path and `python3 -B scripts/test_qualify.py` for the disposable [regressions](../scripts/test_qualify.py). During development, blank proof and a non-executable file could count toward a match. A missing synthetic sheet could also appear to contradict its review. Tests now cover each case and changes during a check. Across seven synthetic sections, replacing one proof at a time blocked all seven checks and removing one at a time withheld all seven matches. No model behavior was measured.
 
+Independent code review found that a case alias could bypass the storage check and Unicode whitespace could count as proof. The checker now compares directory identities, rejects linked directories before resolution and checks for visible UTF-8 text while hashing the original bytes. It withholds section matches when the host or profile no longer applies. A Python 3.9 regression also covers a looping directory link that exposed a path in an error.
+
 ## M8 readiness and verification · 2026-12-29
 
 At `e976eea`, 137 repository tests and two demo importer tests passed. The M7 checker confirmed the frozen materials and empty plan. It could not evaluate a proposed host. The [M8 checker](../scripts/readiness.py) now revalidates that freeze before inspecting private setup metadata. It reports mismatches and missing evidence together.
