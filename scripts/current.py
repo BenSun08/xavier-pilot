@@ -41,9 +41,19 @@ def read_input(path):
     return parse(data.decode("utf-8"))
 
 
+def decoration(char):
+    return not char.isalnum() or "APOSTROPHE" in unicodedata.name(char, "")
+
+
 def missing(value):
     normalized = " ".join(unicodedata.normalize("NFKC", value).casefold().split())
-    normalized = normalized.strip(" '\"‘’“”`«»‹›「」『』〝〞„‟‚‛")
+    # Ignore decorative punctuation around a sentinel, including Unicode paired quotes.
+    start, end = 0, len(normalized)
+    while start < end and decoration(normalized[start]):
+        start += 1
+    while end > start and decoration(normalized[end - 1]):
+        end -= 1
+    normalized = normalized[start:end]
     return not normalized or normalized in MISSING_PROOF
 
 
@@ -52,7 +62,10 @@ def validate_proof(row):
         if row[field] != "":
             text(row[field], field)
     locator = row["evidence"]
-    require(missing(locator) or location(locator), "use a relative line locator")
+    if not location(locator):
+        # A path ending in a sentinel is still a path. Allow only the slash in N/A.
+        marker = unicodedata.normalize("NFKC", locator).casefold().replace("n/a", "")
+        require(missing(locator) and not set(marker) & set("/\\:"), "use a relative line locator")
 
 
 def index_attempts(log, criteria):
@@ -154,10 +167,12 @@ def reconcile(claim, plan_id, artifact, entries, locations, conflicts, *, incomp
 
 
 def assess(plan, report, builds, log):
+    # v2 can diagnose a stale target without examining any submitted row.
+    require(isinstance(report.get("checks"), list), "invalid report")
+    for row in report["checks"]:
+        validate_proof(record(row, CLAIM))
     saved = verification(plan, report)
     if saved["checks"]:
-        for row in report["checks"]:
-            validate_proof(row)
         history = dict(reported=saved["assessment"], result_id=saved["result_id"])
         claims = saved["checks"]
     else:
@@ -176,7 +191,7 @@ def assess(plan, report, builds, log):
     for claim in claims:
         key = claim["id"]
         artifact = artifacts.get(key, "")
-        require(isinstance(artifact, str), "invalid artifact")
+        require(isinstance(artifact, str) and len(artifact) <= 100, "invalid artifact")
         incomplete = any(missing(claim[k]) for k in ("id", "environment", "expected"))
         if not missing(artifact):
             identifier(artifact)

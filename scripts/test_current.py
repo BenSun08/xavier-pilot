@@ -88,7 +88,8 @@ class Current(unittest.TestCase):
 
     def test_gaps_and_placeholders(self):
         for field in ("method", "observation", "evidence"):
-            for marker in ('"unknown"', "‘ Pending ’", "「未知」", "«unknown»", "'N/A'", '""'):
+            for marker in ('"unknown"', "‘ Pending ’", "「未知」", "«unknown»",
+                           "〝未知〟", "❝unknown❞", "'N/A'", '""'):
                 value = self.launch[field]
                 self.launch[field] = self.claim[field] = marker
                 self.assertEqual(self.assess()["status"], "NOT_VERIFIED")
@@ -194,6 +195,12 @@ class Current(unittest.TestCase):
         self.claim.update(observation=self.launch["observation"])
         self.assertEqual(self.assess()["status"], "NOT_VERIFIED")
 
+    def test_stale_input_cannot_bypass_locator_checks(self):
+        self.report["revision"] = "c" * 40
+        self.claim["evidence"] = "../PRIVATE.txt#L1"
+        with self.assertRaises(ValueError):
+            self.assess()
+
     def test_cli_boundary(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
@@ -248,7 +255,8 @@ sys.exit(code)
             (root / "bad").write_text('{"attempts":[],"attempts":[]}')
             for name in ("alias", "linked/proof", "fifo", "bad", "PRIVATE", ".", "--PRIVATE"):
                 run(*args[:3], name, code=2)
-            for locator in ("../PRIVATE.txt#L1", "/PRIVATE.txt#L1", "https://PRIVATE", "x/../a.txt#L1"):
+            for locator in ("/unknown", "../unknown", "../../", "../PRIVATE.txt#L1",
+                            "/PRIVATE.txt#L1", "https://PRIVATE", "x/../a.txt#L1"):
                 self.launch["evidence"] = self.claim["evidence"] = locator
                 (root / "report").write_text(json.dumps(self.report))
                 (root / "proof").write_text(json.dumps(self.log))
