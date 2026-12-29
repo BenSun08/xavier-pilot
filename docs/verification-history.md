@@ -8,6 +8,16 @@ These records describe the revisions and environments named in each entry. For t
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## WP10.2 Recovery
+
+The clean `2914011` tree matched the reviewed WP10.1 candidate. Existing link checks accepted extra files and an unchanged snapshot label could still match after edits. The two tasks exercise these limits without changing v2 or the pinned planning package.
+
+**WP10.2a.** The [copy procedure](../CONTRIBUTING.md#maintain-the-standalone-verifier) identified a missing reference, previewed the mapping without writing, created the missing copy and reported no change on repetition. [Disposable tests](../scripts/test_verifier_copy.py) cover edits, wrong case, unexpected paths, links, special files and an isolated entry. Review of `12f5325` exposed copying before inventory validation, accepting the live directory as an isolated copy and hidden HTML in link labels. Negative controls reproduced all three. After repair the nine tests passed on macOS Python 3.9, 3.13 and 3.14.
+
+**WP10.2b.** The [session tests](../scripts/test_session.py) reopen all six routes in separate processes. Target-only inspection stays historical unless the complete comparison dataset itself is supplied. Changes to a comment, report, PR base, CI attempt and content-bound dirty snapshot each returned STALE. In a temporary Git project, index-only, working-file and untracked changes were distinguished at one commit. The CLI left the project bytes unchanged. Reusing an old snapshot still missed each edit. The caller must refresh it.
+
+Manual inspection of the [synthetic decision record](../software-engineering/examples/demo/decisions.md) showed that a harmless renumbering preserved the criterion but D5 revoked D4. A splash screen changed the requirement under the original ID. Neither permitted continuation. With no approved snapshot storage the standalone rules require a recovery gap. The tool cannot decide authority or measure recipient understanding. See the package PR for final candidates, independent assessments and CI.
+
 ## WP10.1 Current evidence
 
 From clean `f9d55cc` on macOS with Python 3.13.7, 204 repository tests and two demo tests passed. The [two altered pending reports](../software-engineering/playbook/pilot.md#reported-and-supported-outcomes) both replayed as PASS. [Regression checks](../scripts/test_current.py) retain those counterexamples and pin both pending v2 identities. The legacy verifier still reports submitted results.
