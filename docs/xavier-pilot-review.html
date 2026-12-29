@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xavier Pilot · 技能套件设计评阅稿</title>
+<style>
+:root{--ink:#142f36;--muted:#4c6264;--accent:#066a59;--mint:#e6f4eb;--line:#ccdad5;--paper:#fffcf5;--warm:#884016}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem}
+body{margin:0;background:#f4f5ef;color:var(--ink);font:16px/1.72 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,footer{max-width:1120px;margin:auto;padding:0 clamp(18px,4vw,58px)}
+header{background:var(--ink);color:white;border-bottom:6px solid #51c39d}
+.hero{max-width:1120px;margin:auto;padding:30px clamp(18px,4vw,58px) 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.88rem;font-weight:650;letter-spacing:.07em}
+.tag{padding:4px 12px;background:#ffddae;color:#663305;border-radius:3px}
+h1,h2,h3{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.85rem,4vw,3rem);margin:36px 0 14px;letter-spacing:.025em}
+header p{max-width:44em;color:#d2e7df;font-size:1.08rem;margin:0}
+nav{display:flex;gap:9px 27px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)}
+a,summary{color:var(--accent);font-weight:650;text-underline-offset:5px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--warm);outline-offset:4px}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+h2{margin:0 0 14px;font-size:clamp(1.4rem,3vw,1.87rem)}
+h2 small,.num{color:var(--accent);font:600 .91rem/1.4 ui-monospace,monospace;letter-spacing:.07em}
+h2 small{margin-right:14px;vertical-align:middle}
+h3{font-size:1.13rem;margin:0 0 10px}
+p{margin:8px 0 14px}
+p:last-child{margin-bottom:0}
+code{font:500 .91em/1.55 ui-monospace,"SFMono-Regular",Consolas,monospace;color:#075b4d;overflow-wrap:anywhere}
+.flow,.columns,.roles,.modes{display:grid;gap:12px;margin:20px 0}
+.flow{grid-template-columns:repeat(5,1fr);list-style:none;padding:0}
+.flow li{background:var(--mint);border-top:3px solid var(--accent);padding:14px;color:#26514b;font-size:.92rem}
+.flow b{display:block;margin:5px 0;color:var(--ink);font-size:1.08rem}
+.num{display:flex;justify-content:space-between}
+.flow li:not(:last-child) .num:after{content:"→"}
+.columns,.roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+article,details{border:1px solid var(--line);border-radius:6px;padding:18px 21px;background:#fff}
+article p{font-size:.97rem}
+aside{padding:14px 18px;border-left:4px solid var(--accent);background:var(--mint);margin:16px 0 0}
+.caution{background:#fff1df;border-color:#b35b23}
+.caution strong{color:var(--warm)}
+.label{display:block;color:var(--accent);font-size:.86rem;font-weight:650;letter-spacing:.055em;margin-bottom:7px}
+details{margin:14px 0 0;background:var(--paper)}
+summary{cursor:pointer}
+summary:hover{text-decoration:underline}
+dl{margin:0}
+dt{font-weight:650;margin-top:10px}
+dd{margin:2px 0 0;font-size:.94rem;color:var(--muted)}
+.roles dt{border-top:1px solid #e0e9e4;padding-top:10px}
+.roles code{display:block;font-size:.93rem}
+ol{padding-left:1.45rem}
+li+li{margin-top:7px}
+.flow li{margin:0}
+footer{padding-block:24px 40px;color:var(--muted);font-size:.88rem}
+@media(max-width:850px){
+.flow{grid-template-columns:1fr;gap:5px}
+.flow li{display:grid;grid-template-columns:3.2em 6em 1fr;align-items:baseline;gap:10px;border-top:0;border-left:3px solid var(--accent);padding:10px 14px}
+.flow li:not(:last-child) .num:after{content:"↓"}
+.modes{grid-template-columns:1fr}
+}
+@media(max-width:670px){
+.columns,.roles{grid-template-columns:1fr}
+.flow li{grid-template-columns:3em 1fr}
+.flow b{margin:0}
+.flow span:last-child{grid-column:2}
+article,details{padding:15px}
+section{padding:26px 0}
+}
+@media print{
+@page{margin:14mm}
+body{background:white;font-size:10pt}
+main,footer,.hero{padding:0}
+header,header p,.tag{background:white;color:var(--ink)}
+header{border-bottom:2px solid var(--accent);padding-bottom:10px}
+h1{font-size:21pt;margin:10px 0}
+nav,footer a{display:none}
+section{padding:13px 0}
+h2{font-size:16pt}
+h2,h3{break-after:avoid}
+article,aside,details,li,dt,dd{break-inside:avoid}
+.roles,.columns,.modes{display:block}
+article,details{padding:10px;margin:8px 0}
+.roles dt{padding-top:4px;margin-top:4px}
+details::details-content{display:block;content-visibility:visible;height:auto}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="hero">
+<div class="top"><span>XAVIER PILOT　 /　 七轮访谈 · 中文评阅稿</span><span class="tag">设计草案 · 待整体批准</span></div>
+<h1>从一句需求，到能验证、能讲清的改动</h1>
+<p>你可以把一个功能交给 Xavier，也可以只请它审查一段代码。沿着一个 CSV 导入案例，看看它如何拆任务、找证据、带你读懂关键代码。</p>
+</div></header>
+<main>
+<nav aria-label="页内目录"><a href="#route">01 工作路径</a><a href="#case">02 拆解示例</a><a href="#learn">03 学习练习</a><a href="#roles">04 角色索引</a><a href="#move">05 项目接入</a><a href="#evidence">06 评估边界</a></nav>
+<section id="route">
+<h2><small>01</small>从当前进度接手</h2>
+<p>你选择了 <code>$xavier-pilot</code> 作为入口。可以点名专项技能、用自然语言明确请 Xavier 参与，或在特定项目中明确启用。16 项技能都应能独立使用，无需安装第三方技能。</p>
+<p>新项目先明确第一个可验证的行为。熟悉的项目先核对进度。陌生项目先只读追踪一条真实执行路径，判断哪些行为值得信赖。</p>
+<ol class="flow" aria-label="典型开发路径">
+<li><span class="num">01</span><b>核对现场</b><span>现有记录、版本、权限和缺口</span></li>
+<li><span class="num">02</span><b>明确行为</b><span>用反例澄清业务边界</span></li>
+<li><span class="num">03</span><b>划分工作包</b><span>按风险与依赖安排可测任务</span></li>
+<li><span class="num">04</span><b>实现与复核</b><span>检查预期失败、修复及回归，按风险独立审查</span></li>
+<li><span class="num">05</span><b>验收与交付</b><span>核实决定和权限，按目标验证交付结果</span></li>
+</ol>
+<aside><strong>谁能决定下一步？</strong> 默认按工作包委托。风险升高可以增加检查，只有负责人能扩大授权。建议采用专项分析时，由负责人选择，或核对已有预授权的对象、范围、条件和期限。</aside>
+</section>
+<section id="case">
+<h2><small>02</small>一个导入需求，两个工作包</h2>
+<p><strong>假设需求</strong>　“导入 CSV 时，遇到重复列名就拒绝导入并提示原因。合法文件仍按原顺序读取。” 以下是基于仓库示例的设计演练，尚未实施这项改动。</p>
+<p>先查现有解析规则。若没有记录，需澄清 <code>name</code> 和 <code>Name</code>、带空格和不带空格的列名是否等价。先用完全相同的列名讨论明确的部分，暂不扩大匹配规则。</p>
+<div class="columns">
+<article><span class="label">工作包 WP1 · 任务 T1</span><h3>拒绝重复列名</h3>
+<p><strong>输入</strong>　表头 <code>id,name,name</code>，数据行 <code>7,甲,乙</code>。</p>
+<p><strong>期望</strong>　拒绝本次导入，不能默默保留其中一列。错误文案和列名规范化不在此任务内。</p>
+<p><strong>检查</strong>　向解析函数传入样例，要求它报告重复列名且不返回部分结果。再用只有重复表头、没有数据行的文件检验边界。</p>
+</article>
+<article><span class="label">同一工作包 · 任务 T2</span><h3>保持合法行的输入顺序</h3>
+<p><strong>输入</strong>　表头 <code>id,name</code>，三行的 ID 依次为 <code>7, 2, 5</code>。</p>
+<p><strong>期望</strong>　正常导入，逐行输出仍为 <code>7, 2, 5</code>。不修改其他非法行的处理方式。</p>
+<p><strong>检查</strong>　比较完整序列和行数。在改动前记录现状，改动后复跑。只对比集合会漏掉重排。</p>
+</article>
+</div>
+<aside><strong>工作包 WP2 · 任务 T3　验证实际应用</strong>　对同一 Windows 安装包测试错误提示、窗口状态和原有数据。仓库中的示例只有解析代码与测试，缺少打包应用。即使 WP1 通过，T3 仍需单独验证。</aside>
+<details><summary>怎样安排实现顺序和独立审查？</summary>
+<p>先用 T2 保护已有行为。若已经乱序，单独记录基线缺陷。对 T1 先观察测试因预期原因失败，再做最小修复并复测两项。若 T1 已通过，核实覆盖路径，避免为制造失败而修改正确行为。</p>
+<p>每项任务自审。高风险任务要及时独立审查。高风险工作包、存在重大疑点、证据薄弱或模块交互复杂的中风险工作包，以及非简单功能，也要独立审查。单工作包功能可由一次审查明确覆盖两层范围。</p>
+<p>请新上下文中的只读审查者核对约定、候选版本、实际差异和证据。把已证实缺陷、风险和建议分开。修复后对新版本复测并按要求复审。若缺少独立审查，保留缺口和可复制的审查请求。</p>
+</details>
+</section>
+<section id="learn">
+<h2><small>03</small>同一项任务，三种学习节奏</h2>
+<p>由开发者选择项目默认模式，可为单项任务临时切换。学习目标从 L1 解释结果、L2 追踪执行路径、L3 解释设计取舍，到 L4 独立诊断、修改与测试。</p>
+<div class="modes">
+<article><h3>交付模式</h3><p>继续授权工作，简述为什么需要比较序列，以及检查还有哪些盲区。</p></article>
+<article><h3>学习模式</h3><p>在约定节点暂停。先让你判断测试能否发现缺陷，再分层提示，最后用源码和测试核对。</p></article>
+<article><h3>双轨模式</h3><p>授权开发继续，另备与候选版本对应的讲解和练习。必须由负责人作出的决定仍然保留。</p></article>
+</div>
+<article>
+<span class="label">预测练习 · 先想一想，再展开</span>
+<h3>如果解析器先把每行写入以列名为键的字典，随后才检查字典的键是否重复，T1 会怎样？</h3>
+<details><summary>提示 · 追踪一行数据</summary><p>依次写入 <code>id → 7</code>、<code>name → 甲</code>、<code>name → 乙</code>。还有几项键能被检查？</p></details>
+<details><summary>查看实测结果与延伸问题</summary><p>在 <code>905dc5f</code> 的 <code>software-engineering/examples/demo/importer.py</code> 第 5–6 行，<code>load()</code> 直接使用 <code>csv.DictReader</code>。本地传入 T1 的合成输入，得到 <code>[{'id': '7', 'name': '乙'}]</code>。甲已经丢失，检查字典的键就太晚了。查重需要在原始表头仍然完整时发生。</p><p>再想一步，若改为按 ID 排序后输出，T2 中哪条断言会首先暴露问题？</p></details>
+</article>
+<p>讲解要指向对应版本的文件、函数、行号和测试。版本改变时，提示材料可能已过期。你可以选择开启私有的跨项目学习记录，依据自己的回答和实践安排下一次练习。只有你能确认或明确豁免必需的理解检查。</p>
+</section>
+<section id="roles">
+<h2><small>04</small>一个入口，十五个专项技能</h2>
+<p>各专项拟自带完成职责所需的步骤、材料与示例，可直接使用。下面每一行从输入读到输出。一次请求只选需要的职责。</p>
+<div class="roles">
+<article><h3>协调入口</h3><dl>
+<dt>开发协调<code>xavier-pilot</code></dt><dd>目标、现场与授权 → 所需职责、进度、下一步及交接</dd>
+</dl></article>
+<article><h3>项目与需求</h3><dl>
+<dt>项目准备<code>xavier-project-readiness</code></dt><dd>项目规则与环境 → 缺口和可执行的准备步骤</dd>
+<dt>需求访谈<code>xavier-discovery</code></dt><dd>目标、仓库事实与反例 → 可观察行为及待决问题</dd>
+<dt>计划拆分<code>xavier-planning</code></dt><dd>业务规则、风险与依赖 → 工作包、任务和验收方法</dd>
+</dl></article>
+<article><h3>工程质量</h3><dl>
+<dt>实现<code>xavier-implementation</code></dt><dd>任务及预期行为 → 最小变更、测试与自审记录</dd>
+<dt>调试<code>xavier-debugging</code></dt><dd>症状及复现条件 → 区分假设的实验、原因与回归检查</dd>
+<dt>功能验证<code>xavier-feature-verification</code></dt><dd>候选版本、标准及观察 → 逐项结论与缺失证据</dd>
+<dt>审查<code>xavier-review</code></dt><dd>约定、差异与证据 → 有位置和影响的缺陷、风险及建议</dd>
+</dl></article>
+<article><h3>理解代码</h3><dl>
+<dt>项目接管<code>xavier-onboarding</code></dt><dd>仓库与目标 → 执行路径、可信度和接手条件</dd>
+<dt>源码讲解<code>xavier-walkthrough</code></dt><dd>具体输入、版本或差异 → 执行过程、设计取舍和练习</dd>
+</dl></article>
+<article><h3>专项分析</h3><dl>
+<dt>影响分析<code>xavier-impact</code></dt><dd>候选变更和已有行为 → 可能受损的路径及反证方法</dd>
+<dt>工作流评估<code>xavier-eval</code></dt><dd>可比任务与观察 → 效果、代价、排除项与失败分析</dd>
+<dt>核实发现<code>xavier-interrogate</code></dt><dd>报告和对应目标 → 能否独立复现及剩余疑点</dd>
+<dt>比较方案<code>xavier-arena</code></dt><dd>同一问题及共同约束 → 取舍、建议和可改变结论的证据</dd>
+</dl></article>
+<article><h3>交付与改进</h3><dl>
+<dt>交付<code>xavier-delivery</code></dt><dd>候选版本、目标和权限 → 获准操作的结果、健康检查与恢复方案</dd>
+<dt>复盘<code>xavier-retrospective</code></dt><dd>工程记录和反复出现的问题 → 项目改进项或独立的 Xavier 改进提案</dd>
+</dl></article>
+</div>
+<p>拟沿用已有的 <code>xavier-feature-verification</code>，计入 16 项。保留冻结的 <code>xavier-engineering</code> 及原参考材料，另行管理，不计入套件。</p>
+</section>
+<section id="move">
+<h2><small>05</small>让已有项目接得上</h2>
+<p>拟同时提供手动安装和辅助工具。共享文档只维护一份权威来源，分发时检查同步副本是否一致。按需要选择组合，缺少能力时说明缺口，提供可以安全完成的步骤或交接请求。</p>
+<article>
+<h3>拟议安装组合</h3>
+<dl>
+<dt>Essential · 6 项</dt><dd>开发协调、需求访谈、计划拆分、实现、功能验证、审查。</dd>
+<dt>Learning · 8 项</dt><dd>在 Essential 上增加项目接管、源码讲解。</dd>
+<dt>Advanced · 12 项</dt><dd>在 Learning 上增加影响分析、工作流评估、核实发现、比较方案。</dd>
+<dt>Complete · 16 项</dt><dd>在 Advanced 上增加项目准备、调试、交付、复盘。</dd>
+<dt>Custom · 自选</dt><dd>按职责自由组合，可单独选择专项技能。</dd>
+</dl>
+</article>
+<p>恢复工作时先读当前仓库、原有导航和适用的 v2 交接记录。沿用项目编号与权威文档，核对版本、差异、范围和权限。旧记录只提供线索。继续已获授权的步骤，在需换会话或缺少决定时留下可复制的交接说明。</p>
+<aside><strong>只读交接示例</strong>　请用 Xavier 核对 CSV 工作包 WP1 的 T1 和 T2。以当前候选版本及项目规则为准，列出两项行为各自的依据、缺口和下一步。说明 WP2 还缺哪些证据。不要改文件、执行交付或推定验收。</aside>
+</section>
+<section id="evidence">
+<h2><small>06</small>怎样判断它有用？</h2>
+<p>一次本地反例说明了为什么需要这套检查。把 macOS 行顺序测试的证据填到 Windows 启动成功报告中，现有离线工具仍返回 <code>PASS</code>。新设计要求核对证据的实际内容、运行平台和安装包身份，才能认定目标行为通过。</p>
+<p>拟分五步收集证据。各阶段只能回答各自的问题。</p>
+<ol>
+<li><strong>离线检查</strong>　检查材料、引用、同步副本、正反例及端到端练习，保留失败情况。</li>
+<li><strong>技能发现</strong>　在获准的目标环境中检查能否发现和选对技能，记录漏选与误选。</li>
+<li><strong>配对比较</strong>　给原生 Codex、完整 Xavier 和精简版相同任务、起点、模型、工具与预算。统一评分，保留重试、排除项、失败、人工介入、时间、用量和越权事件。</li>
+<li><strong>消融比较</strong>　一次去掉一项做法，检查收益或代价是否随之改变。</li>
+<li><strong>个人使用</strong>　用真实项目中的任务结果和独立练习评估长期价值。个人学习进展保持私密。</li>
+</ol>
+<aside class="caution"><strong>当前边界</strong>　这是设计评阅稿。整体方案仍待批准，未启动实施、试验或发布。M1-A 仍由负责人单独管理，M7 保持冻结，M8、M9 的现有证据不足以启动采集。尚无本方案改善模型表现或个人能力的实测结论。</aside>
+<details><summary>交付前还要分清哪些决定？</summary>
+<p>验证说明候选版本表现如何。独立审查评估缺陷和风险。即使 CI 全部通过，只要严重或高风险问题未解决、必需的审查未完成，或重大疑点缺少必要证据，就不能验收或合并。负责人决定是否验收。交付后还要核对实际目标上的结果。</p>
+<p>推送或合并前先检查部署触发条件。生产操作含自动部署，须有覆盖项目和目标的明确或长期授权。破坏性操作、强制推送、改写共享历史、丢弃工作、公开发布和不可逆数据变更都需明确批准。</p>
+</details>
+</section>
+</main>
+<footer>七轮访谈设计摘要 · 示例仅用于教学 · 离线只读　 <a href="#top">返回顶部 ↑</a></footer>
+</body>
+</html>
