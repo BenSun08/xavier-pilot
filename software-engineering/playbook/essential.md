@@ -96,3 +96,17 @@ return rows
 **High · C1 lines 1–2.** The first mapping already lost `甲` for `id,name,name` then `7,甲,乙`. Dictionary keys are unique. The check cannot detect the loss, and an empty body skips it. Check the parsed header before row mapping. Reported green tests with unknown coverage cannot resolve this AC1 failure. Hold affected acceptance and merge. **Suggestion** · A clearer variable name is optional. It starts no edit. Stop after reporting the findings, missing caller evidence and review scope.
 
 **Independent judgment and reproduction.** A fresh reader can establish the logic error by inspection. A second copy of the same log supplies no new observation. Another build, missing environment or unknown input cannot confirm a reported runtime incident. Even an unreproduced critical risk blocks the affected decision while essential proof is missing. State the exact candidate, target and distinct observation needed to resolve it.
+
+## Design only
+
+“$xavier-planning Suggest the loader design only. No tasks.” / “$xavier-planning 只给出导入设计，不拆任务。”
+
+Assume exact parsed-name equality has been agreed for this exercise. Answer in chat. With [Planning](../skills/xavier-planning/SKILL.md) alone, compare checking the parsed header once with checking keys in mapped rows. The former catches duplicates even without rows, at the cost of a temporary set proportional to column count. The latter cannot recover a lost column. Recommend checking the parsed header before requesting data and using the existing reader for valid rows. A repeated header alone distinguishes the approaches. Confirm the caller's error contract before relying on it. Stop at this design. No task breakdown, approval or code.
+
+## Plan only
+
+“$xavier-pilot Plan the agreed CSV behavior. Keep our task IDs. No execution.” / “$xavier-pilot 只规划已确认的 CSV 行为，沿用原任务编号，不执行。”
+
+The [proposed plan](../examples/essential/plan.md) is the response under the stated exercise assumptions. Follow R2 to its T2 baseline and back from each proposed change to an agreed criterion. Try removing the UI task and adding a theme change. Find both discrepancies before using the corrected plan. Do not run the commands, save a second plan, start a reviewer or edit code.
+
+If exact equality is still undecided, return that question and continue only unaffected planning. If a caller cannot accept the proposed error, leave the design dependency open. On a corrected contract, recheck affected tasks, checks and risk. A changed business rule under T1 requires owner reconciliation. No plan starts implementation.

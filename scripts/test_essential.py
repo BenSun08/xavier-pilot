@@ -18,8 +18,8 @@ def snapshot(root):
 
 class Essential(unittest.TestCase):
     def test_declared_roles_only(self):
-        self.assertEqual(ROLES, ("xavier-pilot", "xavier-discovery", "xavier-feature-verification",
-                                 "xavier-review"))
+        self.assertEqual(ROLES, ("xavier-pilot", "xavier-discovery", "xavier-planning",
+                                 "xavier-feature-verification", "xavier-review"))
         for name in ("xavier-engineering", "Xavier-Pilot", "../xavier-pilot", "xavier-impact"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ValueError, "undeclared role"):
@@ -99,6 +99,29 @@ class Essential(unittest.TestCase):
             trace(["id,id", "7,2"])
         # AC1 requires an error even here. D1.2 is never reached.
         self.assertEqual(trace(["id,id"]), [])
+
+    def test_csv_plan_coverage_in_both_directions(self):
+        examples = DOMAIN / "examples/essential"
+        brief = regular(DOMAIN, examples / "brief.md").decode("utf-8")
+        criteria = set(re.findall(r"^- \*\*(R\d+) / (AC\d+)\.", brief, re.MULTILINE))
+        self.assertEqual(criteria, {("R1", "AC1"), ("R2", "AC2"), ("R3", "AC3")})
+        plan = regular(DOMAIN, examples / "plan.md").decode("utf-8")
+        table = plan.split("## Trace the work\n\n", 1)[1].split("\n\n", 1)[0]
+        rows = [tuple(field.strip() for field in line.split("|")[1:-1])
+                for line in table.splitlines()[2:]]
+        self.assertEqual([row[:4] for row in rows], [
+            ("R2", "AC2", "T2", "WP1"), ("R1", "AC1", "T1", "WP1"), ("R3", "AC3", "T3", "WP2"),
+        ])
+
+        def gaps(proposals):
+            covered = {(r, ac) for r, ac, task, package, check in proposals if check}
+            unrelated = {task for r, ac, task, package, check in proposals if (r, ac) not in criteria}
+            return criteria - covered, unrelated
+
+        self.assertEqual(gaps(rows), (set(), set()))
+        # The incomplete sketch drops the UI check and adds an unrelated color change.
+        sketch = rows[:-1] + [("", "", "T4", "WP1", "Change the theme")]
+        self.assertEqual(gaps(sketch), ({("R3", "AC3")}, {"T4"}))
 
 
 if __name__ == "__main__":

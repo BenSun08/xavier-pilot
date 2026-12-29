@@ -8,6 +8,14 @@ These records describe the revisions and environments named in each entry. For t
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## WP11.2 Review and planning
+
+The clean `1fa0633` base had the same tree as the independently reviewed WP11.1 candidate. Both main jobs passed. The practice cases separate decisions about a design, an implementation and a plan.
+
+**WP11.2a.** In isolation without Git, [D1](../software-engineering/examples/essential/proposal.md) matched the digest in the [request](../software-engineering/examples/essential/review-brief.md). Changing the equality rule invalidated the match. The first packet used unsupported block quotes. Removing that markup preserved the portable link checks. The operator's [model of D1](../scripts/test_essential.py) satisfied the supplied traces and rejected a duplicate with data but returned an empty list for `id,id` alone. The [worked review](../software-engineering/playbook/essential.md#review-a-single-design) keeps that omission open. Independent inspection of `5ae6a08` identified an unstated reader limit and unknown coverage of reported tests. The corrected example distinguishes those from demonstrated defects.
+
+**WP11.2b.** In the [plan](../software-engineering/examples/essential/plan.md), T2 protects the baseline before T1. A separate T3 covers the packaged target. The trace check compares the project IDs and planned checks against the brief. Removing T3 and adding an unrelated theme change exposes both gaps. The manual check covers the meaning and stopping point of each request. No execution or application verification follows from the plan. See the package PR for final assessments and CI.
+
 ## WP11.1 Selection and discovery
 
 The clean `6323ae8` baseline passed 233 repository tests and two demo tests on macOS Python 3.13.7. Both main jobs passed after WP10.2. M11 uses separate synthetic exercises. Neither the original recovery skill nor its evidence supplies an implementation grant.

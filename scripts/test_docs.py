@@ -17,6 +17,7 @@ PAGES = (
     "software-engineering/examples/essential/brief.md",
     "software-engineering/examples/essential/proposal.md",
     "software-engineering/examples/essential/review-brief.md",
+    "software-engineering/examples/essential/plan.md",
     "software-engineering/examples/demo/decisions.md", "software-engineering/references/working-rules.md",
     "software-engineering/README.md", "software-engineering/playbook/pilot.md",
     "software-engineering/playbook/essential.md",
