@@ -2,7 +2,9 @@
 
 ## Current decision
 
-**2026-12-30 · G3 pending · 0 of 19 work packages started.** The owner retained the 16 roles and authorized design revision and planning. No M10–M16 implementation is authorized by this roadmap. The first proposed decision is [WP10.1](implementation-plan.md#wp101-verify-current-evidence-without-changing-v2). A reported Windows pass can cite the wrong artifact or an observation from macOS. The proposed check must preserve historical replay.
+**2026-12-30 · M10 approved from `f9d55cc`.** The owner granted G3 for [WP10.1 and WP10.2](implementation-plan.md#m10-verification-and-recovery) in sequence under the 2026-12-30 plan, including verification, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. No real installation, participant runs, extra spending, release or deployment. G4 and M11–M16 remain separate decisions.
+
+**Progress.** WP10.1a in progress. Verify the evidence for each reported result while preserving v2 history. WP10.2 waits for WP10.1.
 
 | To answer | Read |
 | --- | --- |

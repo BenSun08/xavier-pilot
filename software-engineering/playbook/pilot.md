@@ -94,6 +94,12 @@ Fix the [plan](../examples/plan.json) first. Include `changes` even for a clean 
 
 New verification handoffs keep the full submitted report in `source.report`, including wrong-platform observations. The required check stays BLOCKED for a platform mismatch. Redact inputs before saving. Changing even a blocked observation makes `resume --evidence` return STALE. Earlier version 2 verification handoffs without the report can still be inspected as history if valid under the current checks. Recreate a fresh result from the original plan and report to recheck evidence. Preserve the historical file.
 
+### Reported and supported outcomes
+
+Compare the plan with the pending report. Line 5 of the supplied observations describes macOS row order. It says nothing about Windows startup. Line 6 reports a launch failure, but lacks a build identity. Keep that warning visible and request the exact executable and original run evidence. The pending report itself still has no startup result.
+
+On a disposable copy only, change startup to `PASS` from `direct`, with observation `Window stayed open` and evidence `observations.md#L5`. In another copy set the method, observation and locator to the literal string `"unknown"`, including quotes. The v2 verifier reports PASS in both cases. For current use the first claim is BLOCKED by the wrong source and the second lacks proof. Preserve both reports. Use the [standalone exercise](../skills/xavier-feature-verification/SKILL.md) to reconcile a failed launch and a successful retry without adding duplicate rows.
+
 ## Compare verification snapshots
 
 > Compare failed.json with maintenance.json against the example plan. Which failures recurred, what changed and which observations should I inspect?
