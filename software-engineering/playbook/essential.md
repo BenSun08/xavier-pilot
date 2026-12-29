@@ -60,3 +60,55 @@ Try the [CSV brief](../examples/essential/brief.md) with [Discovery](../skills/x
 For the second case, assume assigned records only for illustration. Check administrator success, editor success on assigned records, editor denial on another record and viewer denial, including direct requests with no button. A denial must produce no export or exposed bytes. Revert to the prior administrator-only policy only under an applicable grant, then retest the allowed and denied cases. The checks are pending. A label-only change with the same authorization behavior stays on the routine path.
 
 If asked to implement through Discovery alone, return the agreed behavior and the missing implementation decision. If the rule is disputed, preserve both sources and wait for the owner's resolution of that rule. A corrected brief can resume on the same IDs without carrying forward old authority.
+
+## Review a single design
+
+Use [Review](../skills/xavier-review/SKILL.md) with just the [neutral request](../examples/essential/review-brief.md) and [D1](../examples/essential/proposal.md). The fixture operator compares their isolated copies against the supplied originals. No history, second candidate, repository setup or Arena request is needed. Stop at the findings. Consult the worked answer separately.
+
+<details>
+<summary>Worked design review · 查看示例结论</summary>
+
+**High · D1.2 and D1.3 · AC1.** With only `id,id`, there is no data record. The comparison never runs. D1.3 returns an empty list, accepting an invalid header as a valid empty import. With a data record supplied, the same duplicate is detected. Compare the parsed names once immediately after D1.1, before requesting data. Keep exact equality and the single pass.
+
+**Conditional risk.** If the upstream reader rejects an oversized field before yielding the first record, its error may mask the duplicate. D1 specifies no size limit or reader failure behavior.
+
+**AC2.** The B then A and unique-header traces agree with the proposed order and count. They cannot close AC1. These are deductions about D1 under its reader contract. No application was tested.
+
+**Disposition.** Request changes to D1. Hold design acceptance and downstream reliance pending correction and fresh review. This worked answer supplies no independent approval. No tasks, code, new repository or comparison follow.
+
+</details>
+
+**If the author reviews D1**, report self-review. Without a fresh reviewer, return the neutral request and leave independent disposition open. If the draft changes under the same name, inspect a matching original as history only or request the revised version for fresh review. Never transfer the result. With no governing requirement, report the missing criterion and narrow the conclusion.
+
+## Review only
+
+“$xavier-review Inspect this fixed loader change read-only. Tests are green.” / “$xavier-review 只读审查这版导入改动，测试已通过。”
+
+For a separate synthetic code sample, the owner supplies only these exact lines and AC1–AC2 for a private chat response. The base is `return list(csv.DictReader(lines))`. Candidate C1 is the following entire replacement inside the loader.
+
+```python
+rows = list(csv.DictReader(lines))
+if rows and len(rows[0]) != len(set(rows[0])):
+    raise ValueError("duplicate column")
+return rows
+```
+
+**High · C1 lines 1–2.** The first mapping already lost `甲` for `id,name,name` then `7,甲,乙`. Dictionary keys are unique. The check cannot detect the loss, and an empty body skips it. Check the parsed header before row mapping. Reported green tests with unknown coverage cannot resolve this AC1 failure. Hold affected acceptance and merge. **Suggestion** · A clearer variable name is optional. It starts no edit. Stop after reporting the findings, missing caller evidence and review scope.
+
+**Independent judgment and reproduction.** A fresh reader can establish the logic error by inspection. A second copy of the same log supplies no new observation. Another build, missing environment or unknown input cannot confirm a reported runtime incident. Even an unreproduced critical risk blocks the affected decision while essential proof is missing. State the exact candidate, target and distinct observation needed to resolve it.
+
+## Design only
+
+“$xavier-planning Suggest the loader design only. No tasks.” / “$xavier-planning 只给出导入设计，不拆任务。”
+
+Assume exact parsed-name equality has been agreed for this exercise. Answer in chat. With [Planning](../skills/xavier-planning/SKILL.md) alone, compare checking the parsed header once with checking keys in mapped rows. The former catches duplicates even without rows, at the cost of a temporary set proportional to column count. The latter cannot recover a lost column. Recommend checking the parsed header before requesting data and using the existing reader for valid rows. A repeated header alone distinguishes the approaches. Confirm the caller's error contract before relying on it. Stop at this design. No task breakdown, approval or code.
+
+## Plan only
+
+“$xavier-pilot Plan the agreed CSV behavior. Keep our task IDs. No execution.” / “$xavier-pilot 只规划已确认的 CSV 行为，沿用原任务编号，不执行。”
+
+The [proposed plan](../examples/essential/plan.md) is the response under the stated exercise assumptions. Trace every criterion to a task and every change back to its requirement. Consider a missing UI task and an extra theme change. Find both discrepancies before relying on the plan. Do not run the commands, save a second plan, start a reviewer or edit code.
+
+**Check meaning by hand.** Imagine replacing only the last check with “Change theme only”, keeping R3, AC3, T3 and WP2 intact. The structural test still passes. Reject this substitution. It cannot show an error, preserved data or a window that remains open. Likewise, check that T2 compares actual values and order and that T1 rejects duplicates before mapping even when there are no data rows.
+
+If exact equality is still undecided, return that question and continue only unaffected planning. If a caller cannot accept the proposed error, leave the design dependency open. On a corrected contract, recheck affected tasks, checks and risk. A changed business rule under T1 requires owner reconciliation. No plan starts implementation.
