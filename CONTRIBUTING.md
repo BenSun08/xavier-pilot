@@ -20,6 +20,7 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 | Report reconciliation and replay | [Evidence](scripts/evidence.py) · [Handoff](scripts/handoff.py) | `python3 -B scripts/test_pilot.py` and `python3 -B scripts/test_handoff.py` |
 | Current proof and verifier distribution | [Structured attempts](scripts/current.py) · [Shared copy](scripts/verifier_copy.py) | `python3 -B scripts/test_current.py` and `python3 -B scripts/test_verifier_copy.py` |
 | Essential procedures and examples | [Practice guide](software-engineering/playbook/essential.md) | `python3 -B scripts/test_essential.py` and a manual walkthrough in isolation |
+| CSV discovery observations | [Synthetic brief](software-engineering/examples/essential/brief.md) | `python3 -B scripts/test_csv_exercise.py` |
 | Issue, CI or PR analysis | [Events](scripts/github_events.py) · [Findings](scripts/findings.py) · [PR checks](scripts/pr_followup.py) | `python3 -B scripts/test_analysis.py` and `python3 -B scripts/test_pr_followup.py` |
 | Maintenance and workflow comparison | [Reviews](scripts/reviews.py) · [Scoring](scripts/comparison.py) | `python3 -B scripts/test_reviews.py` and `python3 -B scripts/test_comparison.py` |
 | Recovery or evaluation controls | [M1-A](docs/m1-a.md) · [M7–M9 guides](software-engineering/README.md) | `python3 -B scripts/check_m1a.py` and the relevant `scripts/test_*.py` |

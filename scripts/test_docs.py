@@ -14,6 +14,7 @@ PAGES = (
     "docs/implementation-plan.md", "docs/scenarios.md", "docs/xavier-pilot-review.html",
     "docs/adr/0001-first-party-skills.md",
     "software-engineering/examples/launch.md", "software-engineering/examples/project-handoff.md",
+    "software-engineering/examples/essential/brief.md",
     "software-engineering/examples/demo/decisions.md", "software-engineering/references/working-rules.md",
     "software-engineering/README.md", "software-engineering/playbook/pilot.md",
     "software-engineering/playbook/essential.md",

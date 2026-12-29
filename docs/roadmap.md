@@ -4,7 +4,7 @@
 
 **2026-12-30 · M11 approved from `6323ae8`.** The owner granted G3 for [WP11.1 through WP11.3](implementation-plan.md#m11-essential-workflow) in sequence under the 2026-12-30 plan, including testing, verification, regression checks, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. No real installation, participant runs, extra spending, release or deployment. G4 and M12–M16 remain separate decisions.
 
-**M11 offline engineering.** WP11.1 starts with the [entry and selection examples](../software-engineering/playbook/essential.md). The scenarios illustrate decisions. Actual host selection remains unverified.
+**M11 offline engineering.** WP11.1 covers [selection](../software-engineering/playbook/essential.md) and [Discovery](../software-engineering/examples/essential/brief.md). See [verification history](verification-history.md#wp111-selection-and-discovery) and the package PR for checks and review. Actual host selection remains unverified.
 
 **M10 delivered · 2 of 19 packages.** WP10.1 merged in [PR 10](https://github.com/BenSun08/xavier-pilot/pull/10) at `2914011` with [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52576445227). WP10.2 merged in [PR 11](https://github.com/BenSun08/xavier-pilot/pull/11) at `6323ae8` with both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52578867480) passing. See [verification history](verification-history.md#wp102-recovery), the [project handoff](../software-engineering/examples/project-handoff.md) and [fresh-session recovery](../software-engineering/playbook/pilot.md#recover-a-decision-in-a-fresh-session).
 

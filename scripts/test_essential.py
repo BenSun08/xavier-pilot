@@ -16,7 +16,7 @@ def snapshot(root):
 
 class Essential(unittest.TestCase):
     def test_declared_roles_only(self):
-        self.assertEqual(ROLES, ("xavier-pilot", "xavier-feature-verification"))
+        self.assertEqual(ROLES, ("xavier-pilot", "xavier-discovery", "xavier-feature-verification"))
         for name in ("xavier-engineering", "Xavier-Pilot", "../xavier-pilot", "xavier-impact"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ValueError, "undeclared role"):
