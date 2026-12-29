@@ -36,6 +36,17 @@ def changed(expected, current):
             if name not in current or sha256(current[name]).hexdigest() != expected[name]}
 
 
+def stale_readings(expected, files):
+    # Identify changed originals before trying to derive B from the caller.
+    stale = changed({name: expected[name] for name in SOURCES}, files)
+    if stale:
+        return stale
+    preview = files["orchard/preview.py"]
+    if preview.count(GOOD) != 1 or sha256(preview.replace(GOOD, BAD)).hexdigest() != expected["preview B"]:
+        return {"preview B"}
+    return set()
+
+
 class Reading(unittest.TestCase):
     def test_exact_sources_and_changed_working_copy(self):
         self.assertIn(REVISION, regular(DOMAIN, GUIDE).decode("utf-8"))
@@ -43,15 +54,14 @@ class Reading(unittest.TestCase):
         for name in SOURCES:
             base = ROOT if name.startswith("scripts/") else DOMAIN / "examples"
             files[name] = regular(ROOT, base / name)
-        preview = files["orchard/preview.py"]
-        self.assertEqual(preview.count(GOOD), 1)
-        files["preview B"] = preview.replace(GOOD, BAD)
         expected = pins()
-        self.assertEqual(changed(expected, files), set(), "STALE reading inputs")
-        files["orchard/preview.py"] = files["preview B"]
-        self.assertEqual(changed(expected, files), {"orchard/preview.py"})
+        self.assertEqual(stale_readings(expected, files), set(), "STALE reading inputs")
+        wrong_variant = {**expected, "preview B": expected["orchard/preview.py"]}
+        self.assertEqual(stale_readings(wrong_variant, files), {"preview B"})
+        files["orchard/preview.py"] = files["orchard/preview.py"].replace(GOOD, BAD)
+        self.assertEqual(stale_readings(expected, files), {"orchard/preview.py"})
         del files["jobs.json"]
-        self.assertEqual(changed(expected, files), {"orchard/preview.py", "jobs.json"})
+        self.assertEqual(stale_readings(expected, files), {"orchard/preview.py", "jobs.json"})
 
     def test_exercise_can_be_given_alone(self):
         self.assertEqual(links(DOMAIN, PROJECT / "exercise.md"), [])

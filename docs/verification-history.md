@@ -16,6 +16,8 @@ The clean `144c66f` base matched the reviewed WP12.2 tree. Both main jobs passed
 
 **WP12.3b.** With the same temporary commit and index, the patched loader invalidated the old explanation. Both duplicate cases exited 1 without partial output. Caller, order and loader controls passed and the separate print failure remained. A misplaced synthetic progress file invalidated the disposable role copy and remained intact. The four walkthrough checks passed on macOS Python 3.9, 3.13 and 3.14. Manual comparison covered the project default, temporary override, separate Dual exercise, denied save and pending comprehension. No automated check can certify those interactions or a learner. See the package PR for the final candidate, independent assessments and CI.
 
+At `fb21321` replacing the caller on disk with version B stopped the check at a line count without identifying the stale file. The revised check compares the originals before deriving B. The same substitution in a disposable copy now names `orchard/preview.py`. A wrong digest for B alone identifies only that variant.
+
 ## WP12.2 Diagnosis
 
 The clean `987d564` base has the same tree as the independently reviewed `ce20bbe`. Both main jobs passed. The [two exercises](../software-engineering/playbook/diagnose.md) separate a reported failure on a saved run from a reproduced local defect.
