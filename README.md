@@ -11,7 +11,7 @@ D=software-engineering/examples
 python3 -B scripts/pilot.py event workflow_run "$D/run.json" --jobs "$D/jobs.json" --target "$D/target.json" --brief
 ```
 
-Look for **analysis PASS · build FAIL**. Run 71, attempt 2 failed on Windows in job 14, step 4. The log names a missing module. The package contents and runtime search path still need inspection. The macOS job tested something else.
+Look for **analysis PASS · build FAIL**. Run 71, attempt 2 failed on Windows in job 14, step 4. The log names a missing module. The [diagnosis exercise](software-engineering/playbook/diagnose.md) shows how package contents and the runtime search path would distinguish two causes. The macOS job tested something else.
 
 Omit `--brief` for JSON. The [playbook](software-engineering/playbook/pilot.md#save-and-resume) shows how to save it privately, validate it and resume against a fresh target. A result never grants permission to act.
 

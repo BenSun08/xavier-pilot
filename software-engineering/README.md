@@ -6,6 +6,8 @@ Follow the [Essential CSV workflow](workflows/essential.md) from the first count
 
 Use the [project entry guide](playbook/start.md) to propose a first behavior, reuse existing project records and distinguish a broken prerequisite from a failing test.
 
+Try [Debugging](playbook/diagnose.md) to distinguish a reported symptom from a cause and decide when to stop investigating.
+
 Choose the [recovery playbook](playbook/resume.md) for familiar-project planning. Use the [engineering playbook](playbook/pilot.md) for the independent [verification skill](skills/xavier-feature-verification/SKILL.md), saved Issues, failed workflows, PR follow-up, maintenance comparisons, matched workflow evaluation and read-only handoffs. The [roadmap](../docs/roadmap.md) records current scope.
 
 The [M7 study guide](evals/m7/README.md) explains how to inspect the frozen comparison without collecting responses. Its independent grading key and empty plan are separate from earlier examples and supervised evaluation.

@@ -8,7 +8,8 @@
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
-| WP12.1 | [Readiness and Onboarding](verification-history.md#wp121-project-entry) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp12-1-project-entry) from `cb9334d`. |
+| WP12.1 | [Readiness and Onboarding](verification-history.md#wp121-project-entry) | [PR 15](https://github.com/BenSun08/xavier-pilot/pull/15) merged at `987d564`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52597264024) passed. |
+| WP12.2 | [Debugging](../software-engineering/playbook/diagnose.md) · [local checks](verification-history.md#wp122-diagnosis) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp12-2-debugging) from `987d564`. |
 
 **M11 delivered · packages 3–5 of 19.** The [six-role workflow](../software-engineering/workflows/essential.md) ends at the [CSV handoff](../software-engineering/examples/essential/handoff.md). Use the package PRs for delivery and the [verification history](verification-history.md#wp113-delegation-and-combined-review) for local checks. Actual host selection and the packaged UI remain unverified.
 

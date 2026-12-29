@@ -23,6 +23,7 @@ PAGES = (
     "software-engineering/examples/demo/decisions.md", "software-engineering/references/working-rules.md",
     "software-engineering/README.md", "software-engineering/playbook/pilot.md",
     "software-engineering/playbook/essential.md", "software-engineering/playbook/start.md",
+    "software-engineering/playbook/diagnose.md",
     "software-engineering/examples/orchard/spec.md", "software-engineering/examples/orchard/plan.md",
     "software-engineering/playbook/resume.md", "software-engineering/evals/manual.md",
     "software-engineering/evals/m7/README.md", "software-engineering/evals/m8/README.md",

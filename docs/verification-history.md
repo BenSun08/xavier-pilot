@@ -8,6 +8,14 @@ These records describe the revisions and environments named in each entry. For t
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## WP12.2 Diagnosis
+
+The clean `987d564` base has the same tree as the independently reviewed `ce20bbe`. Both main jobs passed. The [two exercises](../software-engineering/playbook/diagnose.md) separate a reported failure on a saved run from a reproduced local defect.
+
+**WP12.2a.** At `56f3712` manual inspection of the isolated procedure stopped after two comparisons. The [CLI](../scripts/pilot.py) identified run 71, attempt 2, Windows job 14, step 4, log line 3. The build remained failed. With just the target attempt changed to 3, current replay returned STALE and direct comparison returned BLOCKED. The same files survived both checks. No actual package inventory or runtime trace was supplied.
+
+**WP12.2b.** On macOS Python 3.13.7 the rehearsal helper first rejected the runner's singular “1 test” success summary. It now checks singular and plural counts. Sorting the caller's output failed both the original order assertion and the new [process check](../software-engineering/examples/orchard/check_order.py). In the [operator rehearsal](../scripts/test_debugging.py) the loader still returned 7, 2, 5 while the caller returned 2, 5, 7. The read-only copy remained faulty. Removing the sort in a separate copy recovered the expected order twice without changing the print failure. Missing runner and dropped-row controls received no credit for reproducing the sort. The three cases passed locally on Python 3.9, 3.13 and 3.14. See the package PR for final review and CI.
+
 ## WP12.1 Project entry
 
 The clean `cb9334d` base matched the WP11.3 tip tree. Both main jobs passed. On macOS Python 3.13.7 the baseline passed 248 repository tests and two demo tests. The [operator checks](../scripts/test_project_entry.py) use temporary directories. The [reader cases](../software-engineering/playbook/start.md) require separate manual comparison with each isolated procedure.
@@ -15,6 +23,8 @@ The clean `cb9334d` base matched the WP11.3 tip tree. Both main jobs passed. On 
 **WP12.1a.** At `e3a792a` the empty loader failed the order assertion. The minimal increment passed both checks twice. In the existing project, clean and locally edited copies retained the same two passes and pre-existing print failure. The index, working files and untracked note survived. Removing the test file produced exit 2 before any test. Restoring it recovered the prior results. The S1 and P1 inspection reuses T2 and leaves changed T1 intent open. No external workflow ran.
 
 **WP12.1b.** Before the guard, both an empty field and a short row failed the expected exception check. The corrected caller reports one error with empty stdout in each case and preserves 7, 2, 5 on valid input. Disabling the guard still passed the order-only check. A repeated ID header still loses a value in the unchanged loader. The five project-entry tests passed locally with Python 3.9, 3.13 and 3.14. See the package PR for final review and CI. Host selection, the desktop caller and actual developer understanding remain unverified.
+
+Fresh independent inspection at `ce20bbe` covered both tasks, the package and combined entry with Essential. No repair was needed. The [automatic GitHub review](https://github.com/BenSun08/xavier-pilot/pull/15#issuecomment-8197348099) failed to complete and supplied no actionable finding. It provided no review credit. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52596947429) passed.
 
 ## WP11.3 Delegation and combined review
 

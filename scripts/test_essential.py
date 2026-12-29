@@ -20,7 +20,8 @@ class Essential(unittest.TestCase):
     def test_declared_roles_only(self):
         self.assertEqual(ESSENTIAL, ("xavier-pilot", "xavier-discovery", "xavier-planning",
                                      "xavier-implementation", "xavier-feature-verification", "xavier-review"))
-        self.assertEqual(ROLES, ESSENTIAL + ("xavier-project-readiness", "xavier-onboarding"))
+        self.assertEqual(ROLES, ESSENTIAL + ("xavier-project-readiness", "xavier-onboarding",
+                                             "xavier-debugging"))
         for name in ("xavier-engineering", "Xavier-Pilot", "../xavier-pilot", "xavier-impact"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ValueError, "undeclared role"):
