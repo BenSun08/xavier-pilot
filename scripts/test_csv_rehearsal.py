@@ -180,11 +180,16 @@ class Rehearsal(unittest.TestCase):
 
     def check_current_replay(self, label):
         current = self.replay(label)
-        for criterion in ("AC1", "AC2"):
-            self.assertIn(f"{criterion} ({sys.platform}) PASS via direct\n"
-                          f"Evidence · {label}-{criterion}.log#L1", current)
-        self.assertIn("AC3 (windows) NOT_VERIFIED via none", current)
-        self.assertIn("No authority transfers", current)
+        # A historical rendering repeats the same rows. Require a current match
+        # and compare whole lines so that #L100 cannot stand in for #L1.
+        self.assertNotIn("Historical", current)
+        self.assertIn("No authority transfers.", current)
+        rows = [line for line in current.splitlines() if line.startswith(("AC", "Evidence · "))]
+        self.assertEqual(rows, [
+            "AC3 (windows) NOT_VERIFIED via none", "Evidence · report check AC3",
+            f"AC1 ({sys.platform}) PASS via direct", f"Evidence · {label}-AC1.log#L1",
+            f"AC2 ({sys.platform}) PASS via direct", f"Evidence · {label}-AC2.log#L1",
+        ])
 
     def test_fresh_handoff_after_parser_change(self):
         self.apply_example()
