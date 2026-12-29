@@ -112,3 +112,11 @@ The [proposed plan](../examples/essential/plan.md) is the response under the sta
 **Check meaning by hand.** Imagine replacing only the last check with “Change theme only”, keeping R3, AC3, T3 and WP2 intact. The structural test still passes. Reject this substitution. It cannot show an error, preserved data or a window that remains open. Likewise, check that T2 compares actual values and order and that T1 rejects duplicates before mapping even when there are no data rows.
 
 If exact equality is still undecided, return that question and continue only unaffected planning. If a caller cannot accept the proposed error, leave the design dependency open. On a corrected contract, recheck affected tasks, checks and risk. A changed business rule under T1 requires owner reconciliation. No plan starts implementation.
+
+## Implement a delegated package
+
+“$xavier-implementation Add the eight import cases under grant F. Stop at the handoff.” / “$xavier-implementation 按 F 的授权添加八个导入用例，交接后停止。”
+
+Read [Implementation](../skills/xavier-implementation/SKILL.md) with the [sample assignments](../examples/essential/delegation.md). Check which version and tasks the live owner actually covers. The restricted variant ends at I6. A conflict at I5 leaves I6 eligible. A revoked grant permits no new files. A proposed change to the loader belongs outside F. Keep the separate WP1 exercise within its own terms.
+
+**Operator check.** From the repository root run `python3 -B scripts/test_csv_exercise.py -v`. Compare the full, restricted, conflicting and no-grant runs with the task table. The harness supplies each explicit set and tests the saved cases in temporary directories. It does not infer permission from natural language or invoke a role.
