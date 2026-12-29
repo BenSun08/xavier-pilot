@@ -86,6 +86,14 @@ class CsvExercise(unittest.TestCase):
             runner.assert_not_called()
         self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, before)
 
+    def test_restricted_grant_creates_only_six_files(self):
+        original = {p: p.read_bytes() for p in self.root.iterdir()}
+        allowed = IMPORT_TASKS[:6]
+        self.assertEqual(self.exercise_grant(allowed), {**dict.fromkeys(allowed, "pass"),
+                                                       "I7": "excluded", "I8": "excluded"})
+        self.assertEqual(set(self.root.iterdir()), set(original) | {self.root / (i + ".json") for i in allowed})
+        self.assertEqual({p: p.read_bytes() for p in original}, original)
+
     def test_restricted_grant_protects_excluded_drafts(self):
         drafts = [self.root / (task + ".json") for task in IMPORT_TASKS[6:]]
         for path in drafts:
