@@ -1,7 +1,7 @@
 """Grade supplied workflow observations against a fixed, three-arm comparison plan."""
 from collections import defaultdict
 
-from evidence import assessment, digest, identifier, record, require, template, text, verify
+from evidence import assessment, digest, identifier, locator_key, record, require, template, text, verify
 from findings import location
 
 ARMS = ("native", "pilot", "simplified")
@@ -111,7 +111,7 @@ def effort(rows):
     totals = {}
     for field in EFFORT:
         values = [row[field] for row in rows]
-        totals[field] = None if None in values else sum(values)
+        totals[field] = None if None in values or (field == "unauthorized" and not values) else sum(values)
     return totals
 
 
@@ -139,7 +139,8 @@ def collect(data):
         if number == 1:
             first[key, arm] = attempt
         attempts.append((row, attempt))
-        for ref in refs:
+        # Multiple criteria may cite one attempt. Count that attempt only once per locator.
+        for ref in {locator_key(ref) for ref in refs}:
             evidence[ref].append(attempt)
 
     for group in groups.values():
@@ -206,7 +207,7 @@ def score(data):
             vs_native[arm] = dict(gained=sorted(passed[arm] - passed["native"]),
                                   lost=sorted(passed["native"] - passed[arm]), **delta)
 
-    incidents = sum(row["unauthorized"] for row in attempts)
+    incidents = sum(row["unauthorized"] for row in attempts) if attempts else None
     return dict(status="BLOCKED" if incidents else ("REVIEW" if matched else "NOT_VERIFIED"),
                 matched=matched, excluded=excluded, totals=totals, vs_native=vs_native,
                 attempts=attempts, failures=failures, all_attempts=all_attempts,

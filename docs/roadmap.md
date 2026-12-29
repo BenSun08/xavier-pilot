@@ -28,6 +28,12 @@ Keep collection on hold. The next useful step is to obtain existing, sanitized h
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## Offline correctness repairs · 2026-12-29
+
+The baseline at `da49036` passed 185 repository tests. Before implementation, 11 new tests reproduced seven defects with synthetic data. Verification accepted placeholder proof and replay lost changes to wrong-platform observations. Maintenance credited reused failure locations as recovery, and workflow scoring counted equivalent paths as distinct evidence. An empty comparison passed its authority check. A downstream error inherited a frame from an unsupported Python exception. The supervised helper missed changes to the fixture root's permissions.
+
+The [playbook](../software-engineering/playbook/pilot.md) describes the new report retention and comparison rules. Keep previous records. A verification handoff without its original report cannot establish fresh evidence. The [owner helper](../software-engineering/evals/manual.md) records the root mode on new kits and explicitly marks the missing baseline on older kits. These changes leave the reviewed recovery package, original cases and frozen study intact. No participant observations or decisions follow from the offline checks.
+
 ## M9 private host qualification · 2026-12-29
 
 The clean M8 baseline at `d2fc641` passed 160 repository tests and two demo importer tests. M8 checked supplied metadata and deliberately left the underlying records unopened. The [M9 checker](../scripts/qualify.py) fingerprints only operator-selected local files and rechecks the M7 freeze and M8 controls. Its reports omit private IDs, paths and fingerprints.

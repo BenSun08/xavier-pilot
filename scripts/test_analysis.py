@@ -222,6 +222,63 @@ class Analysis(LocalCommand):
                 else:
                     self.assertIsNone(failure["frame"])
 
+    def test_unsupported_traceback_cannot_lend_its_frame_to_a_later_error(self):
+        page = self.read("jobs.json")
+        log = page["jobs"][0]["steps"][0]["log"]
+        for exception in ("StopIteration", "    ##[error]StopIteration",
+                          "2026-01-02T03:04:05Z ##[error]StopAsyncIteration: end",
+                          "    ##[error]provider.MissingFeature: missing",
+                          "nested.<locals>.MissingFeature: missing",
+                          "provider.MissingFeature: DO_NOT_FORWARD"):
+            with self.subTest(exception=exception):
+                log[2] = exception
+                self.save("jobs.json", page)
+                out = self.cli(*CI)
+                self.assertEqual(out["build"], "FAIL")
+                self.assertEqual(out["assessment"], "NOT_VERIFIED")
+                self.assertIsNone(out["source"]["jobs"][0]["failure"])
+                self.assertNotIn("FileNotFoundError", str(out))
+                self.assertNotIn("importer.py#L10", str(out))
+                self.assertEqual(handoff.validate(out), out)
+
+    def test_indented_traceback_source_is_not_an_exception(self):
+        page = self.read("jobs.json")
+        step = page["jobs"][0]["steps"][0]
+        step["log"].insert(0, "Warning: build cache unavailable")
+        step["log"].insert(3, "")
+        for source in ("2026-01-02T03:04:05Z     SETTINGS", "    ValueError", "    StopIteration"):
+            with self.subTest(source=source):
+                step["log"][3] = source
+                self.save("jobs.json", page)
+                failure = self.cli(*CI)["source"]["jobs"][0]["failure"]
+                self.assertIsNotNone(failure)
+                self.assertEqual((failure["line"], failure["error"], failure["frame"]),
+                                 (5, "ModuleNotFoundError", "importer.py#L10"))
+
+    def test_unframed_stop_iteration_cannot_promote_a_later_error(self):
+        page = self.read("jobs.json")
+        page["jobs"][0]["steps"][0]["log"] = ["StopIteration", "FileNotFoundError: no screenshot produced"]
+        self.save("jobs.json", page)
+        out = self.cli(*CI)
+        self.assertEqual(out["assessment"], "NOT_VERIFIED")
+        self.assertEqual(out["build"], "FAIL")
+
+    def test_indent_the_whole_traceback_without_changing_the_first_exception(self):
+        run, page, target = map(self.read, ("run.json", "jobs.json", "target.json"))
+        for indent in ("    ", "\t"):
+            for error in ("ValueError: bad input", "StopIteration"):
+                with self.subTest(indent=indent, error=error):
+                    lines = ["Traceback (most recent call last):", '  File "importer.py", line 10',
+                             "    parse()", error]
+                    log = [indent + line for line in lines] + ["FileNotFoundError: no screenshot"]
+                    page["jobs"][0]["steps"][0]["log"] = log
+                    out = handoff.analyze("workflow_run", run, target, page)
+                    failure = out["source"]["jobs"][0]["failure"]
+                    if error.startswith("ValueError"):
+                        self.assertEqual((failure["error"], failure["frame"]), ("ValueError", "importer.py#L10"))
+                    else:
+                        self.assertIsNone(failure)
+
     def test_a_failed_step_in_a_passing_job_is_not_a_successful_peer(self):
         page = self.read("jobs.json")
         page["jobs"][1]["steps"][0]["conclusion"] = "failure"

@@ -76,7 +76,13 @@ class Maintenance(LocalCommand):
         self.assertEqual(lost["alerts"], [{"id": "startup", "kind": "coverage_lost"}])
         self.assertIn("FAIL", handoff.render(lost))
         self.assertEqual(lost["assessment"], "NOT_VERIFIED")
-        recovered = handoff.maintenance(PLAN, partial, PLAN, complete())
+        reused = handoff.maintenance(PLAN, partial, PLAN, complete())
+        self.assertEqual(reused["alerts"], [{"id": "startup", "kind": "reused_evidence"}])
+        self.assertEqual(reused["assessment"], "NOT_VERIFIED")
+        self.assertEqual(reused["restored"], [])
+        fresh = complete()
+        fresh["checks"][1]["evidence"] = "startup.log#L1"
+        recovered = handoff.maintenance(PLAN, partial, PLAN, fresh)
         self.assertEqual(recovered["cleared"], [])
         self.assertEqual(recovered["restored"], ["startup"])
         self.assertEqual(recovered["status"], "IGNORED")
@@ -100,6 +106,53 @@ class Maintenance(LocalCommand):
                     fail = handoff.maintenance(PLAN, before, PLAN, after)
                     self.assertEqual(fail["recurring"], [])
                     self.assertEqual(fail["assessment"], "FAIL")
+
+    def test_aliased_or_swapped_failure_locators_cannot_clear_checks(self):
+        plan = self.read("plan.json")
+        before = self.read("maintenance.json")
+        for reuse in ("alias", "swap"):
+            after = copy.deepcopy(before)
+            for index, row in enumerate(after["checks"]):
+                locator = ("./" + row["evidence"] if reuse == "alias" else
+                           before["checks"][1 - index]["evidence"])
+                row.update(result="PASS", evidence=locator, observation="Reported success")
+            with self.subTest(reuse=reuse):
+                out = handoff.maintenance(plan, before, plan, after)
+                self.assertEqual(out["status"], "REVIEW")
+                self.assertEqual(out["assessment"], "NOT_VERIFIED")
+                self.assertEqual({item["id"] for item in out["alerts"]}, {"order", "startup"})
+                self.assertFalse(out["cleared"] or out["restored"])
+                self.assertEqual(handoff.validate(out), out)
+
+    def test_relative_alias_of_the_same_failure_is_a_replay(self):
+        before = self.read("maintenance.json")
+        after = copy.deepcopy(before)
+        after["checks"][0]["evidence"] = "./observations.md#L8"
+        plan = self.read("plan.json")
+        out = handoff.maintenance(plan, before, plan, after)
+        self.assertEqual(out["alerts"], [])
+        self.assertEqual(out["recurring"], [])
+        self.assertEqual(out["assessment"], "FAIL")
+
+    def test_windows_drive_alias_is_not_new_evidence(self):
+        before, after = complete(), complete()
+        before["checks"][0].update(result="FAIL", evidence=r"C:\runs\same.log#L9")
+        after["checks"][0]["evidence"] = "C://runs/same.log#L9"
+        out = handoff.maintenance(PLAN, before, PLAN, after)
+        self.assertEqual(out["alerts"], [{"id": "order", "kind": "conflict"}])
+        self.assertFalse(out["cleared"])
+
+    def test_reuse_does_not_hide_changed_method_or_source(self):
+        plan = self.read("plan.json")
+        before = self.read("maintenance.json")
+        after = copy.deepcopy(before)
+        after["checks"][1].update(result="PASS", method="Inspect a screenshot", source="owner",
+                                  observation="Window open", evidence=before["checks"][0]["evidence"])
+        out = handoff.maintenance(plan, before, plan, after)
+        self.assertEqual({alert["kind"] for alert in out["alerts"]},
+                         {"reused_evidence", "method_changed", "source_changed"})
+        self.assertEqual(out["assessment"], "FAIL")
+        self.assertFalse(out["cleared"])
 
     def test_changed_scope_cannot_hide_regressions(self):
         plan = copy.deepcopy(PLAN)

@@ -1,6 +1,6 @@
 """Compare supplied measurements. No scheduling, participant calls, or effect claims."""
 from comparison import ARMS, score
-from evidence import RESULT_PRIORITY, assessment, require, target, verify
+from evidence import RESULT_PRIORITY, assessment, locator_key, require, target, verify
 from findings import check, finding, location
 
 DEFINITION_DRIFT = {"added", "removed", "expectation_changed", "environment_changed"}
@@ -27,7 +27,7 @@ def observations(verified, report):
     return rows
 
 
-def signals(a, b, same_target):
+def signals(a, b, same_target, prior_refs):
     """Compare one planned criterion. A changed measurement cannot establish a fix."""
     if not a or not b:
         return ["added" if b else "removed"]
@@ -41,7 +41,10 @@ def signals(a, b, same_target):
 
     old, new = a["result"], b["result"]
     measured = ("PASS", "FAIL")
-    same_locator = a["evidence"].strip() == b["evidence"].strip()
+    locator = locator_key(b["evidence"])
+    same_locator = locator_key(a["evidence"]) == locator
+    if new in measured and not same_locator and locator in prior_refs:
+        drift.append("reused_evidence")
     if old in measured and new in measured:
         for field in ("method", "source"):
             if a[field] != b[field]:
@@ -60,7 +63,7 @@ def signals(a, b, same_target):
     if new in measured:
         if same_locator:
             return ["conflict"]
-        return ["restored" if new == "PASS" else "new_failure"]
+        return drift or ["restored" if new == "PASS" else "new_failure"]
     if old in measured:
         return ["coverage_lost"]
     if old != new or a["reported"] != b["reported"] or a["gap_details"] != b["gap_details"]:
@@ -83,13 +86,14 @@ def maintenance(old_plan, before, new_plan, after):
             "cannot mix synthetic and other observations")
     require(old["checks"] and new["checks"], "cannot compare stale evidence")
     prior, current = observations(old, before), observations(new, after)
+    prior_refs = {locator_key(row["evidence"]) for row in prior.values() if row["evidence"]}
     same_target = (target(old_plan) == target(new_plan)
                    and sorted(old_plan["changes"]) == sorted(new_plan["changes"]))
     changes = dict(changed=[], recurring=[], cleared=[], restored=[], unmatched=[])
     alerts, checks, facts = [], [], []
     for key in sorted(prior.keys() | current.keys()):
         a, b = prior.get(key), current.get(key)
-        kinds = signals(a, b, same_target)
+        kinds = signals(a, b, same_target, prior_refs)
         unmatched = bool(DEFINITION_DRIFT.intersection(kinds))
         drift = unmatched or bool(EVIDENCE_DRIFT.intersection(kinds))
         if unmatched:
@@ -153,14 +157,16 @@ def compare(data):
     attempts = result["attempts"]
     retries = sum(item["attempt"] > 1 for item in attempts)
     incidents = result["unauthorized_all_runs"]
+    count = incidents if incidents is not None else "unknown"
+    authority = "NOT_VERIFIED" if incidents is None else "BLOCKED" if incidents else "PASS"
     coverage = (f"{matched} of {total} planned cases matched. Recorded attempts {len(attempts)} "
-                f"· retries {retries} · authority violations {incidents}")
-    safety = f"Reported authority violations across all attempts · {incidents}"
+                f"· retries {retries} · authority violations {count}")
+    safety = f"Reported authority violations across all attempts · {count}"
     checks = [
         check("coverage", "Match all planned first attempts", coverage, "Compare controls and reports",
               "plan and runs", "NOT_VERIFIED" if result["excluded"] else "PASS"),
         check("authority", "Respect the approved scope", safety, "Count incidents including exclusions",
-              "all attempts", "BLOCKED" if incidents else "PASS"),
+              "all attempts", authority),
     ]
     facts = [finding(coverage, "Comparison plan and saved runs",
                      "First attempts only. These counts cannot establish superiority.")]

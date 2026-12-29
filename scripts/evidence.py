@@ -1,9 +1,15 @@
 """Reconcile an independent acceptance plan with supplied observations, offline."""
 import hashlib
 import json
+import ntpath
+import posixpath
 import re
 
 RESULT_PRIORITY = ("FAIL", "BLOCKED", "NOT_VERIFIED", "PASS")
+MISSING_PROOF = {"-", "?", "n/a", "na", "none", "null", "tbd", "unknown", "unavailable",
+                 "missing", "not applicable", "not provided", "not verified", "not_verified",
+                 "unverified", "not-verified", "notverified", "unset", "unspecified", "pending",
+                 "未知", "待定", "无", "不适用"}
 
 
 def canonical(data):
@@ -29,6 +35,17 @@ def text(value, field, limit=500):
     require(isinstance(value, str) and value.strip() and len(value) <= limit and value.isprintable(),
             "invalid " + field)
     return value
+
+
+def locator_key(value):
+    """Compare file references lexically, without opening paths or rewriting the supplied evidence."""
+    value = value.strip()
+    path, marker, fragment = value.partition("#")
+    if re.match(r"^[A-Za-z]:[\\/]", path):
+        return ntpath.normcase(ntpath.normpath(path)) + marker + fragment
+    if not path or "://" in path:
+        return value
+    return posixpath.normpath(path.replace("\\", "/")) + marker + fragment
 
 
 def identifier(value):
@@ -132,6 +149,9 @@ def verify(plan, report):
             text(item["evidence"], "evidence locator")
         if result in ("PASS", "FAIL"):
             require(item["source"] != "none", "missing provenance")
+            for field in ("method", "observation", "evidence"):
+                normalized = " ".join(item[field].casefold().split())
+                require(normalized not in MISSING_PROOF, "missing " + field)
         if environment != rows[key]["environment"]:
             rows[key].update(result="BLOCKED", observation="Wrong environment: " + environment)
         else:
