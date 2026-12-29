@@ -94,6 +94,28 @@ Fix the [plan](../examples/plan.json) first. Include `changes` even for a clean 
 
 New verification handoffs keep the full submitted report in `source.report`, including wrong-platform observations. The required check stays BLOCKED for a platform mismatch. Redact inputs before saving. Changing even a blocked observation makes `resume --evidence` return STALE. Earlier version 2 verification handoffs without the report can still be inspected as history if valid under the current checks. Recreate a fresh result from the original plan and report to recheck evidence. Preserve the historical file.
 
+### Reported and supported outcomes
+
+Compare the plan with the pending report. Line 5 of the supplied observations describes macOS row order. It says nothing about Windows startup. Line 6 reports a launch failure, but lacks a build identity. Lines 8 and 9 record a later order failure and a second startup failure. Preserve all three failures outside the pending report. Reconcile the contradictory order results and request original run evidence with exact build identities before making a current claim. The pending report itself still has no startup result.
+
+On a disposable copy only, change startup to `PASS` from `direct`, with observation `Window stayed open` and evidence `observations.md#L5`. Copy that modified PASS report and set the startup method, observation and locator to the literal string `"unknown"`, including quotes. The v2 verifier reports PASS in both cases. For current use the first claim is BLOCKED by the wrong source and the second is NOT_VERIFIED for missing proof. Preserve both reports. Use the [standalone exercise](../skills/xavier-feature-verification/SKILL.md) to reconcile a failed launch and a successful retry without adding duplicate rows.
+
+### Check structured attempts
+
+Use this separate positive control on POSIX. It supplies the order observation and a [synthetic launch](../examples/launch.md) for A. The [submitted report](../examples/reported.json) and v2 result remain unchanged. This fixture exercises a bounded set of observations. It does not resolve earlier failures in other exercises.
+
+```sh
+D=software-engineering/examples
+python3 -B scripts/current.py "$D/plan.json" "$D/reported.json" "$D/builds.json" "$D/attempts.json"
+```
+
+Expect `reported` and `status` both PASS. The first is the v2 assessment for `result_id`. The second covers only the structured records supplied here. A stale report yields `reported: STALE` without a v2 ID. It cannot establish success or suppress a supported failure on the current target. Exit 0 means supported success, 1 means gaps, conflicts or failure and 2 means invalid inputs. No result grants permission.
+
+- Establish the current plan independently. Its `plan_id` from `pilot.py template` binds the criteria, repository, revision, changes and snapshot. Record this ID and intended artifact per criterion in [builds](../examples/builds.json). Use a distinct identity even for a second build at the same commit.
+- From authorized originals, supply [attempts](../examples/attempts.json) in order. Each observation identifies its own plan, observed artifact, unique stable observation ID and report fields including method with inputs. Use one ID across renamed copies, one relative file and line per observation, and exact matching text for the reported attempt. Include all failures and retries. Never manufacture these records by copying the report. Omit absent records and supply an empty list if necessary.
+- Checks follow plan order. One-based indices refer to the attempts array. Repeated identical observations count once. Exclusions explain unmatched targets, duplicates and gaps. An applicable failure survives a later pass. Conflicting identities block credit. Resolve discrepancies manually, retaining the original evidence. A new result from different inputs cannot clear a prior failure by omission.
+- Use only explicitly authorized, single-link regular JSON files without symlink components or `..`. Locators such as `launch.md#L2` are data. The checker never opens them. A person must inspect original artifacts, source authenticity, completeness, prose, actual outcomes and any disposition. Free text is compared literally. The checker cannot detect fabricated or selectively omitted records.
+
 ## Compare verification snapshots
 
 > Compare failed.json with maintenance.json against the example plan. Which failures recurred, what changed and which observations should I inspect?

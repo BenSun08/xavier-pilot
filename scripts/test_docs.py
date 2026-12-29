@@ -12,6 +12,7 @@ PAGES = (
     "docs/roadmap.md", "docs/verification-history.md", "docs/architecture.md",
     "docs/implementation-plan.md", "docs/scenarios.md", "docs/xavier-pilot-review.html",
     "docs/adr/0001-first-party-skills.md",
+    "software-engineering/examples/launch.md",
     "software-engineering/README.md", "software-engineering/playbook/pilot.md",
     "software-engineering/playbook/resume.md", "software-engineering/evals/manual.md",
     "software-engineering/evals/m7/README.md", "software-engineering/evals/m8/README.md",

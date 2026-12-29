@@ -8,6 +8,14 @@ These records describe the revisions and environments named in each entry. For t
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. Original M4 readiness and M5 onboarding and walkthroughs stay in the backlog. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## WP10.1 Current evidence
+
+From clean `f9d55cc` on macOS with Python 3.13.7, 204 repository tests and two demo tests passed. The [two altered pending reports](../software-engineering/playbook/pilot.md#reported-and-supported-outcomes) both replayed as PASS. [Regression checks](../scripts/test_current.py) retain those counterexamples and pin both pending v2 identities. The legacy verifier still reports submitted results.
+
+**WP10.1a.** In an isolated directory containing only the verifier, manual comparison of the two launch entries gave FAIL with the discrepancy open. Missing proof gave NOT_VERIFIED. Citing the macOS row for Windows gave BLOCKED. No launch, analysis or replay tool was needed. Review led to accounting for lines 8–9, clarifying the second reproduction and tightening the regular-file and disclosure rules. The isolated task was reviewed again at `914d821`.
+
+**WP10.1b.** The [separate command](../software-engineering/playbook/pilot.md#check-structured-attempts) supported the synthetic A control and withheld both misleading passes. An early version credited a retry despite a failure with unknown build and treated a lone unknown build as a known mismatch. The regressions now expect BLOCKED and NOT_VERIFIED respectively. Python audit events cover input opens and process and network calls during the fixture check. These synthetic checks establish neither source authenticity nor Windows behavior. See the package PR for the exact candidate, independent review, reruns and delivery.
+
 ## Offline correctness repairs · 2026-12-29
 
 The baseline at `da49036` passed 185 repository tests. Before implementation, 11 new tests reproduced seven defects with synthetic data. Verification accepted placeholder proof and replay lost changes to wrong-platform observations. Maintenance credited reused failure locations as recovery, and workflow scoring counted equivalent paths as distinct evidence. An empty comparison passed its authority check. A downstream error inherited a frame from an unsupported Python exception. The supervised helper missed changes to the fixture root's permissions.
