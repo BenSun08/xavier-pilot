@@ -86,7 +86,7 @@ def index_attempts(log, criteria):
     return groups, locations, conflicts
 
 
-def reconcile(claim, plan_id, artifact, entries, locations, conflicts):
+def reconcile(claim, plan_id, artifact, entries, locations, conflicts, *, incomplete):
     """Inspect all attempts before considering the report's chosen locator."""
     attempts, excluded, seen = [], [], set()
     mismatch = conflict = matched = possible_failure = False
@@ -95,13 +95,17 @@ def reconcile(claim, plan_id, artifact, entries, locations, conflicts):
         if uid in conflicts:
             conflict = True
             reason = "conflicting identity"
-        elif row["plan_id"] != plan_id or row["environment"] != claim["environment"]:
+        elif row["plan_id"] != plan_id or (
+                not missing(claim["environment"]) and not missing(row["environment"])
+                and row["environment"] != claim["environment"]):
             mismatch = True
             reason = "different plan or environment"
-        elif not missing(row["artifact"]) and row["artifact"] != artifact:
+        elif not missing(artifact) and not missing(row["artifact"]) and row["artifact"] != artifact:
             mismatch = True
             reason = "different artifact"
-        elif any(missing(row[k]) for k in (*PROOF, "artifact", "observation_id")):
+        elif incomplete:
+            reason = "no current target"
+        elif any(missing(row[k]) for k in (*PROOF, "artifact", "observation_id", "environment")):
             possible_failure |= row["result"] == "FAIL"
             reason = "incomplete proof"
         else:
@@ -124,15 +128,19 @@ def reconcile(claim, plan_id, artifact, entries, locations, conflicts):
         return outcome("BLOCKED", "conflicting observation identity or locator")
     if claim["result"] == "BLOCKED":
         return outcome("BLOCKED", "reported prerequisite or environment mismatch")
-    if claim["result"] == "NOT_VERIFIED" or any(missing(claim[k]) for k in PROOF):
-        return outcome("NOT_VERIFIED", "missing reported proof")
     if possible_failure and attempts:
         return outcome("BLOCKED", "unresolved possible failure")
     if matched:
         return outcome("PASS", "matching structured observation")
     owner = locations.get(claim["evidence"])
-    if attempts or mismatch or (owner and owner[0] != claim["id"]):
-        return outcome("BLOCKED", "target, locator or reported facts disagree")
+    if mismatch or (owner and owner[0] != claim["id"]):
+        return outcome("BLOCKED", "target or locator mismatch")
+    if incomplete:
+        return outcome("NOT_VERIFIED", "missing criterion, snapshot or artifact")
+    if claim["result"] == "NOT_VERIFIED" or any(missing(claim[k]) for k in PROOF):
+        return outcome("NOT_VERIFIED", "missing reported proof")
+    if attempts:
+        return outcome("BLOCKED", "locator or reported facts disagree")
     return outcome("NOT_VERIFIED", "missing observation")
 
 
@@ -147,18 +155,22 @@ def assess(plan, report, builds, log):
     artifacts = builds["artifacts"]
     require(isinstance(artifacts, dict) and artifacts.keys() <= criteria, "invalid build list")
     groups, locations, conflicts = index_attempts(log, criteria)
+    mismatch = builds["plan_id"] != saved["plan_id"]
+    snapshot_missing = "snapshot" in plan and missing(plan["snapshot"])
     checks = []
     for claim in saved["checks"]:
         key = claim["id"]
         artifact = artifacts.get(key, "")
         require(isinstance(artifact, str), "invalid artifact")
-        if builds["plan_id"] != saved["plan_id"] or missing(artifact):
-            mismatch = builds["plan_id"] != saved["plan_id"]
-            check = dict(result="BLOCKED" if mismatch else "NOT_VERIFIED",
-                         reason="plan mismatch" if mismatch else "missing intended artifact",
+        incomplete = any(missing(claim[k]) for k in ("id", "environment", "expected"))
+        if not missing(artifact):
+            identifier(artifact)
+        if mismatch:
+            check = dict(result="BLOCKED", reason="plan mismatch",
                          attempts=[], excluded=[dict(index=i, reason="no current target") for i, _ in groups[key]])
         else:
-            check = reconcile(claim, saved["plan_id"], identifier(artifact), groups[key], locations, conflicts)
+            check = reconcile(claim, saved["plan_id"], artifact, groups[key], locations, conflicts,
+                              incomplete=incomplete or snapshot_missing or missing(artifact))
         checks.append(check)
     return dict(synthetic=saved["synthetic"], result_id=saved["result_id"], reported=saved["assessment"],
                 checks=checks, status=assessment(checks),

@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 import handoff
+from current import assess
 
 ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "software-engineering/examples"
@@ -27,12 +28,12 @@ class Current(unittest.TestCase):
         self.launch = self.rows[1]
 
     def assess(self):
-        from current import assess
         return assess(self.plan, self.report, self.builds, self.log)
 
     def test_old_false_positives_are_replayable_but_unsupported(self):
         for quoted, expected in [(False, "BLOCKED"), (True, "NOT_VERIFIED")]:
             self.report = example("pending")
+            self.rows[0]["evidence"] = "observations.md#L5"
             row = self.report["checks"][1]
             row.update(result="PASS", source="direct", evidence="observations.md#L5",
                        observation="Window stayed open")
@@ -61,9 +62,13 @@ class Current(unittest.TestCase):
                     handoff.validate(altered)
 
     def test_only_a_matching_current_build_and_complete_claim_pass(self):
-        source = (D / "launch.md").read_text().splitlines()[1]
-        for field in ("observation_id", "id", "artifact", "result", "method", "observation", "source"):
-            self.assertIn(self.launch[field], source)
+        for row in self.rows:
+            name, line = row["evidence"].split("#L")
+            self.assertEqual(name, "launch.md")
+            source = (D / "launch.md").read_text().splitlines()[int(line) - 1].casefold()
+            for field in ("observation_id", "id", "environment", "artifact", "result", "method",
+                          "observation", "source"):
+                self.assertIn(row[field].casefold(), source)
         before = copy.deepcopy(self.report)
         self.assertEqual(self.assess()["status"], "PASS")
         self.assertEqual(self.report, before)
@@ -129,6 +134,41 @@ class Current(unittest.TestCase):
         self.rows.insert(1, dict(self.launch, observation_id="win-1", result="FAIL", artifact="unknown",
                                  evidence="launch.log#L1", observation="Window closed"))
         self.assertEqual(self.assess()["status"], "BLOCKED")
+
+    def test_known_mismatches_take_priority_over_incomplete_proof(self):
+        self.claim["method"] = '"unknown"'
+        self.launch["environment"] = "macos"
+        self.assertEqual(self.assess()["status"], "BLOCKED")
+        del self.builds["artifacts"]["startup"]
+        self.assertEqual(self.assess()["status"], "BLOCKED")
+        self.claim["environment"] = self.launch["environment"] = "macos"
+        self.assertEqual(self.assess()["status"], "BLOCKED")
+
+    def test_unknown_environment_is_not_a_known_exclusion(self):
+        failure = dict(self.launch, result="FAIL", environment="unknown", observation_id="win-3",
+                       evidence="launch.md#L4", observation="Closed immediately")
+        self.rows.append(failure)
+        self.assertEqual(self.assess()["status"], "BLOCKED")
+        failure["artifact"] = "other"
+        self.assertEqual(self.assess()["status"], "PASS")
+
+    def test_rebinding_placeholders_to_a_new_plan_is_not_proof(self):
+        for field, value in (("environment", "unknown"), ("snapshot", "unknown"),
+                             ("expected", '"unknown"'), ("id", "pending")):
+            with self.subTest(field=field):
+                plan, report, builds, log = copy.deepcopy((self.plan, self.report, self.builds, self.log))
+                if field == "snapshot":
+                    plan.update(changes=["file.py"], snapshot=value)
+                    report[field] = value
+                else:
+                    plan["criteria"][1][field] = value
+                    if field == "id":
+                        builds["artifacts"][value] = builds["artifacts"].pop("startup")
+                    if field != "expected":
+                        report["checks"][1][field] = log["attempts"][1][field] = value
+                for obj in [report, builds, *log["attempts"]]:
+                    obj["plan_id"] = handoff.digest(plan)
+                self.assertEqual(assess(plan, report, builds, log)["status"], "NOT_VERIFIED")
 
     def test_missing_observed_identity_is_not_a_known_mismatch(self):
         self.launch["artifact"] = "unknown"

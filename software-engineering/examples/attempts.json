@@ -9,7 +9,7 @@
       "result": "PASS",
       "method": "Pass id, B, A as CSV lines to load and compare the returned IDs in sequence.",
       "observation": "B then A stayed in order",
-      "evidence": "observations.md#L5",
+      "evidence": "launch.md#L3",
       "source": "direct"
     },
     {
