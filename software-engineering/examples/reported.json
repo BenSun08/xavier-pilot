@@ -1,0 +1,25 @@
+{
+  "repository": "demo/importer",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "plan_id": "2cb2ce2ca754726035591647399441344318ca244ab9c6f28d19b6feb6128486",
+  "checks": [
+    {
+      "id": "order",
+      "environment": "macos",
+      "result": "PASS",
+      "method": "Pass id, B, A as CSV lines to load and compare the returned IDs in sequence.",
+      "observation": "B then A stayed in order",
+      "evidence": "observations.md#L5",
+      "source": "direct"
+    },
+    {
+      "id": "startup",
+      "environment": "windows",
+      "result": "PASS",
+      "method": "Open A without arguments and watch the main window for ten seconds.",
+      "observation": "Remained open for ten seconds",
+      "evidence": "launch.md#L2",
+      "source": "external"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "plan_id": "2cb2ce2ca754726035591647399441344318ca244ab9c6f28d19b6feb6128486",
+  "artifacts": {
+    "order": "source-A",
+    "startup": "build-A"
+  }
+}

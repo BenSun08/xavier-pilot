@@ -4,7 +4,7 @@
 
 **2026-12-30 · M10 approved from `f9d55cc`.** The owner granted G3 for [WP10.1 and WP10.2](implementation-plan.md#m10-verification-and-recovery) in sequence under the 2026-12-30 plan, including verification, independent review and repairs. G5 covers commits, pushes to this repository, PRs, CI and eligible merges to `main`. No real installation, participant runs, extra spending, release or deployment. G4 and M11–M16 remain separate decisions.
 
-**Progress.** WP10.1a in progress. Verify the evidence for each reported result while preserving v2 history. WP10.2 waits for WP10.1.
+**Progress.** WP10.1a and WP10.1b supply the [standalone exercise and structured check](../software-engineering/playbook/pilot.md#reported-and-supported-outcomes). See [verification history](verification-history.md#wp101-current-evidence) and the package PR for review and CI. Next within the grant after WP10.1 integration is [WP10.2](implementation-plan.md#wp102-recover-a-decision-and-its-supporting-material).
 
 | To answer | Read |
 | --- | --- |
