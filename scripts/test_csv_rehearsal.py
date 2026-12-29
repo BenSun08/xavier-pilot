@@ -163,9 +163,9 @@ class Rehearsal(unittest.TestCase):
         for row, log, observation in zip(report["checks"][:2], self.check_loader(),
                                          ("Five duplicate cases rejected", "Order and original controls passed")):
             log_name = label + "-" + row["id"] + ".log"
-            (self.root / log_name).write_text(log)
+            (self.root / log_name).write_text(observation + "\n" + log, encoding="utf-8")
             row.update(result="PASS", method="Run disposable loader assertions", observation=observation,
-                       source="direct", evidence=log_name)
+                       source="direct", evidence=log_name + "#L1")
         plan_name, report_name = label + "-plan.json", label + "-report.json"
         (self.root / plan_name).write_text(json.dumps(plan))
         (self.root / report_name).write_text(json.dumps(report))
@@ -178,6 +178,14 @@ class Rehearsal(unittest.TestCase):
         return self.cli("resume", label + ".json", "--read-only", "--target", "now.json",
                         "--evidence", label + "-report.json", code=code)
 
+    def check_current_replay(self, label):
+        current = self.replay(label)
+        for criterion in ("AC1", "AC2"):
+            self.assertIn(f"{criterion} ({sys.platform}) PASS via direct\n"
+                          f"Evidence · {label}-{criterion}.log#L1", current)
+        self.assertIn("AC3 (windows) NOT_VERIFIED via none", current)
+        self.assertIn("No authority transfers", current)
+
     def test_fresh_handoff_after_parser_change(self):
         self.apply_example()
         a = self.loader.read_bytes()
@@ -189,10 +197,7 @@ class Rehearsal(unittest.TestCase):
         self.assertIn("Historical record only", self.cli("render", "A.json"))
         historical = self.cli("resume", "A.json", "--read-only", "--target", "now.json")
         self.assertIn("Historical evidence only", historical)
-        current = self.replay("A")
-        for line in (f"AC1 ({sys.platform}) PASS", f"AC2 ({sys.platform}) PASS",
-                     "AC3 (windows) NOT_VERIFIED", "No authority transfers"):
-            self.assertIn(line, current)
+        self.check_current_replay("A")
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
 
         # Operator variants on this same base. Sorting violates both order checks.
@@ -218,7 +223,7 @@ class Rehearsal(unittest.TestCase):
         self.assertIn("STALE", self.replay("A", code=1))
         self.archive("C")
         self.trace_ui("C")
-        self.assertIn("AC3 (windows) NOT_VERIFIED", self.replay("C"))
+        self.check_current_replay("C")
         self.assertEqual(self.protected(), self.before)
 
         handoff = regular(DOMAIN, EXERCISE / "handoff.md").decode("utf-8")

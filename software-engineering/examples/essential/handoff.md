@@ -44,7 +44,9 @@ Assume separate favorable component opinions on **A**. One covers only the loade
 
 ## Continue read-only
 
-The second project uses separate v2 plans, logs and reports for A and C. Fresh CLI processes render the archive as historical and match a newly observed target with the supplied report. A changed snapshot yields `STALE` even at the same Git revision. Replay checks reported content only. The operator compares original observations separately. Temporary files disappear after each test. Without matching originals, retain this account as history.
+The second project uses separate v2 plans, logs and reports for A and C. Each temporary archive has its own `result_id`. For each local criterion the first log line summarizes the observation and the verbose test output follows. For example, compare `C-AC1.log#L1` with the duplicate tests for C.
+
+Fresh CLI processes render the archive as historical and match a newly observed target with the supplied report. A changed snapshot yields `STALE` even at the same Git revision. Replay checks reported content only. The operator compares original observations separately. Temporary files disappear after each test. Without matching originals, retain this account as history.
 
 At handoff the WP1 assignment ends. With only a new inspection grant, return the open decisions in chat. Revocation of implementation authority still permits a separately authorized inspection. Without inspection authority do not open files. No learning checkpoint or pending external operation applies.
 

@@ -16,6 +16,8 @@ The clean `4af3f05` base matched the reviewed WP11.2 tree. Both main jobs passed
 
 **WP11.3b.** The [rehearsal](../scripts/test_csv_rehearsal.py) distinguishes two missing duplicate errors from a runner failure and an unrelated print failure. It checks the scoped commit, a changed parser at the same base and separate fresh-process v2 replays. An early test accepted a trailing newline in the error message and missed Unicode normalization. The revised checks reject both substitutions. A sorting mutation fails both order tests. The [worked record](../software-engineering/examples/essential/handoff.md) pins the original, correction and controls. The simulated failure must remain visible even when all ten loader checks pass. The teaching project's UI, missing reviews and owner decisions are distinct from review of the M11 engineering changes. See the package PR for the final candidate, review scopes and CI.
 
+Independent review at `cfe74c1` identified a replay check that only required AC3 on C. A blank report for C passed despite losing AC1 and AC2. The revised check requires both local passes with matching log references, the unverified target and the authority reminder on each parser that passed locally.
+
 ## WP11.2 Review and planning
 
 The clean `1fa0633` base had the same tree as the independently reviewed WP11.1 candidate. Both main jobs passed. The practice cases separate decisions about a design, an implementation and a plan.
