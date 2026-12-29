@@ -8,7 +8,7 @@ The first version covers the development workflow from requirements through test
 
 In round 2 the owner chose a coordinating entry point (Q7 B) and separate skills by engineering responsibility (Q8 B). The entry point identifies the current stage, carries forward relevant context, coordinates the selected work, checks completion and suggests the next step. Each specialist remains usable on its own. This gives the developer a short path to a specific result at the cost of maintaining consistent guidance across more packages.
 
-The selected design has 16 roles. The owner chose `xavier-pilot` as the entry name. The [architecture proposal](../architecture.md) maps each role to a package for review.
+The selected design has 16 roles. The owner chose `xavier-pilot` as the entry name. The [revised architecture](../architecture.md) maps each role to a package.
 
 | Area | Roles |
 | --- | --- |
@@ -87,4 +87,13 @@ Round 7 specifies how one skill can work in isolation and how the complete set s
 - **Q45 D.** Continue routine authorized work. At decisions and transitions explain the evidence, alternatives, recommendation and next action in context. Provide a copyable prompt for continuation.
 - **Q46 E.** Stage evaluation from offline checks and synthetic cases through isolated installation and behavior, matched whole-workflow comparisons, single-capability comparisons and personal validation. Retain failures, exclusions, rework, interventions, time and costs. Keep frozen studies intact and obtain separate grants for model trials and real-project use.
 
-The individual choices above are recorded. Overall design confirmation is pending. These interview decisions grant no authority to implement, install, run trials or deliver changes.
+## After independent review
+
+The owner accepted the findings on draft `759cd0a`, retained all 16 roles and requested a design revision and detailed planning. The seven interview rounds above remain the decision history. For the new suite, the following choices refine the earlier foundation.
+
+- Keep the new entry and the existing verification name. Preserve the pinned planning-only route separately. Each role owns a distinct outcome and carries only the shared guidance it needs. A specialist can operate directly. Optional analyses add evidence without taking over basic engineering duties.
+- Use Review for requirements, architecture, plans and code. Check independent coverage at task, package and combined feature scope. Delivery rechecks applicable owner decisions and grants, and reconciles unknown effects before retry or rollback.
+- Verification checks original observations and artifact identity even without optional analysis or tooling. Preserve v2 replay. Distinguish manual assessment, attributed judgments and results recomputed by one compatible offline implementation. A design can be identified by its contents before Git exists.
+- Limit the local helper to preview, checking, copying, backup and restoration. Check compatibility at invocation too. Record false verification claims independently of unauthorized actions. Keep historical evaluations intact.
+
+The [implementation plan](../implementation-plan.md) proposes sequencing and evidence for review. **G3 is pending.** No package, installation, participant run, spending, external delivery or publication is authorized by this record.

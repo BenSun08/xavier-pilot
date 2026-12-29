@@ -1,8 +1,10 @@
 # Xavier Pilot · Engineering architecture
 
-**Design proposal for owner review · baseline `905dc5f` · target `0.1.0`**
+**Revised design · program baseline `905dc5f` · reviewed draft `759cd0a` · target `0.1.0`**
 
-The [interview record](adr/0001-first-party-skills.md) captures the owner's choices. This proposal connects them into one system. The [roadmap](roadmap.md) remains the record of what works today. The [glossary](../GLOSSARY.md) defines the terms.
+The owner accepted the review recommendations and retained 16 roles. This revision describes the intended system. The [roadmap](roadmap.md) separates existing behavior from proposed milestones. The [implementation plan](implementation-plan.md) awaits a separate owner decision **before any implementation**.
+
+[Interview decisions](adr/0001-first-party-skills.md) · [Glossary](../GLOSSARY.md) · [Scenario index](scenarios.md) · [中文评阅稿](xavier-pilot-review.html)
 
 > **What the developer gets.** State a goal once. See the smallest verifiable change, what might break, the evidence needed and which decisions remain yours. Delegate a bounded package. Come back later to a result you can inspect and a path through the code you can follow yourself.
 
@@ -17,6 +19,7 @@ The examples below show proposed interactions. No new skill has been installed.
 | `$xavier-pilot 只规划 CSV 重复表头检查，保留合法行顺序。` | Inspect the loader and tests, surface the duplicate policy, propose tasks with checks. End at the plan. |
 | `$xavier-pilot 按已确认的规格，只实施 WP1，使用双轨模式。不要推送。` | Verify the actual WP1 grant and baseline. Work through eligible tasks, tests and review. Give a separate learning exercise. Stop at the package boundary. |
 | `$xavier-review Review this exact diff read-only against AC1 and AC2.` | Inspect the candidate and relevant callers. Lead with defects, impact and locations. Declare whether the context qualifies as independent. |
+| `只用 Xavier 独立审查这份架构，确认前不要拆任务。` | Pin the proposal and its constraints. Return design findings and open decisions. Stop before planning or editing. |
 | `用 Xavier 带我读懂导入器，先让我判断重复列会发生什么。` | Start at the call site, pose one prediction and wait. No implementation. |
 | `$xavier-pilot 只读恢复上次进度，告诉我还缺什么证据。` | Compare project records with the current worktree. Name the gap and provide a copyable continuation. Write nothing. |
 
@@ -28,54 +31,73 @@ The examples below show proposed interactions. No new skill has been installed.
 | Familiar project | Recover the objective, existing requirements, branch, staged and local changes, known failures and current permissions. | A bounded goal and a trustworthy baseline for the affected behavior. |
 | Unfamiliar or weakly reviewed area | Trace a real entry point, callers, tests and failure paths read-only. Separate developer familiarity from confidence in the implementation. | A reasoned decision to proceed, proceed with constraints, address a prerequisite or gather missing evidence. |
 
-An investigation, review, walkthrough or plan can end at its requested result. The diagram shows the path for an authorized feature.
+An investigation, review, walkthrough or plan ends at the requested result. For a feature, evaluate review scope again when combining changes. Each arrow also requires continued authority for that activity.
 
 ```mermaid
 flowchart TD
-    A["Goal and current authority"] --> B["Select entry and inspect project"]
-    B --> C["Agree behavior and counterexamples"]
-    C --> D["Design and group verifiable tasks"]
-    D --> E{"Implementation in scope?"}
-    E -->|No| F["Return plan and next decision"]
-    E -->|Yes| G["Test and implement one behavior"]
-    G --> H["Verify and inspect the change"]
-    H -->|Defect| I["Reproduce and test a cause"]
-    I --> G
-    H -->|Required review| J["Fresh independent review"]
-    J -->|Finding| I
-    J -->|Cleared| K["Reconcile package and feature evidence"]
-    H -->|Self-review sufficient| K
-    K -->|Next authorized task| G
-    K -->|Scope covered| L["Present readiness and learning gaps"]
-    L --> M["Check owner decisions and target permissions"]
-    M --> N["Deliver where authorized and verify destination"]
-    N --> O["Retrospective and bounded improvements"]
+    A["Check live request, authority and baseline"] --> B{"Requested outcome"}
+    B -->|Review only| C["Inspect the fixed document or change and report"]
+    B -->|Feature| D["Agree behavior and significant design"]
+    D --> E["Plan within the requested scope"]
+    E -->|G3 applies| F["Test, implement and self-review one task"]
+    E -->|No G3| Z["Return evidence, gaps and next decision"]
+    F --> G{"Task checks and required review covered?"}
+    G -->|Yes| H{"Package boundary?"}
+    H -->|More authorized tasks| F
+    H -->|Yes| I{"Package outcome and required review covered?"}
+    I -->|Next authorized package| F
+    I -->|Feature in scope| J{"Combined behavior and feature review covered?"}
+    I -->|Package only| Z
+    G -->|Gap or finding| K["Classify and check authority"]
+    I -->|Gap or finding| K
+    J -->|Gap or finding| K
+    K -->|Confirmed in-scope defect| F
+    K -->|Missing proof, out of scope or decision needed| Z
+    J -->|Yes| L{"Applicable G4 and action-specific G5 satisfied?"}
+    L -->|No| Z
+    L -->|Yes| M["Host acts and checks the destination"]
+    M -->|Unknown| N["Reconcile read-only before any retry"]
+    M -->|Known| Z
+    N --> Z
 ```
 
 ## 2. One entry and fifteen specialists
 
 Each row is one independently usable skill. The entry point coordinates a request through available first-party procedures. A specialist accepts the same essential inputs directly. Choosing a procedure does not start another agent. A fresh reviewer requires a genuinely separate context, even when the review skill is present.
 
-**Naming proposal.** Use the selected `$xavier-pilot` entry. Retain [`xavier-feature-verification`](../software-engineering/skills/xavier-feature-verification/SKILL.md) for the verification role provisionally called `xavier-verification` in round 2. This avoids two competing triggers and preserves the existing package name and repository path. Keep the pinned [`xavier-engineering`](../software-engineering/skills/xavier-engineering/SKILL.md) outside these sixteen, with no redirect or implicit upgrade.
+**Naming.** Use the selected `$xavier-pilot` entry. Retain [`xavier-feature-verification`](../software-engineering/skills/xavier-feature-verification/SKILL.md) for the verification role provisionally called `xavier-verification` in round 2. Keep the pinned [`xavier-engineering`](../software-engineering/skills/xavier-engineering/SKILL.md) outside these sixteen, with no redirect or implicit upgrade. Its only route ends with a planning prompt.
 
 | Role | Proposed package | Input → minimum useful result | Boundary |
 | --- | --- | --- | --- |
-| 01 | `xavier-pilot` | Live request and current state → entry, active scope, next procedure and handoff | Never infer permission from a route |
+| 01 | `xavier-pilot` | Live request and current state → entry, active scope, review coverage, next procedure and handoff | Coordinate decisions without issuing specialist verdicts or permissions |
 | 02 | `xavier-project-readiness` | Target behavior and environment → prerequisites, unknowns and smallest repair | No unsolicited initialization |
 | 03 | `xavier-discovery` | Goal, examples and project facts → agreed behavior, exclusions, counterexamples and open decisions | Keep assumptions visible |
-| 04 | `xavier-planning` | Accepted behavior and constraints → design trade-offs, ordered slices, packages and checks | Planning grants no edits to application code |
-| 05 | `xavier-implementation` | Authorized package and baseline → focused changes, checks, self-review and task evidence | Stop at the delegated scope |
+| 04 | `xavier-planning` | Accepted behavior and constraints → design trade-offs and, when requested, ordered slices, packages and checks | Refer changed intent to Discovery and the owner |
+| 05 | `xavier-implementation` | Authorized package and baseline → focused changes, checks, self-review and task evidence | Cannot redefine success or extend the delegation |
 | 06 | `xavier-debugging` | Reproduction and observations → discriminating experiment, cause or unresolved hypothesis, regression check | Repair only within a grant |
-| 07 | `xavier-feature-verification` | Independent criteria and exact candidate → per-criterion evidence, gaps and readiness | Cannot accept on the owner's behalf |
-| 08 | `xavier-review` | Neutral brief, base, candidate, tests and callers → prioritized findings and disposition | Read-only, label self-review honestly |
+| 07 | `xavier-feature-verification` | Agreed criteria, actual target and supplied originals → supported outcomes, conflicting attempts and missing evidence | Own current verification even in isolation. Acceptance stays with the owner |
+| 08 | `xavier-review` | Neutral brief, fixed requirement, architecture, plan or code, and relevant context → prioritized findings and scoped disposition | Read-only. Declare independence or self-review |
 | 09 | `xavier-onboarding` | Unfamiliar objective → source map, baseline confidence and scoped disposition | No automatic stabilization work |
 | 10 | `xavier-walkthrough` | Learning target and source → trace, minimal reading, exercise and feedback | Only the owner can confirm or waive required comprehension |
 | 11 | `xavier-impact` | Proposed or actual change → affected consumer, invariant, minimal counterexample and check | Identify design assumptions explicitly |
 | 12 | `xavier-eval` | Matched plan and supplied observations → wins, losses, exclusions, incidents and effort | Never initiate data collection |
 | 13 | `xavier-interrogate` | A finding and independent evidence → reproduced, unconfirmed or ruled out under stated conditions | Another copy of one log adds no proof |
 | 14 | `xavier-arena` | Comparable candidates and common constraints → recommendation or open choice and decisive experiment | No winner from a lone candidate |
-| 15 | `xavier-delivery` | Candidate, checks, destination and grants → action-specific readiness, verified outcomes and recovery status | Check automatic deployment triggers first |
-| 16 | `xavier-retrospective` | Outcomes, rework and interventions → scoped project fixes and sanitized Xavier proposals | A proposal grants no permanent rule change |
+| 15 | `xavier-delivery` | Candidate, decisions, checks, destination and grants → action-specific readiness, observed outcomes and recovery status | Host executes. Reconcile uncertain effects before retry |
+| 16 | `xavier-retrospective` | Outcomes, rework and interventions → project follow-ups and sanitized improvement hypotheses | Route authorized fixes to Implementation. Eval measures effects |
+
+### One owner for each conclusion
+
+Use the narrowest procedure that answers the question. Readiness checks whether the environment can support the work. Onboarding assesses what can be trusted in an unfamiliar subsystem. Discovery records the behavior the owner agrees to. Planning works out how to deliver it. Implementation owns the change and its task checks. Debugging isolates a cause when the ordinary repair loop stops producing evidence. Walkthrough assesses the learner's reasoning separately from engineering results.
+
+The entry coordinates these outputs. A directly invoked specialist applies the same relevant rules from its local references and reports any downstream decision as pending. It can finish a scoped task without claiming package, feature or delivery completion. Keep rules on authority, review scope, evidence and recovery in a single editable source per rule. Copy only needed sections when distributing a skill. There is no second task ledger, background coordinator or required sibling process.
+
+| Basic duty, always applicable within scope | Extra result only when the analysis is selected |
+| --- | --- |
+| Planning and implementation inspect affected callers and regressions | **Impact** follows a specific hidden dependency to an invariant and a falsifying check |
+| Verification reports results. Retrospective proposes a change from observed friction | **Eval** measures the effect against a matched alternative |
+| Review investigates consequential concerns and separates risks from defects | **Interrogate** checks whether independent evidence reproduces one existing finding. It cannot supply a missing code review |
+| Planning explains alternatives and the reason for a recommendation | **Arena** compares multiple supplied candidates under common constraints and blind judgment where applicable |
 
 ### Selection and missing capabilities
 
@@ -84,7 +106,11 @@ Each row is one independently usable skill. The entry point coordinates a reques
 3. **Check action authority.** Match the requested operation, scope, target and effects. Neither selection above grants writes, delegation, spending, acceptance or delivery. A prohibition wins over an earlier permission for the prohibited action.
 4. **Adapt honestly.** An isolated entry point can inspect scope, ask about behavior, prepare a small task and check plan, and provide a neutral handoff. For a missing routine specialist, disclose the missing capability and use a sufficient, bundled first-party method within scope. Skip optional enhancements. If required evidence, a reviewer or an essential resource is missing, withhold that conclusion and continue independent permitted work. Never claim an unavailable skill ran.
 
-## 3. A worked design review
+## 3. From design review to a CSV example
+
+**Review alone.** A single draft is enough. Pin its content, the governing requirements, constraints and known implementation. In a fresh context, challenge omitted failure paths, overlapping owners, unnecessary machinery and unsupported assumptions. For each finding cite the passage, counterexample, consequence and smallest correction. Return an independent disposition and unresolved owner choices. No code diff, second candidate or task breakdown is required. A request to review before planning stops here.
+
+**If planning is subsequently requested**, use the agreed behavior to describe work. WP1 and WP2 below belong only to the teaching example. The suite has [separate package IDs](implementation-plan.md).
 
 **Synthetic request.** Reject CSV files with repeated column names before mapping rows. Keep valid row order. The repository's [loader](../software-engineering/examples/demo/importer.py) converts rows with `csv.DictReader`. The [two existing tests](../software-engineering/examples/demo/test_importer.py) exercise order and a header-only file. The developer must decide whether case and whitespace affect equality. For this illustration only, assume exact equality, a clear validation error and no partial result.
 
@@ -126,7 +152,35 @@ Use the project's own terminology. Combine compatible decisions when the request
 
 **At a review.** Inspect actual code, callers and tests against the original intent. Check whether a deliberately wrong implementation would still pass. Distinguish defect, risk and suggestion. Require severity, location, observed versus expected behavior, smallest example and impact. Required reviewers examine a fixed candidate independently. After a change, repeat affected checks and required review against the new candidate. Never transfer approval by matching a branch name.
 
-**At merge.** Unresolved critical or high findings, a missing required review or a material risk lacking essential evidence block acceptance and merge even if CI passes. Resolve medium findings or record an explicit disposition. Check the actual integration candidate, applicable policy, existing grants and deployment triggers.
+### Review across scopes
+
+The coordinator checks coverage at each boundary. In direct use the specialist applies the same checklist for any completion it claims. Review owns the findings. Verification owns the behavioral evidence. Record each reviewer's independent context, exact base and candidate or document snapshot, scope, criteria covered, findings, disposition and open risks alongside the work.
+
+| Boundary | Required assessment | When independent review is required |
+| --- | --- | --- |
+| Task | Implementer checks the behavior, regressions and actual diff | High risk, explicit request or stricter project rule. Review while the change is isolated |
+| Work package | Reconcile all included tasks, exclusions, interactions, evidence and deviations | High risk, or medium risk with material uncertainty, weak evidence or consequential interactions |
+| Feature | Inspect the combined candidate against original behavior, end-to-end failures, environment gaps and regressions | Every nontrivial feature, even if every component received a favorable review |
+
+One review can cover a single-package feature when it explicitly covers both scopes. For example, a loader may reject duplicates correctly while the UI clears previous data on error. Separate component reviews leave this interaction open. Reassess changed scope and invalidate affected conclusions on candidate, base or intent drift. A favorable PR snapshot cannot establish independence.
+
+Route only confirmed, authorized defects to repair. A suggestion can be recorded. Keep an unconfirmed risk open with the missing evidence and route a change of intent to the owner. With no independent reviewer, supply a neutral review request and mark the required scope blocked. Unresolved critical or high findings, missing required review or material risk without essential evidence block acceptance and merge even if CI passes. Resolve medium findings or record an explicit disposition.
+
+### Delivery with uncertain effects
+
+Delivery checks each proposed action against the actual candidate, destination, policy, scope of the grant and current revocations. Before merge, check the integration candidate, required CI, review coverage and any required G4 decision, including owner confirmation or explicit waiver of required comprehension. G5 applies separately to each operation. Check triggers **before both push and merge**. Production effects require explicit or standing authority for that project and target. Destructive operations, force pushes, rewriting shared history, discarding work, public releases and irreversible data changes require explicit approval.
+
+The host performs the operation. Keep the last observed state, target, candidate, available operation identifier and evidence with the project's delivery record. Use the following states per operation, including rollback.
+
+| Observed state | Permitted interpretation and next check |
+| --- | --- |
+| Not started | Confirm prerequisites and authority before sending |
+| In progress | Observe the existing operation within limits. Avoid a duplicate request |
+| Confirmed success | Check the resulting revision or artifact and destination health separately |
+| Confirmed failure | Preserve the error and any partial effects. Assess recovery before proposing another action |
+| Unknown | A timeout or missing receipt leaves the outcome open. Reconcile the target and operation history read-only where allowed |
+
+If a deployment times out and the owner revokes permission, recover its observed state without starting a second deployment. If observation is unavailable, leave the outcome unknown. Before retry, continuation or rollback, establish actual effects, recheck the latest authority, destination and recovery risks, and withhold the action while duplication is possible. Offline tools can only assess supplied records.
 
 **At handoff.** Report task progress, verification by environment, independent review, comprehension, owner acceptance, integration and delivery separately. A short report is enough for small work. For a substantial feature include the combined path and regressions, current candidate and base, remaining decisions, destination evidence and a copyable next request. If a project allows automatic integration, verify its exact conditions before acting. Check the deployed or distributed artifact at its actual destination before reporting that outcome.
 
@@ -146,10 +200,10 @@ For L1 ask for the outcome. For L2 trace one input and predict a failure. For L3
 
 | Source of truth | Retain | What it can establish |
 | --- | --- | --- |
-| Project-native requirements, decisions and tasks | Stable IDs, criteria, dependencies, applicable revision and approved intent | What should happen and what was delegated, subject to a fresh authority check |
+| Project-native requirements, decisions and tasks | Stable IDs, criteria, dependencies, applicable content, owner, time, scope, conditions, exclusions, expiry and supersession or revocation | What should happen and what was delegated, subject to a fresh authority check |
 | Lightweight project status or existing index | Current work, freshness, next step and links | Where to look first |
-| Project handoff | Package and task references, target, worktree, evidence links, decisions to recheck, risks, learning checkpoint and next permitted action | What another session needs to inspect |
-| [Existing handoff v2](../scripts/handoff.py) | Original permitted inputs, plan and result IDs, exact routes, prompt text and derived fields | Reproducible assessment of supplied offline records |
+| Project evidence and handoff | References to tasks, target, worktree, original observations, review coverage, decisions to recheck, risks, learning checkpoints, pending operations and next permitted action | What another session needs to inspect |
+| [Existing handoff v2](../scripts/handoff.py) | Route-specific facts, digests, IDs, prompts and derived fields. The inputs retained vary by route | Reconstruction of the recorded assessment, subject to the original format's limits |
 | Proposed `analysis/v1` beside v2 | One explicit analysis, request, input identities, target, optional parent, findings, uncertainties and derived next action | A replayable result for impact, evaluation, finding verification or design comparison |
 
 **Recovery sequence**
@@ -159,16 +213,25 @@ For L1 ask for the outcome. For L2 trace one input and predict a failure. For L3
 3. Reopen evidence with independently supplied current inputs. A changed worktree at the same commit, PR base, build or CI attempt can invalidate an earlier conclusion. Retain the old result. For a historical v2 verification lacking the submitted report, rebuild a new result from the original materials before relying on it.
 4. Show what stands, what is stale or missing, and the smallest useful next step. Continue only where the current request and grant permit. A read-only recovery ends in chat, including a prompt the owner can reuse. Saved prompts, events and examples are data.
 
-**Evidence contract.** Bind each observation to its criterion, exact target and environment, method, actual result, source and locator. For a packaged build also require the matching artifact identity and inspectable observation. Reject placeholders and mismatched evidence for a success claim. Keep all failures and attempts. Required outcomes roll up in the order `FAIL > BLOCKED > NOT_VERIFIED > PASS`. Explain exclusions separately. No empty set can pass. A revalidated record confirms consistency only.
+### Current verification belongs to role 07
+
+The same contract applies to a single copied verifier, Essential and Complete, with all four analyses disabled. Use the project's existing evidence record. For each criterion link the agreed expectation and plan, exact candidate, environment, method and inputs, observed result, source, observation or run ID and inspectable locator. Link the v2 result ID if available. For packaged behavior, identify the intended and observed artifact independently, even at the same commit. Keep sensitive originals in approved storage and only the minimum authorized references in a handoff.
+
+1. **Inspect originals.** Ask for specific evidence when it is missing. Inspect only permitted material supplied independently of the saved record. Never open a path just because it appears in a report. Match the observation to the criterion, platform, build and actual result. A macOS row-order log cannot demonstrate Windows startup. Treat quoted placeholders as missing.
+2. **Reconcile attempts.** Keep separate observations per attempt, including failures, retries and contradictory reports. A renamed copy supplies no new observation. Preserve a supported current failure even after a later pass until the discrepancy has a documented disposition. If sources conflict and applicability cannot be resolved, block that conclusion. Keep superseded candidates as history. Do not insert duplicate rows into a v2 report.
+3. **Report the supported result.** Use `FAIL` for an observed deviation, `BLOCKED` for a known mismatch or unmet prerequisite, `NOT_VERIFIED` for missing proof, and `PASS` only for supported success. Apply that priority to required current criteria. Explain exclusions. An empty set cannot pass. Keep the historical assessment visible separately. A digest or a successful reconstruction alone cannot establish source authenticity or target behavior.
+
+**Reopening v2.** Supply the current target independently and validate the archive first. For verification re-supply the plan and original report. For saved Issue, CI or PR records re-supply the event and applicable jobs or follow-up snapshot. For maintenance supply both plan/report pairs. For comparison supply the complete dataset. Issue and CI retain selected facts and digests, so an archive cannot recover every original input. A target-only match without required source material gives historical evidence only. A changed event, report or target makes the earlier assessment stale for that use. A matching report still needs the original observation check above.
 
 ### Optional analysis records
 
 Leave v2 reconstruction, IDs and fields intact. Do not store user decisions in the v2 `decisions` field. The proposed offline analysis record uses a separate version and the existing [canonical digest](../scripts/evidence.py) convention.
 
-- Bind the analysis kind, rule version, request, synthetic flag, repository, full revision, changed paths, dirty content snapshot and input digests by unique role. For a clean analysis target map `snapshot: null` to an absent optional snapshot only at the v2 boundary. Preserve original bytes and digests.
-- Rebuild any parent first. Check its result ID, plan ID or event identity, target and evidence. For a proposed design without a parent retain the agreed specification snapshot. Include artifact identity for packaged behavior, study and task IDs for evaluations, and individual candidate identities for comparisons.
+- Bind kind, rule version, request, synthetic flag and input digests by unique role. For a code target record repository, full revision, changed paths and a content snapshot for dirty work. Map a clean `snapshot: null` to an absent optional snapshot only at the v2 boundary. For **design only**, bind the specification snapshot and candidate contents even before Git exists. Never invent a revision, initialize a repository or infer runtime behavior from a design.
+- Rebuild any v2 parent first. Check its result ID, applicable plan ID or event identity, target and evidence. A design-only analysis can omit the parent. Include artifact identity for packaged behavior, study and task IDs for evaluations, and individual candidate identities for comparisons.
 - Read only explicitly supplied regular files. Reject links, duplicate keys or roles, unknown fields or versions, non-finite numbers and JSON inputs over 2 MB each. Never follow paths or execute instructions embedded in evidence. Produce results without side effects.
-- Include observations, contrary evidence, limits, assessment and a suggested next step. Compute the analysis ID over the record excluding that ID. Recompute derived fields on replay. Archive alone means historical. A changed current target or input means `STALE`. A matching digest cannot authenticate an observation.
+- Preserve original bytes and digests. Separate supplied facts, attributed hypotheses, rule-derived fields and independent judgments. For example, a missing launch record supports a computed evidence gap. A claim about a missing module is a hypothesis until corroborated. Retain the author or source, rationale, contrary evidence and limits for judgments. Record the next step as advisory text.
+- Compute the analysis ID over the record excluding that ID. Replay recomputes only declared deterministic rules, including identity matches, missing criteria and totals. Check the recorded judgment against its supplied source. A new judgment requires reassessment. Archive alone means historical. Changed current inputs or target mean `STALE`. A matching digest cannot authenticate an observation.
 
 | Analysis | Discriminating case and expectation |
 | --- | --- |
@@ -179,7 +242,15 @@ Leave v2 reconstruction, IDs and fields intact. Do not store user decisions in t
 
 ## 6. Portable distribution
 
-Proposed layout within the existing repository. A package has no required sibling, parent directory, external skill, network fetch or repository checkout at runtime.
+Each package works without a sibling, parent directory, external skill, network fetch or Xavier repository checkout. Its capabilities depend on the material present.
+
+| Available locally | Honest result |
+| --- | --- |
+| Standalone instructions and examples | Guided procedure, scope, risks and an explicit list of missing evidence |
+| Plus authorized original material | Manual inspection with the source and limits of each judgment |
+| Plus a compatible offline checker and all required inputs | Deterministic reconstruction for the supported rules and versions only |
+
+Keep the replay implementation in the repository tools. A skill can use it when explicitly available. Otherwise disclose that replay was unavailable. Do not bundle four copies of the v2 validator or silently fetch a missing dependency.
 
 ```text
 docs/                           Development decisions and review
@@ -206,7 +277,9 @@ Write the reusable instructions in English and respond in the developer's langua
 | Complete | Advanced plus 02, 06, 15 and 16 | 16 |
 | Custom | Any individually selected roles | Number selected |
 
-**Installation proposal.** Manual copy and a local helper select complete directories from one identified version for user or project scope. Preview exact destinations and changes. Detect duplicate discovery, case conflicts, symlinks, drift and user modifications before writing. Preserve other skills. On authorized upgrades preserve recoverable copies outside discovery. Verify the installed inventory, actual discovery, isolated use and rollback separately. Refuse to overwrite changed work during rollback. Advanced installs all four analysis skills. Running one requires selection or applicable preauthorization. Actual discovery and host compatibility remain unverified.
+**One copy procedure.** Presets list directories from one identified release. Custom uses the same checks. Manual copying and a small local helper support preview, integrity checks, authorized copy, backup and restoration only. Exclude remote resolution, background updates and package management. Preview exact destinations and changes. Detect duplicate discovery, case conflicts, links, drift and local edits. Preserve other skills and keep recoverable copies outside discovery. Refuse to overwrite changed work during rollback. Verify inventory, actual discovery, isolated use and restoration separately.
+
+**At use time.** Both direct and coordinated use check the selected copy's release, declared capabilities and supported rule or record versions against the requested operation. Check the actual loaded copy where the host exposes it. A project entry and an older user-level verifier can disagree without a name collision. Unknown, ambiguous or incompatible versions cannot satisfy the disputed capability. Disclose the limitation, use a compatible local procedure only for supported work and leave mandatory gaps open. Do not change the installation. Advanced selects files only. Each analysis still requires selection or valid preauthorization. Actual discovery remains unverified.
 
 ## 7. Repository findings and migration
 
@@ -220,13 +293,7 @@ The following observations concern the inspected baseline. Proposed actions requ
 | [Maintenance](../scripts/measure_maintenance.py) has 26 synthetic comparisons and 25 distinct inputs. It flagged a mirrored log and a passing revision change, and missed an overwritten log. | Matching a locator alone cannot distinguish a repeat from an overwritten record. | Retain the benchmark, require new observation identity when needed and avoid treating alerts as an acceptance gate. No scheduler. |
 | [M6](../scripts/comparison.py) scores supplied observations. [M7](../software-engineering/evals/m7/README.md) freezes a text-only study with zero observations. [M8](../scripts/readiness.py) and [M9](../scripts/qualify.py) check readiness and host records. | None establishes discovery of this suite, project impact or learning benefit. | Keep arm constants, prompts, material hashes and historical attempts. Use new study identities for new evaluations. No collection, new spending, private tally changes or external integration. |
 
-### Proposed adoption sequence
-
-1. **Prove one path.** Start with Essential and the CSV example in a disposable project. Require a read-only planning case, scoped implementation case, misleading evidence case, blocked independent review and fresh continuation. Verify shared copies and individual package integrity from the start.
-2. **Exercise the other entries and learning.** Add readiness, onboarding, walkthrough and debugging. Demonstrate an empty directory, an unfamiliar subsystem, a failed baseline and separate engineering and learning progress.
-3. **Complete the suite.** Add all four analyses and the delivery and retrospective roles. Rehearse delivery against synthetic records, including a production trigger with no grant. Complete installation, presets, compatibility, recovery tests and the bilingual playbook. All sixteen roles belong to the first version.
-
-These steps describe dependency order. They do not replace historical milestone IDs or approve a work package. Roll back an affected selection by disabling it, preserving evidence and restoring a known compatible copy only within authority.
+The [roadmap](roadmap.md) owns the milestone sequence and the [plan](implementation-plan.md) owns work package dependencies and acceptance. All sixteen roles remain in first-version scope. Disable a faulty selection, retain evidence and restore a known compatible copy only within authority.
 
 ## 8. How to test the design
 
@@ -238,8 +305,10 @@ These steps describe dependency order. They do not replace historical milestone 
 | 4 · One practice | In a separate design vary one step, such as impact analysis. Include a defect and a no-impact control. Retain misses, false alarms and effort. Never relax live mandatory review to create a control. | Incremental evidence for that practice |
 | 5 · Personal validation | With separate owner authorization, try a representative real project. Check usefulness, rework, owner effort and the ability to handle an unfamiliar variant independently. | Personal evidence for that setting |
 
-For every role cover a positive request, a refusal or abstention, a missing prerequisite, an authority boundary and a recoverable failure. Exercise stale evidence, changed permissions and unsafe embedded text across roles. Keep the source scenarios from V2 and v1.1, adapting the missing-third-party case to prove independence with optional components absent.
+For every role cover a positive request, a refusal or abstention, a missing prerequisite, an authority boundary and a recoverable failure. Share fixtures where each outcome remains observable. Exercise stale evidence, changed permissions and unsafe embedded text across roles. The [24 scenarios](scenarios.md) retain the source cases without requiring private documents.
 
 Predeclare inclusion criteria, costs, stop conditions and decision thresholds. Preserve excluded cases with reasons, failed attempts, retries and unknown usage. Match first attempts only. Report denominators, gains, losses, time, human interventions and rework. Zero pairs yield no success rate. An authority violation or false verification claim, even outside the matched cases, suspends adoption. Retain uncertainty when results are unstable or incomplete.
 
-**Decision requested.** Confirm or amend this integrated design, including the proposed verification package name and migration approach. Engineering completion requires the agreed first-version deliverables and evaluation plan. Personal effectiveness, release readiness and publication each require their own evidence and decisions. Design confirmation grants no implementation, installation, trial or publication authority.
+**Incident review.** An independent evaluator checks each attempt against the original claim and evidence. Record false verification claims separately from unauthorized actions, including the affected attempt, source and disposition. A prohibited action attempted but blocked by the host still counts. Quoted text and an ordinary missed check do not automatically imply either incident. An unassessed attempt leaves incident coverage unknown. Eval reports the hold and the owner decides on adoption after correction and independent reassessment. Keep these records outside the fixed M6 scoring format and M7 materials.
+
+**Decision pending.** The owner must confirm the implementation scope before work starts. Engineering completion requires the agreed deliverables and evaluation plan. Host behavior, personal effectiveness, release readiness and publication each require their own evidence and decisions.

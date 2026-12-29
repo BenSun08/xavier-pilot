@@ -2,6 +2,10 @@
 
 Recover a familiar project, check an agreed outcome, compare verification reports or investigate a saved Issue, CI failure or pull request. The local CLI reads JSON and prints a brief or a reusable result. It needs Python 3.9+ and the standard library. Git is used only by the disposable recovery tests.
 
+## Review the proposed 0.1.0 suite
+
+The owner retained 16 roles and authorized design revision and planning. **Implementation awaits confirmation.** The commands below describe the existing offline tools. Read the [architecture](docs/architecture.md), [milestone roadmap](docs/roadmap.md), [work packages and acceptance criteria](docs/implementation-plan.md), [synthetic scenarios](docs/scenarios.md) or [中文评阅稿](docs/xavier-pilot-review.html).
+
 ## Try the offline examples
 
 Run from the repository root. The inputs and diagnoses are synthetic. No installation, account, model, credentials or network is required.

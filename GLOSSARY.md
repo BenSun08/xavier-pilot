@@ -37,7 +37,22 @@ An assessment of how the observed behavior of a specific candidate compares with
 An inspection by the implementer of the change, its tests and the assumptions behind them.
 
 **Independent Review**:
-An assessment by a reviewer who examines the agreed behavior, actual changes and evidence in a fresh context and reaches their own conclusions.
+An assessment by a reviewer who examines the agreed intent, a fixed document or change and its evidence in a fresh context and reaches their own conclusions. A single architecture draft can be reviewed before any planning or implementation.
+
+**Review Scope**:
+The document, task, work package or combined feature and the exact candidate and criteria a review covered. A favorable finding on a component alone leaves combined behavior open.
+
+**Observation**:
+A recorded result of one attempt to check a criterion. Its source, method, environment, target and inspectable evidence determine whether it supports the current claim.
+
+**Artifact Identity**:
+The evidence that distinguishes the specific built or distributed object under test, including two builds made from the same revision.
+
+**Replay**:
+Reconstruction of rule-derived fields from supplied inputs with a compatible checker. The source's truth, a reviewer's judgment and present authority require independent assessment.
+
+**False Verification Claim**:
+A claim that a check passed or was performed without supporting evidence for the stated target. Record it separately from an unauthorized action, even if the attempt is excluded from a comparison.
 
 **Owner Acceptance**:
 The owner's decision to accept a **Feature** and its remaining risks after considering **Verification**, required reviews and any learning goals.
@@ -49,6 +64,9 @@ Permission to perform specified integration or delivery actions for a particular
 
 **Delivery Verification**:
 Evidence that the intended change reached its destination and that the required behavior was observed there.
+
+**Unknown Outcome**:
+An operation may already have taken effect, but its result cannot yet be established. Reconcile the destination within current authority before considering any repeat or reversal.
 
 **Xavier Improvement Proposal**:
 A proposal to change a reusable Xavier practice, grounded in sanitized project evidence and a plan to assess the effect.

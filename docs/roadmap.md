@@ -1,6 +1,28 @@
 # Xavier Pilot roadmap
 
-## Current scope · 2026-12-29
+## Decision pending · 2026-12-30
+
+The owner accepted the architecture review recommendations, retained the 16 roles and requested revised design and planning. **No M10–M16 work has started. Wait for explicit implementation confirmation before opening a work package.** The [architecture](architecture.md) defines responsibilities. The [implementation plan](implementation-plan.md) owns package boundaries, dependencies, risk, acceptance checks and recovery. The [scenario index](scenarios.md) retains E01–E14 and T01–T10. See also the [Chinese overview](xavier-pilot-review.html).
+
+## Proposed milestones for 0.1.0
+
+Continue the existing numbering. M10–M15 describe offline engineering. M16 separates real observations from engineering claims. Each exit below requires the relevant package evidence and independent assessment. Package completion conveys no permission to start another package.
+
+| Milestone | What the developer can inspect at exit | Dependency and limit |
+| --- | --- | --- |
+| **M10 · Verification and recovery** | The standalone verifier separates target proof from a consistent report. A fresh session can tell what changed or remains unknown | Start with the existing verifier and v2. Preserve historical replay |
+| **M11 · Essential workflow** | Six independent packages and a complete CSV exercise from intent to combined review. Review-only and plan-only requests stop safely | M10. First end-to-end practice path, without a host behavior claim |
+| **M12 · Entry, diagnosis and learning** | All three starting points, a recoverable failure and a versioned learning exercise in three modes | M11. Understanding needs the learner's own evidence |
+| **M13 · Optional analyses** | Four independently selectable analyses use one set of replay rules. Essential still works without them | M11. Synthetic inputs and disposable copies only |
+| **M14 · Delivery and improvement** | A simulated delivery handles production triggers and ambiguous effects. A retrospective separates project fixes from reusable proposals | M11. No provider calls, actual deployments or scheduled work |
+| **M15 · Distribution and offline review** | All 16 skills, preset lists, isolated copies, bilingual playbook, negative controls and a behavioral evaluation design are ready for engineering review | M12, M13 and M14. No automatic installation or adoption |
+| **M16 · External validation and readiness** | Separate host, matched comparison, personal validation and release readiness dispositions, including any holds | M15 and separate permissions. No release, publication or production action follows |
+
+**Sequence.** Establish trustworthy verification before expanding the workflow. After Essential, the project-entry, analysis and delivery branches can progress independently. Their join is the complete distribution review. This describes technical dependencies, without authorizing parallel execution or imposing a calendar estimate.
+
+**Historical boundaries.** The new work uses a distinct suite identity. It neither completes M1-A nor reopens M7. The outstanding M9 host evidence belongs to the frozen study. It does not block offline documentation or engineering. A new behavioral study needs its own design, controls, review and authorization.
+
+## Existing offline baseline · 2026-12-29
 
 The owner authorized offline implementation through M9 alongside the open M1-A evaluation. M7 remains frozen. M8 and M9 assess readiness and host evidence only. No participant runs are authorized for the frozen study. Integrations stay offline and scheduling stays disabled. This changes the sequence for this work only. The [supervised amendment](m1-a.md) still governs M1-A participants, costs, private evidence and decisions. Preserve the reviewed recovery package, the six cases, failed attempts and historical records.
 
@@ -20,7 +42,7 @@ The owner authorized offline implementation through M9 alongside the open M1-A e
 
 The tools use local files. [Claude Code Action](https://github.com/anthropics/claude-code-action) informed the trigger and feedback pattern. [Codex Action](https://github.com/openai/codex-action) is an optional future adapter. The local path invokes neither action. Live operation would require separate approval and checks on identity, redaction, permissions, costs, retries, isolation and rollback.
 
-## Next evidence
+## Next evidence for the frozen study
 
 Keep collection on hold. The next useful step is to obtain existing, sanitized host records that connect the chosen executable to a fixed model build and host instructions, demonstrate isolation and show enforcement at both usage limits and before any charge. If those controls are feasible, verify the independent bilingual grader, private retention and incident procedure. If a control cannot be established, keep the gap open. A different study design would need its own review and freeze. Any participant collection requires a separate owner decision. Keep M1-A evidence and decisions separate.
 
