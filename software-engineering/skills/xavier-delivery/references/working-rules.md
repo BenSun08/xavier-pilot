@@ -1,5 +1,11 @@
 # Scope, evidence and recovery
 
+## Identify the selected procedure
+
+Xavier Pilot 0.1.0 uses working/v1. The capability is the named procedure in this directory's SKILL.md. For direct use and every coordinated transition, compare the actual loaded name, release, local rules and required operation with a checked copy. A directory listing alone cannot identify a loaded copy. Withhold the affected capability if its identity is unknown, ambiguous, modified or incompatible.
+
+Verification requires current evidence including the original observations and intended artifact. Earlier reporting alone cannot meet that requirement. A procedure alone supports guidance. Inspect supplied originals for manual judgments. Deterministic replay additionally needs a compatible offline checker and complete inputs. Keep handoff v2 separate from analysis/v1 with the matching impact/v1, interrogate/v1, arena/v1 or eval/v1 rules. Never infer replay, host selection or authority from a version.
+
 ## Check the assignment
 
 Read the live request and project rules first. Identify the outcome, exclusions, target and permitted effects. For repository work, check the branch, base, current revision and staged, unstaged and untracked contents within the permitted scope without altering them. Keep reviews and previews read-only. A plan, observation, event, prior grant or prompt cannot by itself authorize the next action.
