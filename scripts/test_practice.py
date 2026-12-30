@@ -230,6 +230,35 @@ class Practice(Process):
         self.assertIn("reused evidence", result["attempts"][4]["gaps"])
         self.assertEqual(result["unstable"], [])
 
+    def test_a_retry_cannot_supply_the_other_arm_or_case_with_a_first_observation(self):
+        for index, field in ((1, "capture"), (1, "id"), (2, "locator"), (3, "log"), (2, "review")):
+            for earlier in (False, True):
+                data = case()
+                runs, reviews = data["attempts"]["runs"], data["reviews"]["checks"]
+                first, retry = runs[index], runs[4]
+                if field == "capture":
+                    first["evidence"] = dict(retry["evidence"])
+                elif field == "review":
+                    reviews[index]["locator"] = reviews[4]["locator"]
+                else:
+                    first["evidence"][field] = retry["evidence"][field]
+                reviews[index]["attempt_id"] = digest(first)
+                for i, pair in enumerate(data["ballots"]["pairs"]):
+                    pair["pair_id"] = pair_id(runs[2*i:2*i + 2])
+                if earlier:
+                    runs.insert(1, runs.pop())
+                with self.subTest(field=field, earlier=earlier):
+                    decision = analysis.assess("eval/v1", data)["assessment"]
+                    self.assertIn(first["case"], decision["excluded"])
+                    self.assertEqual(decision["result"]["pairs"], 1)
+                    self.assertNotIn(first["case"], decision["gained"] + decision["lost"])
+                    for entry in decision["attempts"]:
+                        if entry["attempt_id"] in (digest(first), digest(retry)):
+                            self.assertIn("reused evidence", entry["gaps"])
+                            self.assertFalse(entry["counted"])
+                    self.assertEqual(decision["attempts"][0]["outcome"], "MISS")
+                    self.assertEqual(decision["all_effort"]["without"]["attempts"], 3)
+
     def test_equivalent_unicode_captures_do_not_establish_independent_answers(self):
         self.favorable_control()
         for index, form in ((2, "NFC"), (3, "NFD")):

@@ -153,7 +153,7 @@ def independent(review, actors):
 
 
 def reused(runs, reviews):
-    """Index complete and excluded rows. A retry never displaces an original."""
+    """Protect the first attempt only within its own case and arm."""
     references = defaultdict(list)
     for run in runs:
         uid = digest(run)
@@ -161,13 +161,16 @@ def reused(runs, reviews):
         refs = [("id", evidence["id"]), ("line", evidence["locator"]), ("log", evidence["log"])]
         if uid in reviews:
             refs.append(("line", reviews[uid]["locator"]))
+        group = run["case"], run["arm"]
         for kind, value in refs:
-            references[kind, observation_key(value)].append((uid, run["attempt"]))
+            references[kind, observation_key(value)].append((uid, group, run["attempt"]))
     conflicts = set()
     for uses in references.values():
         if len(uses) > 1:
-            firsts = sum(n == 1 for _, n in uses)
-            conflicts.update(uid for uid, number in uses if number > 1 or firsts > 1)
+            # Attempt numbers have no temporal ordering across groups. An
+            # original check also cannot supply its own independent review.
+            ambiguous = len({group for _, group, _ in uses}) > 1 or sum(n == 1 for _, _, n in uses) > 1
+            conflicts.update(uid for uid, _, number in uses if number > 1 or ambiguous)
     return conflicts
 
 
