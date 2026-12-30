@@ -28,6 +28,7 @@ PAGES = (
     "software-engineering/examples/delivery/incident.md",
     "software-engineering/playbook/distribution.md", "software-engineering/playbook/offline.md",
     "software-engineering/evals/m15/cases.md", "software-engineering/evals/m15/plan.md",
+    "software-engineering/evals/m16/README.md",
     "software-engineering/references/templates.md",
     "software-engineering/examples/journeys/README.md",
     "software-engineering/playbook/retrospective.md",
