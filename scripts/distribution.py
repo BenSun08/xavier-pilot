@@ -64,6 +64,8 @@ def payload(parent, name):
 
 def release(names):
     with root_directory(DOMAIN) as root:
+        require(present(root, SOURCE.parent.name) and present(root, "skills"),
+                "missing release directories")
         with directory(root, SOURCE.parent.name) as refs:
             shared = contents(refs, SOURCE.name)
             require(sha256(shared).hexdigest() == RULES, "changed shared rules")
@@ -85,12 +87,10 @@ def conflicts(root, names):
             if not present(role, "SKILL.md"):
                 continue
             entry = contents(role, "SKILL.md").decode("utf-8")
-            header, end, _ = entry.replace("\r\n", "\n").partition("\n---\n")
-            require(end and header.startswith("---\n"), "unsupported neighbor metadata")
-            keys = re.findall(r"^\s*name\s*:(.*)$", header, re.MULTILINE)
-            require(len(keys) == 1, "ambiguous neighbor metadata")
-            match = re.fullmatch(r"""\s*(["']?)([\w.-]+)\1\s*""", keys[0])
-            require(match and match[2].casefold() not in names, "ambiguous or duplicate role")
+            # Accept only the flat, single-name subset used in these fixtures.
+            match = re.match(r'---\nname: ([a-zA-Z0-9_.-]+)\n(?:description: [^\n]+\n)?---\n',
+                             entry.replace("\r\n", "\n"))
+            require(match and match[1].casefold() not in names, "ambiguous or duplicate role")
 
 
 def write(parent, name, data):

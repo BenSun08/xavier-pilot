@@ -67,6 +67,20 @@ class Distribution(unittest.TestCase):
         self.run_cli("check", *selected, code=1)
         self.run_cli("restore", *selected, code=2)
 
+    def test_wrong_case_in_source_path(self):
+        source = self.vault / "domain"
+        shutil.copytree(DOMAIN / "skills" / ROLE, source / "skills" / ROLE)
+        (source / SOURCE).parent.mkdir()
+        (source / SOURCE).write_bytes((DOMAIN / SOURCE).read_bytes())
+        with patch("distribution.DOMAIN", source):
+            for folder in ("skills", "references"):
+                original = source / folder
+                wrong = original.rename(source / folder.upper())
+                before = snapshot(self.lab)
+                self.run_cli("copy", "user", "Custom", ROLE, code=2)
+                self.assertEqual(snapshot(self.lab), before)
+                wrong.rename(original)
+
     def test_altered_release_and_linked_lab(self):
         source = self.vault / "domain"
         shutil.copytree(DOMAIN / "skills" / ROLE, source / "skills" / ROLE)
@@ -138,6 +152,19 @@ class Distribution(unittest.TestCase):
         other.rename(self.project / "alias")
         self.run_cli("copy", "user", "Complete", code=2)
         self.assertFalse(list(self.user.iterdir()))
+
+    def test_ambiguous_neighbor_never_masks_a_duplicate(self):
+        path = self.project / "sample"
+        path.mkdir()
+        for header in ('name: sample\n"name": xavier-pilot', 'name: sample\nname: "xavier-pilot"',
+                       'name: sample\nNAME: xavier-pilot',
+                       '"name": xavier-pilot\ndescription: "alias"\nmetadata:\n  name: other'):
+            (path / "SKILL.md").write_text("---\n" + header + "\n---\n")
+            before = snapshot(self.lab)
+            self.run_cli("copy", "user", "Essential", "--preview", code=2)
+            self.run_cli("copy", "user", "Essential", code=2)
+            self.run_cli("check", "user", "Essential", code=2)
+            self.assertEqual(before, snapshot(self.lab))
 
     def test_modified_last_role_blocks_entire_copy(self):
         role = self.user / ROLES[-1]
