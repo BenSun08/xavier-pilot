@@ -130,6 +130,36 @@ class Optional(Process):
         self.assertEqual(saved["analysis_id"], result["analysis_id"])
         self.assertNotIn(marker, json.dumps(self.cli("replay", self.save("archive", saved), *args)))
 
+    def test_failed_observation_is_distinct_from_a_gap_and_from_other_failures(self):
+        inputs = launch()
+        for row in (inputs["report"]["checks"][0], inputs["attempts"]["attempts"][0]):
+            row.update(result="FAIL", observation="Wrong order")
+        result = self.cli("assess", "impact/v1", *self.roles(inputs))
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["focus"], "PASS")
+        for row in (inputs["report"]["checks"][1], inputs["attempts"]["attempts"][1]):
+            row.update(result="FAIL", observation="Window closed")
+        result = self.cli("assess", "impact/v1", *self.roles(inputs))
+        self.assertEqual(result["focus"], "FAIL")
+        self.assertIn("observed failure", result["next_action"])
+
+    def test_invalid_current_inputs_cannot_be_replayed_as_stale_or_archived(self):
+        inputs = launch()
+        path = self.save("archive", self.cli("archive", "impact/v1", *self.roles(inputs)))
+        for role in ("report", "builds"):
+            for value in ({"PRIVATE": True}, "short", None):
+                with self.subTest(role=role, value=value):
+                    changed = dict(inputs, **{role: dict(inputs[role], plan_id=value)})
+                    args = self.roles(changed)
+                    self.cli("archive", "impact/v1", *args, code=2)
+                    self.cli("replay", path, *args, code=2)
+            old = dict(inputs, **{role: dict(inputs[role], plan_id="b"*64)})
+            args = self.roles(old)
+            self.assertEqual(self.cli("assess", "impact/v1", *args)["status"], "BLOCKED")
+            self.assertEqual(self.cli("replay", path, *args, code=1)["status"], "STALE")
+        inputs["trace"]["extra"] = True
+        self.cli("replay", path, *self.roles(inputs), code=2)
+
     def test_reject_bad_json_versions_roles_and_links_without_disclosure(self):
         args = self.roles(launch())
         cmd = ("assess", "impact/v1", *args)

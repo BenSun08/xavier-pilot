@@ -112,6 +112,17 @@ class Impact(unittest.TestCase):
                 self.assess()
             self.data[key]["synthetic"] = True
 
+    def test_stale_revision_cannot_hide_malformed_report_rows(self):
+        self.data["report"]["revision"] = "b" * 40
+        self.assertEqual(self.assess()["assessment"]["status"], "BLOCKED")
+        row = self.data["report"]["checks"][0]
+        for key in row:
+            saved = row[key]
+            row[key] = {"PRIVATE": True}
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.assess()
+            row[key] = saved
+
 
 if __name__ == "__main__":
     unittest.main()

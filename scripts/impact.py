@@ -1,7 +1,9 @@
 """Reconcile a proposed impact with one criterion without asserting a cause."""
+import re
+
 import current
 import handoff
-from evidence import canonical, identifier, record, require, target, text, workspace
+from evidence import canonical, identifier, record, require, target, template, text, verify, workspace
 
 PROOF = ("plan", "report", "builds", "attempts")
 ROLES = ("trace", *PROOF, "parent")
@@ -9,7 +11,7 @@ TRACE = ("change", "consumer", "invariant", "counterexample", "check")
 JUDGMENT = ("author", "claim", "rationale", "contrary", "limits")
 
 
-def assess(sources):
+def validate(sources):
     scope = sources["target"]
     design = scope["type"] == "design"
     required = ["request", "target", "trace"]
@@ -21,15 +23,30 @@ def assess(sources):
     for row, fields in ((trace, TRACE), (hypothesis, JUDGMENT)):
         for key in fields:
             require(not current.missing(text(row[key], key)), "incomplete trace")
-    result = dict(hypothesis=dict(hypothesis))
     if design:
         require(len(scope["candidates"]) == 1, "trace one design")
-        return dict(result, status="DESIGN_ONLY"), "Inspect the proposed check. Runtime behavior is unverified."
+        return None
 
     for key in bindings:
         require(not current.missing(identifier(trace[key])), "incomplete binding")
     plan, report, builds, attempts = (sources[k] for k in PROOF)
     require(plan.get("synthetic") is True, "expected synthetic plan")
+    for item in (builds, report):
+        require(re.fullmatch("[0-9a-f]{64}", text(item.get("plan_id"), "plan id")), "invalid plan id")
+    proof = current.assess(plan, report, builds, attempts)
+    if proof["reported"] == "STALE":
+        # v2 exits early on a stale target. Use its normal row validation, never its result here.
+        verify(plan, dict(template(plan), checks=report["checks"]))
+    return proof
+
+
+def assess(sources, proof):
+    scope, trace = sources["target"], sources["trace"]
+    result = dict(hypothesis=dict(trace["hypothesis"]))
+    if scope["type"] == "design":
+        return dict(result, status="DESIGN_ONLY"), "Inspect the proposed check. Runtime behavior is unverified."
+
+    plan, report, builds = sources["plan"], sources["report"], sources["builds"]
     # v2 omits a clean snapshot. Compare workspace contents separately from the commit.
     code = {k: scope[k] for k in ("repository", "revision", "snapshot") if scope[k] is not None}
     require(target(plan) == target(code) and
@@ -42,13 +59,16 @@ def assess(sources):
         require(canonical(expected) == canonical(parent), "different parent evidence")
         result["parent_id"] = parent["result_id"]
 
-    proof = current.assess(plan, report, builds, attempts)
     key = trace["criterion"]
     match = dict(id=key, environment=trace["environment"], expected=trace["invariant"])
     require(match in plan["criteria"] and builds["artifacts"].get(key) == trace["artifact"],
             "different criterion or artifact")
     checks = [dict(check, id=row["id"]) for row, check in zip(plan["criteria"], proof["checks"])]
     focus = next(item["result"] for item in checks if item["id"] == key)
-    step = ("Inspect the matched observation and remaining risks. Cause is unconfirmed." if focus == "PASS"
-            else "Inspect missing or conflicting observations for the exact build and criterion.")
-    return dict(result, criterion=key, result=focus, checks=checks, status=proof["status"]), step
+    steps = {
+        "PASS": "Inspect the matched observation and remaining risks. Cause is unconfirmed.",
+        "FAIL": "Preserve the observed failure. Inspect the failing attempt and any conflicting results.",
+        "BLOCKED": "Reconcile mismatched or conflicting observations for the exact build and criterion.",
+        "NOT_VERIFIED": "Request missing evidence for the exact build and criterion.",
+    }
+    return dict(result, criterion=key, result=focus, checks=checks, status=proof["status"]), steps[focus]

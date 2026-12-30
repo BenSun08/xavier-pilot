@@ -47,7 +47,7 @@ def check_target(value):
         number(value.get("attempt"))
 
 
-def assess(rule, sources):
+def validate_inputs(rule, sources):
     require(isinstance(rule, str) and rule in RULES, "unsupported rule")
     module = RULES[rule]
     record(sources, ["request", "target"], module.ROLES)
@@ -59,8 +59,13 @@ def assess(rule, sources):
     if "parent" in sources:
         require(sources["parent"].get("workflow") == "verify", "expected a verification parent")
         handoff.validate(sources["parent"])
-    assessment, step = module.assess(sources)
-    result = dict(version=VERSION, kind=request["kind"], rule=rule, synthetic=True,
+    return module.validate(sources)
+
+
+def assess(rule, sources):
+    facts = validate_inputs(rule, sources)
+    assessment, step = RULES[rule].assess(sources, facts)
+    result = dict(version=VERSION, kind=sources["request"]["kind"], rule=rule, synthetic=True,
                   input_ids={name: digest(value) for name, value in sources.items()},
                   sources=deepcopy(sources), assessment=assessment, next_action=step, boundary=BOUNDARY)
     return dict(result, analysis_id=digest(result))
@@ -74,6 +79,7 @@ def replay(saved, supplied):
     status = "HISTORICAL"
     if supplied:
         require(supplied.keys() == saved["input_ids"].keys(), "resupply every role")
+        validate_inputs(saved["rule"], supplied)
         status = "MATCH" if all(digest(v) == saved["input_ids"][k] for k, v in supplied.items()) else "STALE"
     return dict(status=status, analysis_id=rebuilt["analysis_id"], boundary=BOUNDARY)
 
@@ -101,9 +107,12 @@ def main(args):
             allowed = ("request", "target", *RULES[subject].ROLES)
             result = assess(subject, read_roles(pairs, allowed))
             if action == "assess":
-                result = dict(rule=subject, status=result["assessment"]["status"],
+                findings = result["assessment"]
+                result = dict(rule=subject, status=findings["status"],
                               analysis_id=result["analysis_id"], next_action=result["next_action"],
                               boundary=BOUNDARY)
+                if "result" in findings:
+                    result["focus"] = findings["result"]
         else:
             require(action == "replay", "unknown action")
             saved = current.read_input(subject)
