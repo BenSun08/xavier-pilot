@@ -102,9 +102,9 @@ def reconcile_evidence(original, rows, issue, agreement):
     logs, duplicates, conflicts = [], [], set()
     for index, row in enumerate([original, *rows]):
         capture = row["capture"]
-        lines = [" ".join(line.split()) for line in capture["log"]]
+        lines = [observation_key(line, case_sensitive=True) for line in capture["log"]]
         for outcome in (issue["violation"], agreement["expected"]):
-            if capture["actual"] != outcome and " ".join(outcome.split()) in lines:
+            if capture["actual"] != outcome and observation_key(outcome, case_sensitive=True) in lines:
                 conflicts.add("conflicting outcomes in one log")
 
         # Keep line boundaries. Quoting a complete log between new headers and footers

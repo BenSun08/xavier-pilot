@@ -6,9 +6,11 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 
 import handoff
+from current import observation_key
 from evidence import digest
 from test_essential import snapshot
 
@@ -86,6 +88,13 @@ sys.exit(analysis.main(sys.argv[2:]))
 
 
 class Optional(Process):
+    def test_equivalent_combining_marks_compare_equal_before_and_after_case_folding(self):
+        # The combining iota can change form when case-folded before mark ordering.
+        original, composed = "Log \u03b1\u0345\u0301", "Log \u1fb4"
+        self.assertEqual(unicodedata.normalize("NFC", original), composed)
+        self.assertEqual(observation_key(original), observation_key(composed))
+        self.assertNotEqual(digest(original), digest(composed))
+
     def test_replay_rebuilds_the_assessment_before_comparing_current_sources(self):
         inputs = launch()
         inputs["parent"] = handoff.verification(inputs["plan"], inputs["report"])

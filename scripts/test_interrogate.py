@@ -128,6 +128,22 @@ print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
         self.assertIn("reused log", saved["assessment"]["gaps"])
         self.assertEqual(saved["sources"], self.data)
 
+    def test_opposing_outcome_cannot_hide_in_a_different_unicode_form(self):
+        self.data = case("order")
+        failure = "Résultat inversé 2,B puis 7,A"
+        self.data["finding"]["violation"] = failure
+        report = self.data["source"]["capture"]
+        report["actual"] = report["log"][1] = failure
+        self.data["finding"]["source_id"] = digest(self.data["source"])
+        log = self.data["observations"]["attempts"][0]["capture"]["log"]
+        self.assertEqual(self.verdict()["status"], "RULED_OUT")
+        log.append(unicodedata.normalize("NFD", failure))
+        self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+        self.assertTrue(self.verdict()["hold"])
+        self.assertIn("conflicting outcomes in one log", self.verdict()["gaps"])
+        log[-1] = failure.swapcase()
+        self.assertEqual(self.verdict()["status"], "RULED_OUT")
+
     def test_unsupported_claim_can_be_ruled_out_only_with_matched_contrary_evidence(self):
         self.use_negative_control()
         result = self.verdict()
