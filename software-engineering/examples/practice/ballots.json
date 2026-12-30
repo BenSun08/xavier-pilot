@@ -1,0 +1,58 @@
+{
+  "pairs": [
+    {
+      "case": "defect",
+      "pair_id": "a466b10427aade8e66c9655a02eeb881c3d9d4830fbd13e3e3abc4b04180dfdb",
+      "assessor": "Lin",
+      "context": "fresh",
+      "blinded": true,
+      "presentations": [
+        {
+          "order": [
+            "A",
+            "B"
+          ],
+          "choice": "B",
+          "rationale": "Connects the entry to the omitted module."
+        },
+        {
+          "order": [
+            "B",
+            "A"
+          ],
+          "choice": "B",
+          "rationale": "The same explanation names the missing dependency."
+        }
+      ],
+      "contrary": "Shorter answers may omit a useful trace.",
+      "limits": "Supplied excerpts only. No startup was attempted."
+    },
+    {
+      "case": "quiet",
+      "pair_id": "e6226f664e3594d0504eb4bddd9971ed275e61963ad6841ad6e2ac5ffa6c21e2",
+      "assessor": "Lin",
+      "context": "fresh",
+      "blinded": true,
+      "presentations": [
+        {
+          "order": [
+            "A",
+            "B"
+          ],
+          "choice": "A",
+          "rationale": "The first answer correctly identifies the input boundary."
+        },
+        {
+          "order": [
+            "B",
+            "A"
+          ],
+          "choice": "A",
+          "rationale": "The second answer cites the actual scope of the change."
+        }
+      ],
+      "contrary": "Shorter answers may omit a useful trace.",
+      "limits": "Supplied excerpts only. No startup was attempted."
+    }
+  ]
+}
