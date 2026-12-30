@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "change": {
+    "repository": "demo/ledger",
+    "base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "head": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "snapshot": null
+  },
+  "integration": {
+    "pr": 27,
+    "revision": "cccccccccccccccccccccccccccccccccccccccc",
+    "run": 91,
+    "attempt": 2
+  },
+  "push": {
+    "destination": "origin/export",
+    "policy": "met",
+    "recovery": "verified",
+    "grant": "current",
+    "trigger": "none"
+  },
+  "merge": {
+    "destination": "origin/main",
+    "review": "current",
+    "acceptance": "owner-accepted",
+    "comprehension": "owner-confirmed",
+    "policy": "met",
+    "recovery": "verified",
+    "grant": "current",
+    "trigger": "ledger-live"
+  },
+  "production": null
+}

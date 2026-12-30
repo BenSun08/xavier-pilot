@@ -24,6 +24,8 @@ PAGES = (
     "software-engineering/README.md", "software-engineering/playbook/pilot.md",
     "software-engineering/playbook/impact.md", "software-engineering/playbook/interrogate.md",
     "software-engineering/playbook/arena.md", "software-engineering/playbook/eval.md",
+    "software-engineering/playbook/delivery.md", "software-engineering/examples/delivery/route.md",
+    "software-engineering/examples/delivery/incident.md",
     "software-engineering/playbook/essential.md", "software-engineering/playbook/start.md",
     "software-engineering/playbook/diagnose.md", "software-engineering/playbook/learn.md",
     "software-engineering/examples/orchard/spec.md", "software-engineering/examples/orchard/plan.md",

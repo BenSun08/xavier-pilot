@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "operation": {
+    "id": "R28",
+    "action": "rollback",
+    "repository": "demo/ledger",
+    "target": "ledger-test",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "artifact": "ledger-26"
+  },
+  "dispatch": "sent"
+}

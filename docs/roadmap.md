@@ -2,16 +2,23 @@
 
 ## Current decision
 
-**2026-12-30 · M13 approved from `dd80811`.** The owner granted G3 for [WP13.1 through WP13.4](implementation-plan.md#m13-optional-analyses) in order under the 2026-12-30 plan, with per-package implementation, testing, regression checks, independent review and repairs. As for M12, G5 covers scoped commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. Use offline synthetic inputs and disposable copies only. No real installation, participant run, extra spending, release or deployment. G4, adoption and M14–M16 remain separate decisions.
+**2026-12-30 · M14 approved from `1a8f943`.** The owner granted G3 for [WP14.1 and WP14.2](implementation-plan.md#m14-delivery-and-improvement) in order under the 2026-12-30 plan. Continue the M13 package sequence of implementation, tests, regression checks, independent review and repairs. G5 covers scoped commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. Rehearse delivery and improvement with offline synthetic records and disposable copies only. No provider operations in the exercises, installation, participants, additional spending, scheduling, publication or deployment. G4, adoption and M15–M16 remain separate decisions.
 
-**M13 offline engineering · packages 9–12 of 19.** Select each analysis separately. [Essential](../software-engineering/workflows/essential.md) retains its six roles and ordinary checks even with every analysis absent. The four analyses share [offline replay](../software-engineering/playbook/impact.md#replay-an-analysis). The synthetic comparisons establish no real-world benefit or adoption decision. This grant ends with WP13.4.
+**M14 offline engineering · packages 13–14 of 19.** [Delivery](../software-engineering/playbook/delivery.md) checks the effects of each operation separately. The synthetic grants in the examples never authorize an action.
+
+| Package | Scope | Delivery evidence |
+| --- | --- | --- |
+| WP14.1 | [Delivery decisions](../software-engineering/examples/delivery/route.md) · [recovery](../software-engineering/examples/delivery/incident.md) · [local checks](verification-history.md#wp141-delivery-decisions) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp14-1-delivery) from `1a8f943`. |
+| WP14.2 | [Retrospective](implementation-plan.md#wp142-learn-from-a-delivery-without-changing-policy) | Follows WP14.1. |
+
+**M13 delivered · packages 9–12 of 19.** Select each analysis separately. [Essential](../software-engineering/workflows/essential.md) retains its six roles and ordinary checks even with every analysis absent. The four analyses share [offline replay](../software-engineering/playbook/impact.md#replay-an-analysis). The synthetic comparisons establish no real-world benefit or adoption decision.
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
 | WP13.1 | [Impact and analysis replay](../software-engineering/playbook/impact.md) · [local checks](verification-history.md#wp131-impact-and-replay) | [PR 18](https://github.com/BenSun08/xavier-pilot/pull/18) merged at `e556b0e`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52661049531) passed. |
 | WP13.2 | [Interrogate](../software-engineering/playbook/interrogate.md) · [local checks](verification-history.md#wp132-verify-an-existing-finding) | [PR 19](https://github.com/BenSun08/xavier-pilot/pull/19) merged at `4fd119c`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52664407689) passed. |
 | WP13.3 | [Arena](../software-engineering/playbook/arena.md) · [local checks](verification-history.md#wp133-compare-supplied-alternatives) | [PR 20](https://github.com/BenSun08/xavier-pilot/pull/20) merged at `3f9a766`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52666684408) passed. |
-| WP13.4 | [Eval](../software-engineering/playbook/eval.md) · [local checks](verification-history.md#wp134-evaluate-one-practice) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp13-4-eval) from `3f9a766`. |
+| WP13.4 | [Eval](../software-engineering/playbook/eval.md) · [local checks](verification-history.md#wp134-evaluate-one-practice) | [PR 21](https://github.com/BenSun08/xavier-pilot/pull/21) merged at `1a8f943`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52671216161) passed. |
 
 **M12 delivered · packages 6–8 of 19.** Start with [project entry](../software-engineering/playbook/start.md), [diagnose a failure](../software-engineering/playbook/diagnose.md) or [try the exercise](../software-engineering/examples/orchard/exercise.md) before reading the explanation. The four new roles use the same local rules as Essential. These examples establish no host selection, learner result or target deployment.
 
