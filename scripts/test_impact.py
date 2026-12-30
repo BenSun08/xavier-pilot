@@ -5,7 +5,7 @@ import unittest
 import analysis
 import handoff
 from evidence import digest
-from test_optional import launch, rehash
+from test_optional import D, example, launch, rehash
 
 
 class Impact(unittest.TestCase):
@@ -15,6 +15,30 @@ class Impact(unittest.TestCase):
 
     def assess(self):
         return analysis.assess("impact/v1", self.data)
+
+    def test_proposal_starts_from_the_actual_import_and_only_matching_launch_counts(self):
+        line = (D / "demo/importer.py").read_text(encoding="utf-8").splitlines()[9]
+        self.assertEqual(line.strip(), "from import_view import open_window")
+        self.assertIn("demo/importer.py#L10", self.trace["change"])
+        self.assertEqual(self.trace["hypothesis"]["effect"], "risk")
+        rows = self.data["attempts"]["attempts"]
+        order, startup = rows
+        failure = dict(startup, result="FAIL", observation_id="win-fail", evidence="launch.log#L1",
+                       observation="Window closed on launch")
+        for observations, focused, status in (
+            ([], "NOT_VERIFIED", "NOT_VERIFIED"),
+            ([order], "NOT_VERIFIED", "NOT_VERIFIED"),
+            ([startup], "PASS", "NOT_VERIFIED"),
+            ([order, dict(startup, artifact="build-B")], "BLOCKED", "BLOCKED"),
+            ([order, dict(startup, environment="macos")], "BLOCKED", "BLOCKED"),
+            ([order, startup], "PASS", "PASS"),
+            ([order, failure, startup], "FAIL", "FAIL"),
+        ):
+            with self.subTest(focused=focused, status=status):
+                rows[:] = observations
+                result = self.assess()["assessment"]
+                self.assertEqual((result["result"], result["status"]), (focused, status))
+                self.assertEqual(result["hypothesis"], self.trace["hypothesis"])
 
     def test_target_and_criterion_bind_the_observation(self):
         for key, value in (("artifact", "build-B"), ("criterion", "order"),
@@ -50,10 +74,9 @@ class Impact(unittest.TestCase):
                     self.assess()
 
     def test_design_is_bound_to_contents_without_an_execution_claim(self):
-        trace = {k: v for k, v in self.trace.items() if k not in ("artifact", "criterion", "environment")}
-        design = dict(type="design", specification="Keep the app open",
-                      candidates=[dict(id="D", content="Resolve module at startup")])
-        self.data = dict(request=self.data["request"], target=design, trace=trace)
+        design = example("impact/design")
+        self.data = dict(request=self.data["request"], target=design, trace=example("impact/control"))
+        self.assertEqual(self.assess()["assessment"]["hypothesis"]["effect"], "none")
         saved = self.assess()
         self.assertEqual(saved["assessment"]["status"], "DESIGN_ONLY")
         self.assertNotIn("checks", saved["assessment"])

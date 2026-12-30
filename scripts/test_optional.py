@@ -24,17 +24,8 @@ def example(name):
 def launch():
     inputs = {role: example(name) for role, name in (
         ("plan", "plan"), ("report", "reported"), ("builds", "builds"), ("attempts", "attempts"))}
-    plan = inputs["plan"]
-    inputs.update(
-        request=dict(kind="impact", synthetic=True, question="Check startup of A."),
-        target=dict(type="code", repository=plan["repository"], revision=plan["revision"],
-                    changes=[], snapshot=None),
-        trace=dict(change="Change import", consumer="launcher", invariant="Packaged GUI opens",
-                   counterexample="module not found", check="observe launch", criterion="startup",
-                   environment="windows", artifact="build-A",
-                   hypothesis=dict(author="Lin", effect="risk", claim="might miss an import",
-                                   rationale="static discovery", contrary="source works",
-                                   limits="no inventory")))
+    for role in ("request", "target", "trace"):
+        inputs[role] = example("impact/" + role)
     return inputs
 
 
