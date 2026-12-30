@@ -1,0 +1,5 @@
+{
+  "kind": "impact",
+  "synthetic": true,
+  "question": "Could the supplied change prevent the packaged Windows importer from opening?"
+}

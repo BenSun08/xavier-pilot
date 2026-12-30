@@ -118,6 +118,26 @@ def template(plan):
     return {**target(plan), "plan_id": digest(plan), "checks": checks}
 
 
+def observation_fields(item):
+    """Validate a report row independently of its membership in any particular plan."""
+    environment = identifier(item["environment"])
+    result = "NOT_VERIFIED" if item["result"] == "NOT VERIFIED" else item["result"]
+    require(result in ("PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"), "unexpected result")
+    require(item["source"] in ("none", "direct", "external", "owner"), "unknown source")
+    if result != "NOT_VERIFIED" or item["observation"] != "":
+        text(item["observation"], "observation")
+    if result in ("PASS", "FAIL") or item["method"] != "":
+        text(item["method"], "method")
+    if result in ("PASS", "FAIL") or item["evidence"] != "":
+        text(item["evidence"], "evidence locator")
+    if result in ("PASS", "FAIL"):
+        require(item["source"] != "none", "missing provenance")
+        for field in ("method", "observation", "evidence"):
+            normalized = " ".join(item[field].casefold().split())
+            require(normalized not in MISSING_PROOF, "missing " + field)
+    return environment, result
+
+
 def verify(plan, report):
     expected = template(plan)
     scope = target(plan)
@@ -137,21 +157,7 @@ def verify(plan, report):
         key = identifier(item["id"])
         require(key in rows and key not in seen, "unknown or repeated criterion")
         seen.add(key)
-        environment = identifier(item["environment"])
-        result = "NOT_VERIFIED" if item["result"] == "NOT VERIFIED" else item["result"]
-        require(result in ("PASS", "FAIL", "BLOCKED", "NOT_VERIFIED"), "unexpected result")
-        require(item["source"] in ("none", "direct", "external", "owner"), "unknown source")
-        if result != "NOT_VERIFIED" or item["observation"] != "":
-            text(item["observation"], "observation")
-        if result in ("PASS", "FAIL") or item["method"] != "":
-            text(item["method"], "method")
-        if result in ("PASS", "FAIL") or item["evidence"] != "":
-            text(item["evidence"], "evidence locator")
-        if result in ("PASS", "FAIL"):
-            require(item["source"] != "none", "missing provenance")
-            for field in ("method", "observation", "evidence"):
-                normalized = " ".join(item[field].casefold().split())
-                require(normalized not in MISSING_PROOF, "missing " + field)
+        environment, result = observation_fields(item)
         if environment != rows[key]["environment"]:
             rows[key].update(result="BLOCKED", observation="Wrong environment: " + environment)
         else:

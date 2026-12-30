@@ -1,0 +1,15 @@
+{
+  "change": "D1 corrects prose only in the repository guide.",
+  "consumer": "P2 excludes that guide. Startup reads the selected profile and packaged modules.",
+  "invariant": "Packaged GUI opens",
+  "counterexample": "A packaging step that generates runtime defaults from the guide would create a dependency.",
+  "check": "Inspect P2 inputs and profile generation for any reference to the guide.",
+  "hypothesis": {
+    "author": "Lin",
+    "effect": "none",
+    "claim": "No startup path is affected within this design.",
+    "rationale": "The guide reaches neither the bundle nor the startup configuration.",
+    "contrary": "Generated defaults would invalidate that conclusion.",
+    "limits": "Design inspection only. Reopen if packaging inputs change."
+  }
+}

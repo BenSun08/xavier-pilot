@@ -1,0 +1,18 @@
+{
+  "change": "P1 would replace the static import in demo/importer.py#L10 with import_module(profile.view). The default view is import_view.",
+  "consumer": "P2 packages statically reachable modules. The Windows entry calls launch, which needs open_window before the first window can appear.",
+  "invariant": "Packaged GUI opens",
+  "counterexample": "The default profile selects import_view but the proposed bundle lacks that module. Launch exits before showing a window.",
+  "check": "Open build-A without arguments on Windows and observe the main window for ten seconds. Repeat separately on an identified build containing P1 if authorized.",
+  "criterion": "startup",
+  "environment": "windows",
+  "artifact": "build-A",
+  "hypothesis": {
+    "author": "Lin",
+    "effect": "risk",
+    "claim": "Static discovery might omit the dynamically resolved module.",
+    "rationale": "The proposed import name depends on the profile and would leave the static import graph.",
+    "contrary": "A packaging hook could include the module. A correct bundle could also fail if the runtime searches the wrong directory.",
+    "limits": "No proposed build, inventory or runtime import trace. The current launch covers only the default profile of build-A."
+  }
+}

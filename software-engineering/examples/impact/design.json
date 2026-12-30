@@ -1,0 +1,7 @@
+{
+  "type": "design",
+  "specification": "P2 builds the Windows launcher from the unchanged application tree. The repository guide is outside the package and is never read by the launcher.",
+  "candidates": [
+    {"id": "D1", "content": "Fix one spelling error only in the repository guide. Leave code, selected profile and packaging rules unchanged."}
+  ]
+}
