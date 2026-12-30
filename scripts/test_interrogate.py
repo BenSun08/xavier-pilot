@@ -137,6 +137,18 @@ class Interrogate(Process):
             rows.pop()
             self.use_negative_control()
 
+    def test_conflicting_attribution_does_not_hide_a_nonadjacent_duplicate(self):
+        rows = self.data["observations"]["attempts"]
+        for actors, duplicate in ((("Kim", "Lin"), 3), (("Lin", "Kim"), 2)):
+            rows[1:] = [dict(self.first, attempt=index, actor=actor, locator=f"alias{index}.log#L2")
+                        for index, actor in enumerate(actors, 2)]
+            result = self.verdict()
+            with self.subTest(actors=actors):
+                self.assertEqual(result["status"], "UNCONFIRMED")
+                self.assertTrue(result["hold"])
+                self.assertEqual(result["duplicates"], [duplicate])
+                self.assertEqual(result["retries"], 1)
+
     def test_wrapped_copy_or_two_opposite_outcomes_in_one_capture(self):
         original = self.data["source"]["capture"]["log"]
         self.first["capture"]["log"] = [*original, "end of copy"]

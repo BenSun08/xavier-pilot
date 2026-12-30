@@ -98,7 +98,7 @@ def gaps_for(row, issue, agreement):
 
 def reconcile_evidence(original, rows, issue, agreement):
     """Reconcile every attribution before relying on the source or the first witness."""
-    seen = {}
+    seen, attributions = {}, set()
     logs, duplicates, conflicts = [], [], set()
     for index, row in enumerate([original, *rows]):
         capture = row["capture"]
@@ -113,10 +113,11 @@ def reconcile_evidence(original, rows, issue, agreement):
         path, line = row["locator"].rsplit("#L", 1)
         # Only a different path and submission number can denote a harmless later copy.
         attribution = (row["actor"], row["context"], row["kind"], row["run"], line, digest(capture))
-        if index > 1 and seen.get(("log", log)) == attribution:
+        if index > 1 and attribution in attributions:
             duplicates.append(row["attempt"])
         elif any(log in earlier or earlier in log for earlier in logs):
             conflicts.add("reused log")
+        attributions.add(attribution)
         if index < 2:
             logs.append(log)
         keys = dict(run=row["run"], path=path, observation=capture["observation_id"], log=log)
@@ -124,7 +125,7 @@ def reconcile_evidence(original, rows, issue, agreement):
             key = (field, value.casefold())
             if key in seen and (index == 1 or seen[key] != attribution):
                 conflicts.add("conflicting or reused evidence")
-            seen[key] = attribution
+            seen.setdefault(key, attribution)
     return sorted(conflicts), duplicates
 
 
