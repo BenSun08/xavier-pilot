@@ -96,32 +96,36 @@ def gaps_for(row, issue, agreement):
     return gaps
 
 
-def evidence_conflict(original, rows, issue, agreement):
+def reconcile_evidence(original, rows, issue, agreement):
     """Reconcile every attribution before relying on the source or the first witness."""
     seen = {}
-    logs = []
+    logs, duplicates, conflicts = [], [], set()
     for index, row in enumerate([original, *rows]):
         capture = row["capture"]
         lines = [" ".join(line.split()) for line in capture["log"]]
         for outcome in (issue["violation"], agreement["expected"]):
             if capture["actual"] != outcome and " ".join(outcome.split()) in lines:
-                return "conflicting outcomes in one log"
+                conflicts.add("conflicting outcomes in one log")
 
         # Keep line boundaries. Quoting a complete log between new headers and footers
         # adds no support. Independent probes may still share the same result line.
         log = "\n" + "\n".join(lines).casefold() + "\n"
-        if any(log in earlier or earlier in log for earlier in logs):
-            return "reused log"
+        path, line = row["locator"].rsplit("#L", 1)
+        # Only a different path and submission number can denote a harmless later copy.
+        attribution = (row["actor"], row["context"], row["kind"], row["run"], line, digest(capture))
+        if index > 1 and seen.get(("log", log)) == attribution:
+            duplicates.append(row["attempt"])
+        elif any(log in earlier or earlier in log for earlier in logs):
+            conflicts.add("reused log")
         if index < 2:
             logs.append(log)
-        keys = (row["run"], row["locator"].rsplit("#L", 1)[0], capture["observation_id"], log)
-        attribution = (row["actor"], row["context"], row["kind"], digest(capture))
-        for field, value in enumerate(keys):
+        keys = dict(run=row["run"], path=path, observation=capture["observation_id"], log=log)
+        for field, value in keys.items():
             key = (field, value.casefold())
             if key in seen and (index == 1 or seen[key] != attribution):
-                return "conflicting or reused evidence"
+                conflicts.add("conflicting or reused evidence")
             seen[key] = attribution
-    return None
+    return sorted(conflicts), duplicates
 
 
 def assess(sources, locations):
@@ -139,7 +143,9 @@ def assess(sources, locations):
         gaps.append("unknown or self-reviewed claim")
 
     status = "UNCONFIRMED"
-    result = dict(locations=locations, gaps=gaps, retries=max(0, len(rows) - 1))
+    conflicts, duplicates = reconcile_evidence(original, rows, issue, agreement)
+    gaps.extend(conflicts)
+    result = dict(locations=locations, gaps=gaps, duplicates=duplicates, retries=max(0, len(rows) - 1 - len(duplicates)))
     if not rows:
         gaps.append("missing independent observation")
     else:
@@ -148,9 +154,6 @@ def assess(sources, locations):
         if (first["kind"] != "direct" or first["context"] != "fresh" or
                 first["actor"].casefold() in (author, worker, original["actor"].casefold())):
             gaps.append("no independent reproduction")
-        conflict = evidence_conflict(original, rows, issue, agreement)
-        if conflict:
-            gaps.append(conflict)
         actual = first["capture"]["actual"]
         if not gaps:
             if actual == issue["violation"]:

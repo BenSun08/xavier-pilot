@@ -125,6 +125,18 @@ class Interrogate(Process):
                 rows.pop()
             self.use_negative_control()
 
+    def test_later_alias_cannot_erase_the_independent_first_observation(self):
+        rows = self.data["observations"]["attempts"]
+        for outcome in ("REPRODUCED", "RULED_OUT"):
+            rows.append(dict(self.first, attempt=2, locator="renamed.log#L2"))
+            result = self.verdict()
+            with self.subTest(outcome=outcome):
+                self.assertEqual(result["status"], outcome)
+                self.assertEqual(result["duplicates"], [2])
+                self.assertEqual(result["retries"], 0)
+            rows.pop()
+            self.use_negative_control()
+
     def test_wrapped_copy_or_two_opposite_outcomes_in_one_capture(self):
         original = self.data["source"]["capture"]["log"]
         self.first["capture"]["log"] = [*original, "end of copy"]
