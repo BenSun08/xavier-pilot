@@ -7,12 +7,13 @@ import sys
 import current
 import handoff
 import impact
+import interrogate
 from evidence import canonical, digest, identifier, record, require, revision, target, text, workspace
 from github_events import number
 from pilot import serialize
 
 VERSION = "analysis/v1"
-RULES = {"impact/v1": impact}
+RULES = {"impact/v1": impact, "interrogate/v1": interrogate}
 BOUNDARY = "Synthetic, advisory only. Inspect originals and recheck current authority. No action taken."
 
 
@@ -67,7 +68,7 @@ def assess(rule, sources):
     assessment, step = RULES[rule].assess(sources, facts)
     result = dict(version=VERSION, kind=sources["request"]["kind"], rule=rule, synthetic=True,
                   input_ids={name: digest(value) for name, value in sources.items()},
-                  sources=deepcopy(sources), assessment=assessment, next_action=step, boundary=BOUNDARY)
+                  sources=deepcopy(sources), assessment=deepcopy(assessment), next_action=step, boundary=BOUNDARY)
     return dict(result, analysis_id=digest(result))
 
 

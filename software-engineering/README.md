@@ -10,7 +10,7 @@ Try [Debugging](playbook/diagnose.md) to distinguish a reported symptom from a c
 
 Learn from an [Orchard exercise](examples/orchard/exercise.md) before opening the [reading guide](playbook/learn.md). The guide ties the two paths, hints and explanations to a source version.
 
-When explicitly selected, [Impact](playbook/impact.md) traces a proposed dynamic import to the packaged caller and separates a launch gap from a suspected cause. Offline replay requires no installed role. Essential works without optional analyses.
+When explicitly selected, [Impact](playbook/impact.md) traces a proposed dynamic import to the packaged caller and separates a launch gap from a suspected cause. [Interrogate](playbook/interrogate.md) compares one finding with independent evidence on the same candidate. Offline replay requires no installed role. Essential works without optional analyses.
 
 Choose the [recovery playbook](playbook/resume.md) for familiar-project planning. Use the [engineering playbook](playbook/pilot.md) for the independent [verification skill](skills/xavier-feature-verification/SKILL.md), saved Issues, failed workflows, PR follow-up, maintenance comparisons, matched workflow evaluation and read-only handoffs. The [roadmap](../docs/roadmap.md) records current scope.
 

@@ -1,0 +1,5 @@
+{
+  "kind": "interrogate",
+  "synthetic": true,
+  "question": "Does the supplied CSV finding hold on this exact loader?"
+}
