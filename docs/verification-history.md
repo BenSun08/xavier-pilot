@@ -16,6 +16,8 @@ The clean `1a8f943` base matched the independently reviewed `7ef075e` tree. Both
 
 In an isolated two-file copy, manual inspection compared the seven [route steps](../software-engineering/examples/delivery/route.md) with the missing review, contested disclosure, withheld publication, revoked grant and changed head. A separate sweep checked 1,536 combinations of operation, trigger, authorization, recovery and policy. Three CLI comparisons under a Python audit hook read only the supplied data after import. No writes, execution, network calls or forwarding of a synthetic marker were observed. These checks do not authenticate the invented records or establish host behavior.
 
+At `e7425b7` all 69 focused checks passed on macOS Python 3.9, 3.13 and 3.14. Python 3.13.7 passed 343 repository tests and two demo tests. Independent task review identified a false stale result when only hex letter case changed. Three controls failed on that version. The revised comparison uses the existing revision parser for base, head and integration IDs while retaining the original records. Real changes still invalidate the affected conclusions.
+
 ## WP13.4 Evaluate one practice
 
 The clean `3f9a766` base matched the reviewed WP13.3 tree. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52666456766) and main checks passed. The [automatic review](https://github.com/BenSun08/xavier-pilot/pull/20#issuecomment-8207915098) failed to complete and supplied no review credit. Independent review renewed both tasks, package and combined feature at `197bd82` after the evidence-reuse fix. The reviewer checked 384 comparisons and 48 parent follow-ups.

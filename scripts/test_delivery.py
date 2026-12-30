@@ -113,6 +113,15 @@ class Gates(Rehearsal):
                 self.assertEqual(result["push"]["status"], "STALE" if group == "change" else "MATCH")
                 self.assertEqual(self.saved, self.read("evidence.json"))
 
+    def test_hex_case_alone_does_not_change_git_identity(self):
+        for group, key in (("change", "head"), ("change", "base"), ("integration", "revision")):
+            with self.subTest(group=group, key=key):
+                now = deepcopy(self.now)
+                now[group][key] = now[group][key].upper()
+                self.assertEqual(self.decision("push", now=now), "MATCH")
+                self.assertEqual(self.decision("merge", now=now), "MATCH")
+                self.assertEqual(now[group][key], self.now[group][key].upper())
+
     def test_access_recovery_and_integration_are_independent(self):
         for key in ("editor", "viewer", "restore"):
             for result in ("FAIL", None, "skipped"):

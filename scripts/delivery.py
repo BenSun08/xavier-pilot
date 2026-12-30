@@ -24,17 +24,17 @@ def packet(data, fields):
 
 def change_id(change):
     record(change, ["repository", "base", "head", "snapshot"])
-    require(change["repository"] == "demo/ledger" and change["snapshot"] is None, "expected clean Ledger")
+    require(change["repository"] == "demo/ledger", "expected Ledger")
     base, head = revision(change["base"]), revision(change["head"])
     require(base != head, "expected a change")
-    return base, head
+    return base, head, change["snapshot"]
 
 
-def check_integration(tested, change):
+def integration_id(tested, change):
     record(tested, ["pr", "run", "attempt", "revision"])
-    for field in ("pr", "run", "attempt"):
-        number(tested[field])
-    require(revision(tested["revision"]) not in change_id(change), "expected the integration revision")
+    commit = revision(tested["revision"])
+    require(commit not in change_id(change)[:2], "expected the integration revision")
+    return commit, number(tested["pr"]), number(tested["run"]), number(tested["attempt"])
 
 
 def action_gaps(now, action):
@@ -63,24 +63,22 @@ def compare(saved, now, action):
     """Check one checkpoint. The later integration evidence is irrelevant to the earlier push."""
     gaps = action_gaps(now, action)
     stale = False
-    change = saved.get("change")
-    if change is not None and now.get("change") is not None and change != now["change"]:
-        stale = True
+    try:
+        original = change_id(saved.get("change"))
+        current = change_id(now.get("change"))
+    except ValueError:
         gaps.append("change")
     else:
-        try:
-            change_id(change)
-            change_id(now.get("change"))
-        except ValueError:
+        stale = original != current
+        if stale or current[2] is not None:
             gaps.append("change")
     if saved.get("local") != LOCAL:
         gaps.append("local")
 
     if action == "merge":
-        tested, expected = saved.get("tested"), now.get("integration")
         try:
-            check_integration(tested, change)
-            check_integration(expected, now.get("change"))
+            tested = integration_id(saved.get("tested"), saved.get("change"))
+            expected = integration_id(now.get("integration"), now.get("change"))
         except ValueError:
             gaps.append("integration")
         else:
