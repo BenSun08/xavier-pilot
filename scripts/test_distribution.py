@@ -130,6 +130,9 @@ class Distribution(unittest.TestCase):
                          (str(self.project / ROLE), *current[1:]), (current[0], current[1], "unknown")]:
             self.assertIn("NOT_VERIFIED", self.run_cli(*direct, "--loaded", *supplied, code=1))
         self.assertIn("MATCH", self.run_cli(*direct, "--loaded", *current))
+        for first, last in ((earlier, current), (current, earlier), (current, current)):
+            message = self.run_cli(*direct, "--loaded", *first, "--loaded", *last, code=2)
+            self.assertNotIn("MATCH", message)
         self.run_cli("copy", "project", "Complete", "--loaded", *entry, code=2)
         self.assertEqual(before, snapshot(self.lab))
 

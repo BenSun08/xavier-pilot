@@ -224,7 +224,7 @@ def change(root, vault, target, name, data, action):
 
 def run(args):
     names = selection(args.preset, args.roles)
-    require(not args.loaded or (args.operation == "check" and len(names) == 1),
+    require(not args.loaded or (len(args.loaded) == 1 and args.operation == "check" and len(names) == 1),
             "compare a load observation for one role in check mode")
     require(not args.upgrade or args.operation == "copy", "upgrade applies only to copy")
     require(args.lab.is_absolute() and args.lab.name, "use an absolute disposable lab path")
@@ -252,7 +252,7 @@ def run(args):
             # Evidence is data. Never resolve or open the observed path.
             name = names[0]
             expected = [str(args.lab / args.target / name), ENTRIES[name], RULES]
-            matched = current and args.loaded == expected
+            matched = current and args.loaded[0] == expected
             print("Supplied observation MATCH. Guidance only." if matched
                   else "Loaded procedure NOT_VERIFIED.")
             return int(not matched)
@@ -276,7 +276,7 @@ def main(argv=None):
     parser.add_argument("roles", nargs="*")
     parser.add_argument("--preview", action="store_true", help="plan without writing")
     parser.add_argument("--upgrade", action="store_true", help="allow a backed-up M14 predecessor")
-    parser.add_argument("--loaded", nargs=3, metavar=("DIRECTORY", "ENTRY_SHA256", "RULES_SHA256"),
+    parser.add_argument("--loaded", action="append", nargs=3, metavar=("DIRECTORY", "ENTRY_SHA256", "RULES_SHA256"),
                         help="compare one supplied observation, without discovering or loading a role")
     args = parser.parse_args(argv)
     try:
