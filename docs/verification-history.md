@@ -8,6 +8,14 @@ These records describe the revisions and environments named in each entry. For t
 
 The [initial scope](m0-initial-scope.md) and original definition remain historical sources. M0 retains its meaning. The original M1 workflow and prompting work supplied M1-A recovery and parts of M2 and M3. Broader navigation and provider work remain open. Original M2 planning and execution stays in the backlog. The verification part of original M3 feature assurance moves to M1-B. Its delivery and retrospective work remains open. M12 now covers offline readiness, onboarding and walkthroughs from the original M4 and M5 topics. Original M6 evaluation and release readiness retains its wider acceptance, compatibility and release requirements beyond the new comparison milestone.
 
+## WP14.1 Delivery decisions
+
+The clean `1a8f943` base matched the independently reviewed `7ef075e` tree. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52670910223) and main checks passed. On macOS Python 3.13.7 the baseline passed 334 repository tests and two demo tests.
+
+**WP14.1a.** The baseline had no Delivery role. The first [Ledger comparison](../scripts/delivery.py) matched an unauthorized production trigger even with correct CI. Separate effect checks now hold that operation. Another counterexample showed that a saved assessment could stand in for a current decision. Merge now checks review currency, owner acceptance and comprehension against the independent current conditions. A waiver covers comprehension alone. The [operator cases](../software-engineering/playbook/delivery.md#operator-check) keep the failed importer build, old PR approval and unresolved thread visible.
+
+In an isolated two-file copy, manual inspection compared the seven [route steps](../software-engineering/examples/delivery/route.md) with the missing review, contested disclosure, withheld publication, revoked grant and changed head. A separate sweep checked 1,536 combinations of operation, trigger, authorization, recovery and policy. Three CLI comparisons under a Python audit hook read only the supplied data after import. No writes, execution, network calls or forwarding of a synthetic marker were observed. These checks do not authenticate the invented records or establish host behavior.
+
 ## WP13.4 Evaluate one practice
 
 The clean `3f9a766` base matched the reviewed WP13.3 tree. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52666456766) and main checks passed. The [automatic review](https://github.com/BenSun08/xavier-pilot/pull/20#issuecomment-8207915098) failed to complete and supplied no review credit. Independent review renewed both tasks, package and combined feature at `197bd82` after the evidence-reuse fix. The reviewer checked 384 comparisons and 48 parent follow-ups.

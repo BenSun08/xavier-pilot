@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "change": {
+    "repository": "demo/ledger",
+    "base": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "head": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "snapshot": null
+  },
+  "local": {"editor": "PASS", "viewer": "PASS", "restore": "PASS"},
+  "tested": {
+    "pr": 27,
+    "revision": "cccccccccccccccccccccccccccccccccccccccc",
+    "run": 91,
+    "attempt": 2
+  },
+  "checks": {"access": "PASS", "restore": "PASS"},
+  "prior_failures": "accounted",
+  "reviews": {"task": "independent-approval", "package": "independent-approval", "feature": "independent-approval"},
+  "open": {"critical": 0, "high": 0, "undisposed_medium": 0, "material_gaps": 0}
+}
