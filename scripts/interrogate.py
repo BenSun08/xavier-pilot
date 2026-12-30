@@ -111,16 +111,20 @@ def reconcile_evidence(original, rows, issue, agreement):
         # adds no support. Independent probes may still share the same result line.
         log = "\n" + "\n".join(observation_key(line) for line in lines) + "\n"
         path, line = row["locator"].rsplit("#L", 1)
+        # Placeholders do not identify an observation. Their absence still
+        # prevents confirmation or clearing a report in gaps_for().
+        identity = {"run": row["run"], "observation": capture["observation_id"]}
+        keys = {key: value for key, value in identity.items() if not missing(value)}
+        has_log = any(not missing(value) for value in lines)
         # Only a different path and submission number can denote a harmless later copy.
         attribution = (row["actor"], row["context"], row["kind"], row["run"], line, digest(capture))
-        if index > 1 and attribution in attributions:
+        if index > 1 and (keys or has_log) and attribution in attributions:
             duplicates.append(row["attempt"])
-        elif lines and any(log in earlier or earlier in log for earlier in logs):
+        elif has_log and any(log in earlier or earlier in log for earlier in logs):
             conflicts.add("reused log")
         attributions.add(attribution)
-        keys = dict(run=row["run"], path=path, observation=capture["observation_id"])
-        if lines:
-            # Absence of a capture cannot identify two submissions as one.
+        keys["path"] = path
+        if has_log:
             keys["log"] = log
             if index < 2:
                 logs.append(log)

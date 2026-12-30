@@ -278,6 +278,38 @@ print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
         self.assertEqual(result["retries"], 2)
         self.assertEqual(result["duplicates"], [])
 
+    def test_missing_retry_identities_do_not_conflict_or_count_as_copies(self):
+        for field in ("run", "observation", "log", "all"):
+            self.data = case()
+            rows = self.data["observations"]["attempts"]
+            for n in (2, 3):
+                capture = dict(rows[0]["capture"], log=["unknown"] if field == "log" else [],
+                               observation_id="unknown" if field in ("observation", "all") else f"obs{n}")
+                rows.append(dict(rows[0], attempt=n, capture=capture, locator=f"retry{n}.log#L1",
+                                 run="unknown" if field in ("run", "all") else f"retry{n}"))
+            with self.subTest(field=field):
+                result = self.verdict()
+                self.assertEqual(result["status"], "REPRODUCED")
+                self.assertEqual(result["retries"], 2)
+                self.assertEqual(result["duplicates"], [])
+                self.assertTrue(result["hold"])
+        rows[1]["run"] = rows[2]["run"] = "same-run"
+        rows[2]["capture"]["observation_id"] = "other"
+        self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+
+    def test_missing_identity_on_a_passing_retry_keeps_a_report_open(self):
+        self.data = case("order")
+        rows = self.data["observations"]["attempts"]
+        actual = self.data["agreement"]["expected"]
+        for field in ("run", "observation_id"):
+            retry = dict(rows[0], attempt=2, run="r5", locator="r5.log#L2",
+                         capture=dict(rows[0]["capture"], observation_id="o5", log=["again", actual]))
+            (retry if field == "run" else retry["capture"])[field] = "unknown"
+            rows[1:] = [retry]
+            with self.subTest(field=field):
+                self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+                self.assertTrue(self.verdict()["hold"])
+
     def test_drift_of_finding_evidence_or_target_reopens_the_question(self):
         saved = analysis.assess("interrogate/v1", self.data)
         for subject, field, value in (("target", "revision", "b"*40), ("finding", "criterion", "AC2"),
