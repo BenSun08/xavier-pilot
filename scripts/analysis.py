@@ -7,12 +7,13 @@ import sys
 import current
 import handoff
 import impact
+import interrogate
 from evidence import canonical, digest, identifier, record, require, revision, target, text, workspace
 from github_events import number
 from pilot import serialize
 
 VERSION = "analysis/v1"
-RULES = {"impact/v1": impact}
+RULES = {"impact/v1": impact, "interrogate/v1": interrogate}
 BOUNDARY = "Synthetic, advisory only. Inspect originals and recheck current authority. No action taken."
 
 
