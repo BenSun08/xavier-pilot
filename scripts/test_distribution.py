@@ -67,15 +67,25 @@ class Distribution(unittest.TestCase):
         self.run_cli("check", *selected, code=1)
         self.run_cli("restore", *selected, code=2)
 
+    def test_restore_preserves_mode_change_even_if_bytes_match(self):
+        path = self.predecessor(ROLE)
+        selected = ("user", "Custom", ROLE)
+        self.run_cli("backup", *selected)
+        self.run_cli("copy", *selected, "--upgrade")
+        (path / "SKILL.md").chmod(0o400)
+        before = snapshot(self.lab)
+        self.run_cli("restore", *selected, code=2)
+        self.assertEqual(snapshot(self.lab), before)
+        self.assertEqual((path / "SKILL.md").stat().st_mode & 0o777, 0o400)
+
     def test_wrong_case_in_source_path(self):
         source = self.vault / "domain"
         shutil.copytree(DOMAIN / "skills" / ROLE, source / "skills" / ROLE)
         (source / SOURCE).parent.mkdir()
         (source / SOURCE).write_bytes((DOMAIN / SOURCE).read_bytes())
         with patch("distribution.DOMAIN", source):
-            for folder in ("skills", "references"):
-                original = source / folder
-                wrong = original.rename(source / folder.upper())
+            for original in (source / "skills", source / "references", source):
+                wrong = original.rename(original.with_name(original.name.upper()))
                 before = snapshot(self.lab)
                 self.run_cli("copy", "user", "Custom", ROLE, code=2)
                 self.assertEqual(snapshot(self.lab), before)
@@ -156,7 +166,9 @@ class Distribution(unittest.TestCase):
     def test_ambiguous_neighbor_never_masks_a_duplicate(self):
         path = self.project / "sample"
         path.mkdir()
-        for header in ('name: sample\n"name": xavier-pilot', 'name: sample\nname: "xavier-pilot"',
+        for header in ('name: sample\ndescription: "safe"\rname: xavier-pilot',
+                       'name: sample\ndescription: "safe"\u2028name: xavier-pilot',
+                       'name: sample\n"name": xavier-pilot', 'name: sample\nname: "xavier-pilot"',
                        'name: sample\nNAME: xavier-pilot',
                        '"name": xavier-pilot\ndescription: "alias"\nmetadata:\n  name: other'):
             (path / "SKILL.md").write_text("---\n" + header + "\n---\n")

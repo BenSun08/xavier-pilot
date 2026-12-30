@@ -1,6 +1,6 @@
 """Preview or rehearse one offline distribution in a disposable two-root lab."""
 import argparse
-from contextlib import ExitStack
+from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -62,8 +62,16 @@ def payload(parent, name):
         return entry, rules
 
 
+@contextmanager
+def exact_root(path):
+    with root_directory(path.parent) as parent:
+        require(present(parent, path.name), "missing root")
+        with directory(parent, path.name) as root:
+            yield root
+
+
 def release(names):
-    with root_directory(DOMAIN) as root:
+    with exact_root(DOMAIN) as root:
         require(present(root, SOURCE.parent.name) and present(root, "skills"),
                 "missing release directories")
         with directory(root, SOURCE.parent.name) as refs:
@@ -88,9 +96,10 @@ def conflicts(root, names):
                 continue
             entry = contents(role, "SKILL.md").decode("utf-8")
             # Accept only the flat, single-name subset used in these fixtures.
-            match = re.match(r'---\nname: ([a-zA-Z0-9_.-]+)\n(?:description: [^\n]+\n)?---\n',
+            match = re.match(r'---\nname: ([a-zA-Z0-9_.-]+)\n(?:description: ([^\n]+)\n)?---\n',
                              entry.replace("\r\n", "\n"))
-            require(match and match[1].casefold() not in names, "ambiguous or duplicate role")
+            require(match and (match[2] or "").isprintable() and match[1].casefold() not in names,
+                    "ambiguous or duplicate role")
 
 
 def write(parent, name, data):
@@ -111,9 +120,15 @@ def create(parent, name, data):
 
 
 def identity(root, parent, name):
-    target = os.stat(name, dir_fd=parent, follow_symlinks=False)
+    """Bind receipts to the root and both files, including local metadata edits."""
     base = os.fstat(root)
-    return f"{base.st_dev} {base.st_ino} {target.st_dev} {target.st_ino}\n".encode()
+    lines = [f"{base.st_dev} {base.st_ino}"]
+    with directory(parent, name) as role, directory(role, "references") as refs:
+        for fd, leaf in ((role, "SKILL.md"), (refs, COPY.name)):
+            for info in (os.fstat(fd), os.stat(leaf, dir_fd=fd, follow_symlinks=False)):
+                lines.append(f"{info.st_dev} {info.st_ino} {info.st_mode} {info.st_uid} "
+                             f"{info.st_gid} {info.st_mtime_ns}")
+    return ("\n".join(lines) + "\n").encode()
 
 
 def verify_backup(store, root, name, current, restore):
@@ -212,7 +227,7 @@ def run(args):
     require(not args.upgrade or args.operation == "copy", "upgrade applies only to copy")
     require(args.lab.is_absolute() and args.lab.name, "use an absolute disposable lab path")
     source = release(names)
-    with root_directory(args.lab) as lab, ExitStack() as stack:
+    with exact_root(args.lab) as lab, ExitStack() as stack:
         require(set(os.listdir(lab)) == {*ROOTS, "vault"}, "expected user, project and vault only")
         dirs = {key: stack.enter_context(directory(lab, key)) for key in (*ROOTS, "vault")}
         require(len({(os.fstat(fd).st_dev, os.fstat(fd).st_ino) for fd in dirs.values()}) == 3,
