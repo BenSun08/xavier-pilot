@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 import subprocess
 import sys
+import unicodedata
 import unittest
 
 import analysis
@@ -115,6 +116,17 @@ print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
         self.first["locator"] = "second.log#L2"
         self.first["capture"]["log"] = ["run two", "A different failure"]
         self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+
+    def test_canonically_equivalent_log_copies_are_one_observation(self):
+        original = self.data["source"]["capture"]["log"]
+        original[0] = "Résumé du contrôle"
+        self.data["finding"]["source_id"] = digest(self.data["source"])
+        self.first["capture"]["log"][0] = unicodedata.normalize("NFD", original[0])
+        self.assertNotEqual(original, self.first["capture"]["log"])
+        saved = analysis.assess("interrogate/v1", self.data)
+        self.assertEqual(saved["assessment"]["status"], "UNCONFIRMED")
+        self.assertIn("reused log", saved["assessment"]["gaps"])
+        self.assertEqual(saved["sources"], self.data)
 
     def test_unsupported_claim_can_be_ruled_out_only_with_matched_contrary_evidence(self):
         self.use_negative_control()

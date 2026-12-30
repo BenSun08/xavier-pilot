@@ -1,10 +1,9 @@
 """Score a fixed, synthetic two-arm comparison. No collection or adoption decisions."""
 from collections import defaultdict
 import re
-import unicodedata
 
 from comparison import LIMITS, controls
-from current import missing
+from current import missing, observation_key
 from evidence import digest, identifier, record, require, text
 from findings import location
 
@@ -17,11 +16,6 @@ CHOICES = {"A": "without", "B": "with"}
 
 def fingerprint(value):
     require(re.fullmatch("[0-9a-f]{64}", text(value, "digest")), "invalid digest")
-
-
-def comparison_key(value):
-    """Compare observations without rewriting any archived text or identity."""
-    return " ".join(unicodedata.normalize("NFC", value.casefold()).split())
 
 
 def validate_plan(plan):
@@ -47,7 +41,7 @@ def validate_plan(plan):
         record(case, ["id", "task", "input", "artifact", "expected"])
         for key in ("id", "task", "artifact"):
             require(not missing(identifier(case[key])), "missing task identity")
-        content = comparison_key(text(case["input"], "input"))
+        content = observation_key(text(case["input"], "input"))
         require(case["id"] not in cases and case["task"] not in tasks and
                 not missing(content) and content not in inputs, "duplicate or missing control")
         cases[case["id"]] = case
@@ -168,7 +162,7 @@ def reused(runs, reviews):
         if uid in reviews:
             refs.append(("line", reviews[uid]["locator"]))
         for kind, value in refs:
-            references[kind, comparison_key(value)].append((uid, run["attempt"]))
+            references[kind, observation_key(value)].append((uid, run["attempt"]))
     conflicts = set()
     for uses in references.values():
         if len(uses) > 1:

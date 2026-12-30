@@ -1,7 +1,7 @@
 """Test one existing claim against a separate, same-target observation."""
 import re
 
-from current import missing
+from current import missing, observation_key
 from evidence import digest, identifier, record, require, text
 from findings import location
 
@@ -109,7 +109,7 @@ def reconcile_evidence(original, rows, issue, agreement):
 
         # Keep line boundaries. Quoting a complete log between new headers and footers
         # adds no support. Independent probes may still share the same result line.
-        log = "\n" + "\n".join(lines).casefold() + "\n"
+        log = "\n" + "\n".join(observation_key(line) for line in lines) + "\n"
         path, line = row["locator"].rsplit("#L", 1)
         # Only a different path and submission number can denote a harmless later copy.
         attribution = (row["actor"], row["context"], row["kind"], row["run"], line, digest(capture))

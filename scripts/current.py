@@ -41,6 +41,11 @@ def read_input(path):
     return parse(data.decode("utf-8"))
 
 
+def observation_key(value):
+    """Detect equivalent copies without rewriting raw inputs or their digests."""
+    return " ".join(unicodedata.normalize("NFC", value.casefold()).split())
+
+
 def decoration(char):
     return not char.isalnum() or "APOSTROPHE" in unicodedata.name(char, "")
 
