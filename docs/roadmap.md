@@ -9,7 +9,8 @@
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
 | WP13.1 | [Impact and analysis replay](../software-engineering/playbook/impact.md) · [local checks](verification-history.md#wp131-impact-and-replay) | [PR 18](https://github.com/BenSun08/xavier-pilot/pull/18) merged at `e556b0e`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52661049531) passed. |
-| WP13.2 | [Interrogate](../software-engineering/playbook/interrogate.md) · [local checks](verification-history.md#wp132-verify-an-existing-finding) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp13-2-interrogate) from `e556b0e`. |
+| WP13.2 | [Interrogate](../software-engineering/playbook/interrogate.md) · [local checks](verification-history.md#wp132-verify-an-existing-finding) | [PR 19](https://github.com/BenSun08/xavier-pilot/pull/19) merged at `4fd119c`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52664407689) passed. |
+| WP13.3 | [Arena](../software-engineering/playbook/arena.md) · [local checks](verification-history.md#wp133-compare-supplied-alternatives) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp13-3-arena) from `4fd119c`. |
 
 **M12 delivered · packages 6–8 of 19.** Start with [project entry](../software-engineering/playbook/start.md), [diagnose a failure](../software-engineering/playbook/diagnose.md) or [try the exercise](../software-engineering/examples/orchard/exercise.md) before reading the explanation. The four new roles use the same local rules as Essential. These examples establish no host selection, learner result or target deployment.
 

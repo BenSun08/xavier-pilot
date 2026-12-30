@@ -67,6 +67,41 @@ class Arena(Process):
         self.assertIn("exceeded minutes", verdict["excluded"]["B"])
         self.assertIsNone(verdict["result"])
 
+    def test_unranked_example_keeps_every_exclusion_and_the_distinguishing_check(self):
+        self.data.update(target=example("arena/alternatives"), evidence=example("arena/limits"),
+                         judgments=example("arena/unranked"))
+        args = self.roles(self.data)
+        saved = self.cli("archive", "arena/v1", *args)
+        decision = saved["assessment"]
+        self.assertEqual(decision["status"], "OPEN")
+        self.assertIsNone(decision["result"])
+        self.assertEqual(decision["eligible"], [])
+        self.assertEqual(decision["excluded"], {
+            "C": ["D FAIL"], "D": ["exceeded minutes"],
+            "E": ["different environment"], "H": ["missing evaluation"]})
+        self.assertEqual(len(set(decision["candidate_ids"].values())), 4)
+        self.assertEqual(saved["sources"]["evidence"]["hybrids"], [dict(id="H", parents=["C", "D"])])
+        self.assertIn("column number", saved["sources"]["basis"]["unknown"])
+        self.assertIn("caller contract", saved["sources"]["basis"]["cheapest_check"])
+        self.assertEqual(self.cli("replay", self.save("archive", saved), *args)["status"], "MATCH")
+        rows = self.data["evidence"]["rows"]
+        rows[1]["minutes"] = 12
+        rows[2]["environment"] = self.data["basis"]["environment"]
+        self.assertEqual(self.assess()["eligible"], ["D", "E"])
+        self.assertIsNone(self.assess()["result"])
+        rows[1]["checks"][1]["outcome"] = "FAIL"
+        self.assertIn("O FAIL", self.assess()["excluded"]["D"])
+
+    def test_new_judgment_reopens_choice_without_altering_hard_evidence(self):
+        saved = analysis.assess("arena/v1", self.data)
+        self.data["judgments"] = example("arena/split")
+        self.assertEqual(analysis.replay(saved, self.data)["status"], "STALE")
+        fresh = self.assess()
+        self.assertEqual(fresh["eligible"], ["A", "B"])
+        self.assertEqual(fresh["gaps"], ["disagreement"])
+        self.assertIsNone(fresh["result"])
+        self.assertEqual(self.cli("assess", "arena/v1", *self.roles(self.data))["status"], "OPEN")
+
     def test_one_design_can_receive_a_critique(self):
         self.candidates.pop()
         self.rows.pop()
