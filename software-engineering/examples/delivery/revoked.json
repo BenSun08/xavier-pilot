@@ -1,0 +1,15 @@
+{
+  "synthetic": true,
+  "operation": {
+    "id": "D28",
+    "action": "deploy",
+    "repository": "demo/ledger",
+    "target": "ledger-test",
+    "revision": "cccccccccccccccccccccccccccccccccccccccc",
+    "artifact": "ledger-27"
+  },
+  "access": "observe-only",
+  "remaining": 1,
+  "history": null,
+  "nodes": {}
+}

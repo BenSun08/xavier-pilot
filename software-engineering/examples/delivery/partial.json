@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "operation": {
+    "id": "D28",
+    "action": "deploy",
+    "repository": "demo/ledger",
+    "target": "ledger-test",
+    "revision": "cccccccccccccccccccccccccccccccccccccccc",
+    "artifact": "ledger-27"
+  },
+  "access": "observe-only",
+  "remaining": 0,
+  "history": "failed",
+  "nodes": {
+    "east": {"artifact": "ledger-27", "editor": "error", "viewer": "denied"},
+    "west": {"artifact": "ledger-26", "editor": "denied", "viewer": "denied"}
+  }
+}

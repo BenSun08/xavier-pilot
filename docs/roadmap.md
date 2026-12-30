@@ -8,7 +8,7 @@
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
-| WP14.1 | [Delivery decisions](../software-engineering/examples/delivery/route.md) · [local checks](verification-history.md#wp141-delivery-decisions) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp14-1-delivery) from `1a8f943`. |
+| WP14.1 | [Delivery decisions](../software-engineering/examples/delivery/route.md) · [recovery](../software-engineering/examples/delivery/incident.md) · [local checks](verification-history.md#wp141-delivery-decisions) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp14-1-delivery) from `1a8f943`. |
 | WP14.2 | [Retrospective](implementation-plan.md#wp142-learn-from-a-delivery-without-changing-policy) | Follows WP14.1. |
 
 **M13 delivered · packages 9–12 of 19.** Select each analysis separately. [Essential](../software-engineering/workflows/essential.md) retains its six roles and ordinary checks even with every analysis absent. The four analyses share [offline replay](../software-engineering/playbook/impact.md#replay-an-analysis). The synthetic comparisons establish no real-world benefit or adoption decision.

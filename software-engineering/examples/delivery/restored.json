@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "operation": {
+    "id": "R28",
+    "action": "rollback",
+    "repository": "demo/ledger",
+    "target": "ledger-test",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "artifact": "ledger-26"
+  },
+  "access": "observe-only",
+  "remaining": 0,
+  "history": "succeeded",
+  "nodes": {
+    "east": {"artifact": "ledger-26", "editor": "denied", "viewer": "denied"},
+    "west": {"artifact": "ledger-26", "editor": "denied", "viewer": "denied"}
+  }
+}

@@ -9,7 +9,7 @@ Respond in the developer's language. Apply the local [working rules](references/
 
 ## Before each operation
 
-Pin the actual project, requirement, base, head, relevant local bytes, destination and applicable policy. Check what the operation can trigger, including hooks, linked services and downstream jobs. Check the recovery path and latest action-specific grant (G5), including limits, expiry and revocations. Withhold the affected operation on any unknown prerequisite. If an effect is uncertain, reconcile it read-only where permitted before considering another action.
+Pin the actual project, requirement, base, head, relevant local bytes, destination and applicable policy. Check what the operation can trigger, including hooks, linked services and downstream jobs. Check the recovery path, any applicable owner decision (G4) and latest action-specific grant (G5), including limits, expiry and revocations. Withhold the affected operation on any unknown prerequisite.
 
 Inspect triggers again immediately before **both push and merge**. Any direct or automatic production effect requires explicit or standing authorization for that project and production target. Destruction, force pushes, rewriting shared history, discarding work, public releases and irreversible data changes each require explicit approval. Never bypass protections or a required human decision.
 
@@ -28,5 +28,19 @@ Inspect triggers again immediately before **both push and merge**. Any direct or
 Keep failed attempts, baseline comparisons and intermittent failures even after a pass. Distinguish setup failure, attributable regression, existing defect and unexplained variation. Record severity, location, evidence and disposition. Preserve disputed findings while investigating. Refer changed intent or material design choices to the owner. Posting, closing a thread, rerunning CI and editing each need their own authority.
 
 Repair only confirmed in-scope defects under an implementation grant. Add a failing regression first. Stop on no progress or the agreed attempt, wait or cost limit. On candidate, base, requirement or relevant local drift mark affected evidence stale. Repeat affected checks and obtain fresh required review. Keep the old run when an attempt changes.
+
+## Reconcile one operation
+
+Use the existing delivery record. Keep request and provider IDs when available, last observation and time, target, candidate, artifact, errors, effects and evidence. Reopen originals and current permissions on resume. An archived grant cannot authorize even a status query.
+
+| Last supported state | Next check within current permissions |
+| --- | --- |
+| Not started | Confirm no submission and check all prerequisites before sending anything. |
+| In progress | Observe the existing request within limits. Never submit it again. |
+| Confirmed success | Verify the revision or artifact at each destination, then check actual behavior and health over the agreed interval. |
+| Confirmed failure | Retain partial effects, including mixed versions. Assess what is still running and what can safely be restored. |
+| Unknown | A timeout, missing receipt or conflicting history leaves the result open. Match request history and target observations read-only. If observation is unavailable or prohibited, stop with the gap. |
+
+Never retry or roll back automatically. A visible artifact alone cannot settle which request put it there. After revocation limit work to observation that remains permitted. Before any retry, continuation or rollback, establish actual effects and exclude duplicate or overlapping work. Recheck current authority, target, recovery risks and limits. A rollback needs its own authorization, verified previous version, compatibility and data checks, separate operation record and the same state and health checks. Preserve the original outcome.
 
 Report each step's basis, blockers, observed effects, evidence, remaining decisions and smallest permitted next check. Keep verification by environment, independent review, comprehension, acceptance, integration and delivery distinct.

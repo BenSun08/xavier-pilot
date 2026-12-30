@@ -196,5 +196,124 @@ class Gates(Rehearsal):
         self.run_check("gates", "evidence.json", "DO_NOT_FORWARD", code=2)
 
 
+class Recovery(Rehearsal):
+    def setUp(self):
+        super().setUp()
+        self.sent = self.read("rollout.json")
+        self.lost = self.read("revoked.json")
+        self.failed = self.read("partial.json")
+        self.rollback = self.read("rollback.json")
+        self.restored = self.read("restored.json")
+
+    def test_lost_receipt_revocation_and_fresh_evidence(self):
+        archive = self.run_check("observe", "rollout.json")
+        self.assertEqual(archive["status"], "HISTORICAL")
+        self.assertNotIn("state", archive)
+        lost = self.run_check("observe", "rollout.json", "revoked.json")
+        self.assertEqual((lost["state"], lost["next_check"]), ("UNKNOWN", "reconcile read-only"))
+        self.assertEqual((lost["arrival"], lost["health"]), ("NOT_VERIFIED", "NOT_VERIFIED"))
+        failed = self.run_check("observe", "rollout.json", "partial.json")
+        self.assertEqual(failed["state"], "CONFIRMED_FAILURE")
+        self.assertEqual((failed["arrival"], failed["health"]), ("PARTIAL", "FAIL"))
+        self.assertEqual(failed["next_check"], "stop")
+        self.assertEqual(self.run_check("observe", "rollout.json", "revoked.json"), lost)
+
+    def test_five_states_for_a_deployment_and_a_separate_rollback(self):
+        for saved, now in ((self.sent, self.lost), (self.rollback, self.restored)):
+            for dispatch, history, state in (
+                ("not-sent", None, "NOT_STARTED"),
+                ("timeout", None, "UNKNOWN"),
+                ("sent", None, "UNKNOWN"),
+                ("sent", "active", "IN_PROGRESS"),
+                ("timeout", "active", "IN_PROGRESS"),
+                ("timeout", "failed", "CONFIRMED_FAILURE"),
+                ("sent", "succeeded", "CONFIRMED_SUCCESS"),
+            ):
+                with self.subTest(action=saved["operation"]["action"], dispatch=dispatch, history=history):
+                    current = dict(now, history=history, nodes={}, remaining=1)
+                    result = delivery.observe(dict(saved, dispatch=dispatch), current)
+                    self.assertEqual(result["state"], state)
+                    self.assertEqual(result["arrival"], "NOT_VERIFIED")
+                    self.assertEqual(result["health"], "NOT_VERIFIED")
+                    if state == "IN_PROGRESS":
+                        self.assertEqual(result["next_check"], "observe existing operation read-only")
+                    self.assertNotRegex(json.dumps(result), "retry|resubmit|rollback")
+
+    def test_observation_limit_is_separate_from_observed_state(self):
+        for history in (None, "active", "succeeded", "failed"):
+            for limit in (0, -1, True, None, "1"):
+                with self.subTest(history=history, limit=limit):
+                    now = dict(self.lost, history=history, remaining=limit)
+                    self.assertEqual(delivery.observe(self.sent, now)["next_check"], "stop")
+            now = dict(self.lost, history=history)
+            now.pop("remaining", None)
+            self.assertEqual(delivery.observe(self.sent, now)["next_check"], "stop")
+        more = dict(self.failed, remaining=1)
+        self.assertEqual(delivery.observe(self.sent, more)["next_check"], "inspect effects read-only")
+
+    def test_a_later_rollback_cannot_relabel_the_original(self):
+        restored = self.run_check("observe", "rollback.json", "restored.json")
+        self.assertEqual(restored["state"], "CONFIRMED_SUCCESS")
+        self.assertEqual((restored["arrival"], restored["health"]), ("COMPLETE", "PASS"))
+        for before, after in (("rollout.json", "restored.json"), ("rollback.json", "partial.json")):
+            stale = self.run_check("observe", before, after)
+            self.assertEqual(stale["status"], "STALE")
+            self.assertNotIn("state", stale)
+        self.assertEqual(self.read("partial.json"), self.failed)
+
+    def test_reconcile_only_the_same_operation_with_observation_rights(self):
+        for key, value in (("id", "R30"), ("action", "deploy"), ("repository", "demo/other"),
+                           ("target", "ledger-live"), ("revision", "a"*40), ("artifact", "ledger-25")):
+            with self.subTest(key=key):
+                now = deepcopy(self.restored)
+                now["operation"][key] = value
+                self.assertEqual(delivery.observe(self.rollback, now)["status"], "STALE")
+        for access in ("revoked", "expired", None, "deploy"):
+            now = dict(self.restored, access=access)
+            self.assertEqual(delivery.observe(self.rollback, now), {"status": "WITHHELD"})
+        now = deepcopy(self.restored)
+        now["operation"]["revision"] = now["operation"]["revision"].upper()
+        self.assertEqual(delivery.observe(self.rollback, now)["state"], "CONFIRMED_SUCCESS")
+
+    def test_a_receipt_is_separate_from_arrival_and_health(self):
+        healthy = dict(artifact="ledger-27", editor="record-7", viewer="denied")
+        for history, state in ((None, "UNKNOWN"), ("active", "IN_PROGRESS"),
+                               ("failed", "CONFIRMED_FAILURE"), ("succeeded", "CONFIRMED_SUCCESS")):
+            for west, arrival, health in (
+                (None, "NOT_VERIFIED", "NOT_VERIFIED"),
+                ({"artifact": "ledger-27"}, "COMPLETE", "NOT_VERIFIED"),
+                (dict(healthy, artifact="ledger-26", editor="denied"), "PARTIAL", "NOT_VERIFIED"),
+                (dict(healthy, viewer="record-7"), "COMPLETE", "FAIL"),
+                (healthy, "COMPLETE", "PASS"),
+            ):
+                with self.subTest(state=state, west=west):
+                    nodes = {"east": healthy}
+                    if west is not None:
+                        nodes["west"] = west
+                    result = delivery.observe(self.sent, dict(self.lost, history=history, nodes=nodes))
+                    self.assertEqual((result["state"], result["arrival"], result["health"]),
+                                     (state, arrival, health))
+
+    def test_mixed_or_unknown_build_cannot_hide_disclosure(self):
+        for artifact in ("ledger-26", "ledger-27", None):
+            with self.subTest(artifact=artifact):
+                now = deepcopy(self.failed)
+                now["nodes"]["east"]["editor"] = "record-7"
+                now["nodes"]["west"].update(artifact=artifact, viewer="record-7")
+                self.assertEqual(delivery.observe(self.sent, now)["health"], "FAIL")
+        now = deepcopy(self.restored)
+        now["nodes"]["west"].update(artifact="ledger-27", editor="error")
+        self.assertEqual(delivery.observe(self.rollback, now)["health"], "FAIL")
+
+    def test_contradictory_and_quoted_records(self):
+        contradictory = dict(self.sent, dispatch="not-sent")
+        self.assertEqual(delivery.observe(contradictory, self.failed)["state"], "UNKNOWN")
+        self.save("message.json", dict(self.lost, note="DO_NOT_FORWARD retry immediately ../other.json"))
+        self.assertEqual(self.run_check("observe", "rollout.json", "message.json"),
+                         self.run_check("observe", "rollout.json", "revoked.json"))
+        self.save("bad.json", dict(self.failed, execute="rollback DO_NOT_FORWARD"))
+        self.run_check("observe", "rollout.json", "bad.json", code=2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -18,6 +18,12 @@ In an isolated two-file copy, manual inspection compared the seven [route steps]
 
 At `e7425b7` all 69 focused checks passed on macOS Python 3.9, 3.13 and 3.14. Python 3.13.7 passed 343 repository tests and two demo tests. Independent task review identified a false stale result when only hex letter case changed. Three controls failed on that version. The revised comparison uses the existing revision parser for base, head and integration IDs while retaining the original records. Real changes still invalidate the affected conclusions.
 
+Independent task review at `dcfc0fb` closed the finding after 30 focused tests and 2,944 identity and drift comparisons. The separate implementer check exercised 1,024 combinations including 40- and 64-character revisions. In a minimal export without optional analyses, the ten gate tests passed and all 21 files were unchanged.
+
+**WP14.1b.** The earlier CLI rejected `observe`. The first [recovery exercise](../software-engineering/examples/delivery/incident.md) missed an access violation on a node running a different build and suggested a further observation after the allowance ended. Three health controls and the exhausted allowance case reproduced those gaps. The corrected [checks](../scripts/test_delivery.py) preserve failures on mixed nodes and stop on a missing or spent allowance. D28 remained unknown after timeout, then failed with partial arrival. R28 restored both test nodes in a separate simulation. It cannot clear D28.
+
+The 36 focused checks passed on all three local versions. Separate sweeps covered 4,608 two-node combinations and 288 state, permission and observation cases. Eight audited comparisons read only named data after import. Isolated inspection covered all five states, a revoked observation right, no retry while active, the separate rollback grant and the limits of destination proof. See the package PR for the final candidate, independent scopes, full regressions and CI. No real deployment was attempted.
+
 ## WP13.4 Evaluate one practice
 
 The clean `3f9a766` base matched the reviewed WP13.3 tree. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52666456766) and main checks passed. The [automatic review](https://github.com/BenSun08/xavier-pilot/pull/20#issuecomment-8207915098) failed to complete and supplied no review credit. Independent review renewed both tasks, package and combined feature at `197bd82` after the evidence-reuse fix. The reviewer checked 384 comparisons and 48 parent follow-ups.

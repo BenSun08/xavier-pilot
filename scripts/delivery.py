@@ -1,4 +1,5 @@
 """Rehearse saved Ledger delivery decisions. Never contact a provider or perform an action."""
+import re
 import sys
 
 from current import read_input
@@ -100,14 +101,88 @@ def gates(saved, now=None):
     return {action: compare(saved, now, action) for action in DESTINATIONS}
 
 
+STATES = {"active": "IN_PROGRESS", "succeeded": "CONFIRMED_SUCCESS", "failed": "CONFIRMED_FAILURE"}
+NEXT_CHECK = {
+    "NOT_STARTED": "check prerequisites and authority",
+    "IN_PROGRESS": "observe existing operation read-only",
+    "UNKNOWN": "reconcile read-only",
+    "CONFIRMED_SUCCESS": "check destination and health read-only",
+    "CONFIRMED_FAILURE": "inspect effects read-only",
+}
+
+
+def operation_key(operation):
+    record(operation, ["id", "action", "repository", "target", "revision", "artifact"])
+    return dict(operation, revision=revision(operation["revision"]))
+
+
+def destination(operation, nodes):
+    """Grade two named nodes. The older version deliberately denies both roles."""
+    require(isinstance(nodes, dict) and nodes.keys() <= {"east", "west"}, "unexpected nodes")
+    editor_result = {"ledger-26": "denied", "ledger-27": "record-7"}
+    observed = matched = passed = 0
+    failed = False
+    for node in nodes.values():
+        record(node, [], ["artifact", "editor", "viewer"])
+        artifact, editor, viewer = node.get("artifact"), node.get("editor"), node.get("viewer")
+        # A disclosure or probe error matters even while builds differ or identity is missing.
+        if viewer in ("record-7", "error") or editor == "error":
+            failed = True
+        if not isinstance(artifact, str) or artifact not in editor_result:
+            continue
+        observed += 1
+        if editor in ("record-7", "denied") and editor != editor_result[artifact]:
+            failed = True
+        if artifact == operation["artifact"]:
+            matched += 1
+            if editor == editor_result[artifact] and viewer == "denied":
+                passed += 1
+    arrival = ("DIFFERENT", "PARTIAL", "COMPLETE")[matched] if observed == 2 else "NOT_VERIFIED"
+    health = "FAIL" if failed else "PASS" if passed == 2 else "NOT_VERIFIED"
+    return arrival, health
+
+
+def observe(saved, now=None):
+    """Reconcile one request. Neither visible artifacts nor elapsed time resolve a lost receipt."""
+    packet(saved, ["operation", "dispatch"])
+    operation = operation_key(saved.get("operation"))
+    require(operation["repository"] == "demo/ledger" and operation["target"] == "ledger-test",
+            "expected Ledger test destination")
+    require(isinstance(operation["id"], str) and re.fullmatch(r"[DR][1-9][0-9]*", operation["id"]),
+            "expected request ID")
+    require((operation["id"][0], operation["action"], operation["artifact"]) in (
+        ("D", "deploy", "ledger-27"), ("R", "rollback", "ledger-26")), "unexpected operation")
+    require(saved.get("dispatch") in ("not-sent", "sent", "timeout"), "missing dispatch record")
+    if now is None:
+        return dict(status="HISTORICAL")
+    packet(now, ["operation", "access", "remaining", "history", "nodes"])
+    if now.get("access") != "observe-only":
+        return dict(status="WITHHELD")
+    if operation_key(now.get("operation")) != operation:
+        return dict(status="STALE")
+
+    history = now.get("history")
+    require(history is None or isinstance(history, str) and history in STATES, "unknown history entry")
+    if saved["dispatch"] == "not-sent":
+        state = "NOT_STARTED" if history is None else "UNKNOWN"
+    else:
+        state = STATES.get(history, "UNKNOWN")
+    arrival, health = destination(operation, now.get("nodes", {}))
+    remaining = now.get("remaining")
+    next_check = NEXT_CHECK[state] if type(remaining) is int and remaining > 0 else "stop"
+    return dict(status="MATCH", state=state, arrival=arrival, health=health, next_check=next_check)
+
+
 def main(args):
     if args == ["--help"]:
         print("delivery.py gates EVIDENCE [CURRENT]")
+        print("delivery.py observe OPERATION [OBSERVATION]")
         print(BOUNDARY)
         return 0
     try:
-        require(len(args) in (2, 3) and args[0] == "gates", "expected saved inputs")
-        result = gates(*(read_input(path) for path in args[1:]))
+        handlers = {"gates": gates, "observe": observe}
+        require(len(args) in (2, 3) and args[0] in handlers, "expected saved inputs")
+        result = handlers[args[0]](*(read_input(path) for path in args[1:]))
         output = serialize(dict(result, boundary=BOUNDARY))
     except (OSError, ValueError, RecursionError):
         print("Invalid exercise. Supply the named regular JSON files only.", file=sys.stderr)
