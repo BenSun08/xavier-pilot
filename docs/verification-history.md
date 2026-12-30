@@ -16,6 +16,8 @@ The clean `e556b0e` base matched the reviewed WP13.1 tree. Both [PR jobs](https:
 
 **WP13.2b.** The [practice cases](../software-engineering/playbook/interrogate.md) preserved the loader and caller locations. A separate observation corroborated silent loss. Reusing the log or changing only the revision left confirmation open. The negative control ruled out reversed order under its own conditions. The [operator check](../scripts/test_interrogate.py) also ran a fixed disposable loader. It returned only the second value for a duplicate and both full rows in order for the control. Inspection of the isolated role covered a missing claim, self-review, denied repair and resumption with fresh observations. These checks cannot establish actual independence or resolve a review thread. See the package PR for the exact final candidate, review and CI.
 
+Independent combined review at `214f1d7` showed that a retry could claim success despite a contradictory or missing log line. The original 289 tests passed on all three local versions. Five new controls reproduced an incorrect release of the hold, including missing environment and changed artifact. The corrected negative decision checks every retry against its cited line and original conditions. A valid passing retry still cannot displace a reproduced first failure.
+
 ## WP13.1 Impact and replay
 
 The clean `dd80811` base matched the reviewed WP12.3 tree. Both main jobs passed. On macOS Python 3.13.7 the baseline passed 260 repository tests and two demo tests. No owner-local definition or design input entered the change.

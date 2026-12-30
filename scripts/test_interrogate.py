@@ -126,6 +126,31 @@ print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
         self.first["capture"]["environment"] = "other"
         self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
 
+    def test_a_retry_must_support_its_declared_pass_before_a_hold_can_clear(self):
+        self.data = case("order")
+        rows = self.data["observations"]["attempts"]
+        actual = rows[0]["capture"]["actual"]
+        retry = dict(rows[0], attempt=2, run="r9", locator="retry.log#L2",
+                     capture=dict(rows[0]["capture"], observation_id="o9", log=["later", actual]))
+        rows.append(retry)
+        self.assertEqual(self.verdict()["status"], "RULED_OUT")
+        for field, value, gap in (("log", ["later", "Reversed rows 2,B then 7,A"], "unsupported evidence line"),
+                                  ("log", [], "unsupported evidence line"),
+                                  ("locator", "retry.log#L3", "unsupported evidence line"),
+                                  ("environment", "unknown", "missing environment"),
+                                  ("artifact", "different", "different artifact")):
+            item = retry if field in retry else retry["capture"]
+            original, item[field] = item[field], value
+            with self.subTest(field=field, value=value):
+                args = self.roles(self.data)
+                saved = self.cli("archive", "interrogate/v1", *args)
+                result = saved["assessment"]
+                self.assertEqual(result["status"], "UNCONFIRMED")
+                self.assertTrue(result["hold"])
+                self.assertIn(gap, result["gaps"])
+                self.assertEqual(self.cli("replay", self.save("saved", saved), *args)["status"], "MATCH")
+            item[field] = original
+
     def use_negative_control(self):
         self.data["source"]["kind"] = "report"
         self.data["finding"]["source_id"] = digest(self.data["source"])

@@ -38,4 +38,6 @@ python3 -B scripts/analysis.py assess interrogate/v1 request="$D/request.json" t
 
 Expect `REPRODUCED`, `UNCONFIRMED`, `UNCONFIRMED`, `RULED_OUT`. Use [archive and replay](impact.md#replay-an-analysis) with the same six roles for the locations, gaps, conditions and evidence. The first attempt is the independent test. Keep retries numbered in order. They cannot supply another first attempt or remove a supported failure. A later exact copy with a changed path is listed in `duplicates` and adds no retry. Conflicting attributions or a complete copied log embedded in the witness leave confirmation open.
 
+Before ruling out a report, match each retry's stated pass to its cited line and the original conditions. A missing line, contradictory capture or mismatched build leaves the question open. A supported first failure still stands after a passing retry.
+
 Run `python3 -B scripts/test_interrogate.py -v` for the public cases, two local loader controls on an isolated copy, altered inputs, retries and a rehashed false result. The controls exercise the local interpreter only. They cannot establish real reviewer or observer independence.

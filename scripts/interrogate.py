@@ -159,10 +159,16 @@ def assess(sources, locations):
         if not gaps:
             if actual == issue["violation"]:
                 status = "REPRODUCED"
-            elif (actual == agreement["expected"] and original["kind"] == "report"
-                  and all(r["capture"]["actual"] == actual for r in rows[1:])):
-                status = "RULED_OUT"
-                result.update(conditions=agreement, contrary=first["locator"])
+            elif actual == agreement["expected"] and original["kind"] == "report":
+                # A retry cannot overturn a reproduced failure. To rule a report
+                # out, every claimed pass must agree with its capture and scope.
+                for retry in rows[1:]:
+                    gaps.extend(gaps_for(retry, issue, agreement))
+                    if retry["capture"]["actual"] != actual:
+                        gaps.append("conflicting evidence or different outcome")
+                if not gaps:
+                    status = "RULED_OUT"
+                    result.update(conditions=agreement, contrary=first["locator"])
             else:
                 gaps.append("conflicting evidence or different outcome")
 
