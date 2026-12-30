@@ -30,6 +30,7 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 | Blind comparison of supplied alternatives | [Arena comparisons](software-engineering/playbook/arena.md#operator-check) | `python3 -B scripts/test_arena.py -v` |
 | Two-arm practice evaluation and incident coverage | [Eval comparison](software-engineering/playbook/eval.md#operator-check) | `python3 -B scripts/test_practice.py -v` and `python3 -B scripts/test_comparison.py` |
 | Delivery decisions and production triggers | [Ledger rehearsal](software-engineering/playbook/delivery.md#operator-check) | `python3 -B scripts/test_delivery.py -v` and `python3 -B scripts/test_pr_followup.py` |
+| Retrospectives and repeated failures | [Project outcomes and proposals](software-engineering/playbook/retrospective.md#operator-check) | `python3 -B scripts/test_retrospective.py -v` and `python3 -B scripts/test_debugging.py -v` |
 | Issue, CI or PR analysis | [Events](scripts/github_events.py) · [Findings](scripts/findings.py) · [PR checks](scripts/pr_followup.py) | `python3 -B scripts/test_analysis.py` and `python3 -B scripts/test_pr_followup.py` |
 | Maintenance and workflow comparison | [Reviews](scripts/reviews.py) · [Scoring](scripts/comparison.py) | `python3 -B scripts/test_reviews.py` and `python3 -B scripts/test_comparison.py` |
 | Recovery or evaluation controls | [M1-A](docs/m1-a.md) · [M7–M9 guides](software-engineering/README.md) | `python3 -B scripts/check_m1a.py` and the relevant `scripts/test_*.py` |
