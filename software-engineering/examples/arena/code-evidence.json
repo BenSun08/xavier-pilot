@@ -1,0 +1,51 @@
+{
+  "rows": [
+    {
+      "candidate": "X",
+      "candidate_id": "c2f154cc36947a40279693fdd8966008dba8326055e20ad6cb20cbbde8d04f01",
+      "basis_id": "082bcf666e1d03dbd4860480393030e237a0ea6f61a5e05c1c3ea409b4a02000",
+      "method": "code-inspection",
+      "environment": "python-source-v1",
+      "minutes": 4,
+      "cents": 0,
+      "checks": [
+        {
+          "criterion": "D",
+          "outcome": "PASS",
+          "observation": "Set size is 1 against length 2. The exception precedes the loop.",
+          "locator": "X.md#L1"
+        },
+        {
+          "criterion": "O",
+          "outcome": "PASS",
+          "observation": "Unique names fall through to the unchanged loop over 7 then 2.",
+          "locator": "X.md#L2"
+        }
+      ]
+    },
+    {
+      "candidate": "Y",
+      "candidate_id": "0b489a14cd7a772d53d7a190fc2877975b34ae386fd9705ad12a3b860987cf32",
+      "basis_id": "082bcf666e1d03dbd4860480393030e237a0ea6f61a5e05c1c3ea409b4a02000",
+      "method": "code-inspection",
+      "environment": "python-source-v1",
+      "minutes": 7,
+      "cents": 0,
+      "checks": [
+        {
+          "criterion": "D",
+          "outcome": "PASS",
+          "observation": "At index 1, id occurs in the one-element prefix. The exception precedes the loop.",
+          "locator": "Y.md#L1"
+        },
+        {
+          "criterion": "O",
+          "outcome": "PASS",
+          "observation": "No prefix matches. The same loop still sees 7 then 2.",
+          "locator": "Y.md#L2"
+        }
+      ]
+    }
+  ],
+  "hybrids": []
+}

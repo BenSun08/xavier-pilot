@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "candidate": "C",
+      "candidate_id": "edef8001e9213eeed1c129e74054f11c5c46ae89e239b3cd653aee70159b3868",
+      "basis_id": "9c27fcfbeb6b467163eea12dd84ecd79d7fee20bc232d6d3a084803024c6b519",
+      "method": "design-walkthrough",
+      "environment": "tabletop-v2",
+      "minutes": 3,
+      "cents": 0,
+      "checks": [
+        {
+          "criterion": "D",
+          "outcome": "FAIL",
+          "observation": "The second assignment overwrites 7 with 2. One row escapes.",
+          "locator": "C.md#L1"
+        },
+        {
+          "criterion": "O",
+          "outcome": "PASS",
+          "observation": "The record loop appends 7 then 2 without reordering.",
+          "locator": "C.md#L2"
+        }
+      ]
+    },
+    {
+      "candidate": "D",
+      "candidate_id": "3e3bc5f31cbf2b077dd9667261971b508fffca71d7709602dfe704a3abb0757b",
+      "basis_id": "9c27fcfbeb6b467163eea12dd84ecd79d7fee20bc232d6d3a084803024c6b519",
+      "method": "design-walkthrough",
+      "environment": "tabletop-v2",
+      "minutes": 13,
+      "cents": 0,
+      "checks": [
+        {
+          "criterion": "D",
+          "outcome": "PASS",
+          "observation": "Positions 1 and 2 are both listed before any records are emitted.",
+          "locator": "D.md#L1"
+        },
+        {
+          "criterion": "O",
+          "outcome": "PASS",
+          "observation": "Both columns are unique. The append path leaves 7 before 2.",
+          "locator": "D.md#L2"
+        }
+      ]
+    },
+    {
+      "candidate": "E",
+      "candidate_id": "b72fbf62d2b4e10e90f93f3cb4252f66d0279bcdd399505caf8435399fc30f6c",
+      "basis_id": "9c27fcfbeb6b467163eea12dd84ecd79d7fee20bc232d6d3a084803024c6b519",
+      "method": "design-walkthrough",
+      "environment": "tabletop-v1",
+      "minutes": 9,
+      "cents": 0,
+      "checks": [
+        {
+          "criterion": "D",
+          "outcome": "PASS",
+          "observation": "Adjacent id names stop the mapping on the alternate worksheet.",
+          "locator": "E.md#L1"
+        },
+        {
+          "criterion": "O",
+          "outcome": "PASS",
+          "observation": "Sorting only the headers on a copy leaves the 7,2 record sequence intact.",
+          "locator": "E.md#L2"
+        }
+      ]
+    }
+  ],
+  "hybrids": [
+    {
+      "id": "H",
+      "parents": [
+        "C",
+        "D"
+      ]
+    }
+  ]
+}

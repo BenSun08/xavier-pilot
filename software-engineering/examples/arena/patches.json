@@ -1,0 +1,12 @@
+{
+  "candidates": [
+    {
+      "id": "X",
+      "content": "Insert before building rows in loader.py at line 6: if len(set(fields)) != len(fields): raise ValueError('duplicate')"
+    },
+    {
+      "id": "Y",
+      "content": "Insert before building rows in loader.py at line 6: if any(name in fields[:i] for i, name in enumerate(fields)): raise ValueError('duplicate')"
+    }
+  ]
+}

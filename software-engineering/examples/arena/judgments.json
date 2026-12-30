@@ -1,0 +1,17 @@
+{
+  "reviews": [
+    {
+      "comparison_id": "de83f178629bbd703a3c75e8c4a81f81add62e44f5a43be9af4ea445f051e78d",
+      "author": "Rae",
+      "blinded": true,
+      "order": [
+        "B",
+        "A"
+      ],
+      "preference": "A",
+      "rationale": "A identifies the offending column in one pass.",
+      "contrary": "B took two fewer review minutes and the brief only requires rejection.",
+      "limits": "Design walkthrough only. The caller may discard the column."
+    }
+  ]
+}

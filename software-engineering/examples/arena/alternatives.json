@@ -1,0 +1,22 @@
+{
+  "type": "design",
+  "specification": "Orchard CSV preview draft 2. Fields already parsed as strings. Reject repeated names before producing any record. Preserve input order.",
+  "candidates": [
+    {
+      "id": "C",
+      "content": "Build each record by assigning columns by name, then append it. A later assignment replaces the first."
+    },
+    {
+      "id": "D",
+      "content": "Collect all column numbers by name. Show every repeated column and stop on any duplicate. Otherwise append rows in input order."
+    },
+    {
+      "id": "E",
+      "content": "Inspect sorted copies of the names for adjacent matches. Reject a match. Map valid fields in original order."
+    },
+    {
+      "id": "H",
+      "content": "Keep C's streaming loop. First group the column numbers as in D and stop at the first repeated name before reading rows."
+    }
+  ]
+}
