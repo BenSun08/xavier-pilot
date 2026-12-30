@@ -2,6 +2,8 @@
 
 Start with the [Essential practice guide](playbook/essential.md) for paired English and Chinese requests, selection limits and missing capabilities. The [entry](skills/xavier-pilot/SKILL.md) coordinates selected work. The original recovery route remains separate.
 
+Use the [distribution rehearsal](playbook/distribution.md) to preview a preset or check a standalone copy in disposable roots.
+
 Follow the [Essential CSV workflow](workflows/essential.md) from the first counterexample to the [handoff](examples/essential/handoff.md). The operator checks a disposable loader and a separate simulation. No packaged application is supplied.
 
 Use the [project entry guide](playbook/start.md) to propose a first behavior, reuse existing project records and distinguish a broken prerequisite from a failing test.

@@ -26,6 +26,7 @@ PAGES = (
     "software-engineering/playbook/arena.md", "software-engineering/playbook/eval.md",
     "software-engineering/playbook/delivery.md", "software-engineering/examples/delivery/route.md",
     "software-engineering/examples/delivery/incident.md",
+    "software-engineering/playbook/distribution.md",
     "software-engineering/playbook/retrospective.md",
     "software-engineering/examples/retrospective/ledger.md",
     "software-engineering/examples/retrospective/recurrence.md",
