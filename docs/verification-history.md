@@ -14,6 +14,12 @@ The clean `8973b48` base matched the reviewed WP14.1 tree. [PR 22](https://githu
 
 **WP14.2a.** In the [Ledger review](../software-engineering/examples/retrospective/ledger.md), successful recovery still leaves the editor without the new behavior. The [Orchard exercise](../software-engineering/examples/retrospective/recurrence.md) produced three logs for two failures. Reusing the first result in place of a second launch initially passed. The revised [operator check](../scripts/test_retrospective.py) traces the actual order processes and matches their captured errors. The faulty variant now yields `0, 1, 0, 0` instead of `0, 1, 0, 1, 0`. A missing runner never reaches the test. The old print failure, index and protected files survive. The M5 maintenance example still flags both a copied report at a new location and a repeated failure. Its alert alone leaves recurrence open.
 
+At `b456691` the 63 focused checks passed on macOS Python 3.9, 3.13 and 3.14. A Git export with only the two M14 roles and no optional analyses passed 18 delivery and three retrospective tests. All 49 files were unchanged.
+
+**WP14.2b.** The [standalone proposal](../software-engineering/examples/retrospective/proposal.md) considers adding one line to a handoff. The [source map](../software-engineering/playbook/retrospective.md#prepare-a-private-draft) stays with the exercise. Manual comparison covered both observations, the time limit, later revocation, the duplicate-only control, missing pairs and the owner's decision. No comparison or independent incident assessment supports adoption.
+
+The first draft checks missed a record number and two revision IDs in altered copies. A malformed link could also echo an embedded marker in a test failure. The revised check rejects link markup before resolving any destination. All 17 altered examples now fail without that marker in the report. The positive control still passes. This covers only known examples. It cannot certify arbitrary redactions or host behavior. See the package PR for the reviewed candidate, combined M14 review and full checks.
+
 ## WP14.1 Delivery decisions
 
 The clean `1a8f943` base matched the independently reviewed `7ef075e` tree. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52670910223) and main checks passed. On macOS Python 3.13.7 the baseline passed 334 repository tests and two demo tests.

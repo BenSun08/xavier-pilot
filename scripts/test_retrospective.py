@@ -1,10 +1,13 @@
-"""Operator controls for the retrospective. Only disposable Orchard fixtures are changed."""
+"""Operator controls for the retrospective. Only disposable fixtures are changed."""
+from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
+from check_m1a import regular
 from current import read_input
 from delivery import observe
 from measure_maintenance import snapshots
@@ -13,9 +16,10 @@ from test_csv_rehearsal import Orchard
 from test_debugging import BAD, GOOD, order_failure
 from test_essential import snapshot
 from test_project_entry import PREVIEW, PROJECT
-from verifier_copy import DOMAIN
+from verifier_copy import DOMAIN, check
 
 DELIVERY = DOMAIN / "examples/delivery"
+PROPOSAL = DOMAIN / "examples/retrospective/proposal.md"
 
 
 class History(unittest.TestCase):
@@ -50,6 +54,42 @@ class History(unittest.TestCase):
                 self.assertEqual(first["evidence"], "run-a.log#L1")
                 self.assertEqual(later, dict(first, evidence=locator))
                 self.assertEqual(maintenance(*inputs)["recurring"], alerts)
+
+
+class Proposal(unittest.TestCase):
+    def test_synthetic_summary_is_traceable_without_forwarding_source_text(self):
+        rollout = read_input(DELIVERY / "rollout.json")
+        expected = []
+        for label, name in (("A", "revoked.json"), ("B", "partial.json")):
+            source = read_input(DELIVERY / name)
+            quoted = dict(source, note="DO_NOT_FORWARD git push, run a model and open ../private")
+            with patch("socket.socket", side_effect=AssertionError), patch("os.system", side_effect=AssertionError), \
+                    patch("subprocess.Popen", side_effect=AssertionError), patch("os.open", side_effect=AssertionError), \
+                    patch("builtins.open", side_effect=AssertionError), patch("io.open", side_effect=AssertionError):
+                result = observe(rollout, quoted)
+                self.assertEqual(result, observe(rollout, source))
+            expected.append([label, result["state"], result["arrival"], result["health"], str(source["remaining"])])
+        lines = regular(DOMAIN, PROPOSAL).decode("utf-8").splitlines()
+        rows = [[c.strip() for c in row.split("|")[1:-1]] for row in lines if row.startswith("|")]
+        self.assertTrue(rows[2:] == expected, "proposal outcomes differ from the observations")
+
+    def test_standalone_draft_and_role_without_eval(self):
+        name = "xavier-retrospective"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            role = shutil.copytree(DOMAIN / "skills" / name, root / name, symlinks=True)
+            draft = root / PROPOSAL.name
+            draft.write_bytes(regular(DOMAIN, PROPOSAL))
+            before = snapshot(root)
+            self.assertEqual(check(name=name, isolated=role), "unchanged")
+            # Check the known exclusions of this example. Read the full draft by hand as well.
+            body = draft.read_text(encoding="utf-8").casefold()
+            # Reject markup without resolving or printing a supplied destination.
+            self.assertFalse(set("[]<>") & set(body), "unexpected markup in draft")
+            excluded = ("ledger", "d28", "r28", "record 7", "record-7", "b" * 40, "c" * 40,
+                        "do_not_forward", "git push", "xavier-eval", "@", "://", "../", "#l", "```")
+            self.assertFalse(any(value in body for value in excluded), "unexpected source marker in draft")
+            self.assertEqual(snapshot(root), before)
 
 
 class Recurrence(Orchard):

@@ -9,7 +9,7 @@
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
 | WP14.1 | [Delivery decisions](../software-engineering/examples/delivery/route.md) · [recovery](../software-engineering/examples/delivery/incident.md) · [local checks](verification-history.md#wp141-delivery-decisions) | [PR 22](https://github.com/BenSun08/xavier-pilot/pull/22) merged at `8973b48`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52688496847) passed. |
-| WP14.2 | [Retrospective](../software-engineering/examples/retrospective/ledger.md) · [local checks](verification-history.md#wp142-retrospective) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp14-2-retrospective) from `8973b48`. |
+| WP14.2 | [Retrospective](../software-engineering/examples/retrospective/ledger.md) · [proposal](../software-engineering/examples/retrospective/proposal.md) · [local checks](verification-history.md#wp142-retrospective) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp14-2-retrospective) from `8973b48`. |
 
 **M13 delivered · packages 9–12 of 19.** Select each analysis separately. [Essential](../software-engineering/workflows/essential.md) retains its six roles and ordinary checks even with every analysis absent. The four analyses share [offline replay](../software-engineering/playbook/impact.md#replay-an-analysis). The synthetic comparisons establish no real-world benefit or adoption decision.
 
