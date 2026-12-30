@@ -1,29 +1,22 @@
 """A second opinion, a second path and a new observation are different kinds of support."""
 import copy
+from hashlib import sha256
+import json
+import subprocess
+import sys
 import unittest
 
 import analysis
+from check_m1a import DOMAIN, regular
 from evidence import digest
 from test_optional import Process, example, rehash
 
 
-def case():
-    target = example("impact/target")
-    request = dict(kind="interrogate", question="Does F1 reproduce on this loader?", synthetic=True)
-    agreement = dict(target_id=digest(target), criterion="AC1", expected="Reject duplicate column",
-                     environment="python3", artifact="source-A", method="load", input="id,id / 7,2")
-    evidence = {key: value for key, value in agreement.items() if key != "expected"}
-    capture = dict(evidence, location="demo/importer.py#L6", actual="Returned only id=2", observation_id="o1")
-    capture["log"] = ["09:00 loader A", capture["actual"]]
-    source = dict(actor="Jo", context="fresh", kind="direct", run="r1", locator="first.log#L2", capture=capture)
-    finding = dict(id="F1", author="Jo", implementer="Kim", severity="high", criterion="AC1",
-                   location=capture["location"], related=[dict(id="F2", location="demo/importer.py#L11")],
-                   impact="First value disappears", violation=capture["actual"],
-                   agreement_id=digest(agreement), source_id=digest(source))
-    witness = dict(source, actor="Lin", run="r2", locator="second.log#L2", attempt=1,
-                   capture=dict(capture, observation_id="o2", log=["09:12 loader A", capture["actual"]]))
-    return dict(request=request, target=target, finding=finding, agreement=agreement,
-                source=source, observations=dict(attempts=[witness]))
+def case(name="loss"):
+    inputs = {key: example("finding/" + key) for key in ("target", "request")}
+    for role in ("agreement", "finding", "source", "observations"):
+        inputs[role] = example(f"finding/{name}-{role}")
+    return inputs
 
 
 class Interrogate(Process):
@@ -34,6 +27,37 @@ class Interrogate(Process):
 
     def verdict(self):
         return analysis.assess("interrogate/v1", self.data)["assessment"]
+
+    def test_public_cases_and_a_local_loader_control(self):
+        source = regular(DOMAIN, DOMAIN / "examples/demo/importer.py")
+        (self.root / "importer.py").write_bytes(source)
+        cases = [case(), case("order")]
+        for inputs in cases:
+            self.assertEqual(inputs["agreement"]["artifact"], sha256(source).hexdigest())
+        # The operator runs the fixed demo in a disposable directory. No command or
+        # file reference comes from an analysis record.
+        probe = """import json, runpy
+load = runpy.run_path("importer.py")["load"]
+print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
+        proc = subprocess.run([sys.executable, "-I", "-B", "-c", probe], cwd=self.root,
+                              capture_output=True, text=True, check=True, timeout=10)
+        self.assertEqual(json.loads(proc.stdout), [
+            [{"id": "2"}], [{"id": "7", "name": "A"}, {"id": "2", "name": "B"}]])
+        self.assertEqual((self.root / "importer.py").read_bytes(), source)
+        self.assertEqual([item["agreement"]["input"] for item in cases],
+                         ["id,id / 7,2", "id,name / 7,A / 2,B"])
+        for inputs, actual, expected in zip(cases, ("Returned only id=2", "Returned all rows in order 7,A then 2,B"),
+                                            ("REPRODUCED", "RULED_OUT")):
+            self.assertEqual(inputs["observations"]["attempts"][0]["capture"]["actual"], actual)
+            self.assertEqual(self.cli("assess", "interrogate/v1", *self.roles(inputs))["status"], expected)
+        other = digest(dict(self.data["target"], revision="c"*40))
+        for variation, reason in (("copy", "reused log"), ("other-revision", "different target_id")):
+            self.data["observations"] = example("finding/" + variation)
+            if variation == "other-revision":
+                self.assertEqual(self.data["observations"]["attempts"][0]["capture"]["target_id"], other)
+            self.assertIn(reason, self.verdict()["gaps"])
+            self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+            self.assertTrue(self.verdict()["hold"])
 
     def test_distinct_current_observation_preserves_all_locations_and_holds(self):
         args = self.roles(self.data)

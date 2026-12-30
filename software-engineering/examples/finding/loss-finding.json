@@ -1,0 +1,18 @@
+{
+  "id": "F1",
+  "author": "Jo",
+  "implementer": "Kim",
+  "severity": "high",
+  "criterion": "AC1",
+  "location": "demo/importer.py#L6",
+  "related": [
+    {
+      "id": "F2",
+      "location": "demo/importer.py#L11"
+    }
+  ],
+  "impact": "First value disappears",
+  "violation": "Returned only id=2",
+  "agreement_id": "db5222f54ce21a6a9b7d3d1921b45a226c779b198558119f636a412203965fac",
+  "source_id": "a109074eb1834e80c5c7fa30cca5d072e892279b7b4ee9400f43327150b4aaab"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "F3",
+  "author": "Jo",
+  "implementer": "Kim",
+  "severity": "high",
+  "criterion": "AC2",
+  "location": "demo/importer.py#L6",
+  "related": [],
+  "impact": "Reverses the preview",
+  "violation": "Returned 2,B before 7,A",
+  "agreement_id": "f492f1eaf9780cd90e613fa651e596a8874c99741c12dbec924f107bcb411e02",
+  "source_id": "c3e808ed8dafd8756c5106c81566506eb9ace7a5f3e31af9fd476adfb65c9a5d"
+}

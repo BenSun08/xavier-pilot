@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "actor": "Lin",
+      "context": "fresh",
+      "kind": "direct",
+      "run": "r2",
+      "locator": "second.log#L2",
+      "capture": {
+        "target_id": "e5f02ddd34c2188e6d2b11bfce16c4785aa8fc942879c69179ea1184af851b57",
+        "criterion": "AC1",
+        "environment": "cpython-3.13.7-macos",
+        "artifact": "77562dff89deffc418fc3c3a0e6e548e184d922f73869ab94001acda7dee9490",
+        "method": "importer.load on supplied CSV lines",
+        "input": "id,id / 7,2",
+        "location": "demo/importer.py#L6",
+        "actual": "Returned only id=2",
+        "observation_id": "o2",
+        "log": [
+          "09:12 separate duplicate probe",
+          "Returned only id=2"
+        ]
+      },
+      "attempt": 1
+    }
+  ]
+}

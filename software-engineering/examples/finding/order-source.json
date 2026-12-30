@@ -1,0 +1,22 @@
+{
+  "actor": "Jo",
+  "context": "fresh",
+  "kind": "report",
+  "run": "r3",
+  "locator": "allegation.log#L2",
+  "capture": {
+    "target_id": "5fb2ecca197e7cf2dcd98f7d0d8d4e8469703298a98142dc30f96f6d53e3fdf3",
+    "criterion": "AC2",
+    "environment": "cpython-3.13.7-macos",
+    "artifact": "77562dff89deffc418fc3c3a0e6e548e184d922f73869ab94001acda7dee9490",
+    "method": "importer.load on supplied CSV lines",
+    "input": "id,name / 7,A / 2,B",
+    "location": "demo/importer.py#L6",
+    "actual": "Returned 2,B before 7,A",
+    "observation_id": "o3",
+    "log": [
+      "09:30 unconfirmed allegation",
+      "Returned 2,B before 7,A"
+    ]
+  }
+}
