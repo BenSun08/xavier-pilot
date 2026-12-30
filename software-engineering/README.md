@@ -6,6 +6,8 @@ Start with the [Essential practice guide](playbook/essential.md) for paired Engl
 
 Use the [distribution rehearsal](playbook/distribution.md) to preview a preset or check a standalone copy in disposable roots.
 
+Read the [WP16.1 handoff](evals/m16/README.md) to identify the candidate and see what evidence is still missing. Live testing is paused.
+
 Follow the [Essential CSV workflow](workflows/essential.md) from the first counterexample to the [handoff](examples/essential/handoff.md). The operator checks a disposable loader and a separate simulation. No packaged application is supplied.
 
 Use the [project entry guide](playbook/start.md) to propose a first behavior, reuse existing project records and distinguish a broken prerequisite from a failing test.
