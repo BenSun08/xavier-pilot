@@ -123,6 +123,21 @@ class Impact(unittest.TestCase):
                 self.assess()
             row[key] = saved
 
+    def test_old_criteria_do_not_suppress_a_current_failure(self):
+        saved = self.assess()
+        previous = copy.deepcopy(self.data["plan"])
+        previous["criteria"][0]["id"] = "old-order"
+        report = self.data["report"]
+        report["checks"][0]["id"] = "old-order"
+        report["plan_id"] = digest(previous)
+        self.assertEqual(handoff.verification(previous, report)["assessment"], "PASS")
+        self.data["attempts"]["attempts"][1].update(result="FAIL", observation="Closed on launch")
+        self.assertEqual(self.assess()["assessment"]["result"], "FAIL")
+        self.assertEqual(analysis.replay(saved, self.data)["status"], "STALE")
+        report["checks"].append(report["checks"][0])
+        with self.assertRaises(ValueError):
+            self.assess()
+
 
 if __name__ == "__main__":
     unittest.main()

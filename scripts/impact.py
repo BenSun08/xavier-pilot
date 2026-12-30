@@ -3,7 +3,7 @@ import re
 
 import current
 import handoff
-from evidence import canonical, identifier, record, require, target, template, text, verify, workspace
+from evidence import canonical, identifier, observation_fields, record, require, target, text, workspace
 
 PROOF = ("plan", "report", "builds", "attempts")
 ROLES = ("trace", *PROOF, "parent")
@@ -35,8 +35,13 @@ def validate(sources):
         require(re.fullmatch("[0-9a-f]{64}", text(item.get("plan_id"), "plan id")), "invalid plan id")
     proof = current.assess(plan, report, builds, attempts)
     if proof["reported"] == "STALE":
-        # v2 exits early on a stale target. Use its normal row validation, never its result here.
-        verify(plan, dict(template(plan), checks=report["checks"]))
+        # A stale report can name old criteria. Validate its rows without rebinding them.
+        seen = set()
+        for row in report["checks"]:
+            key = identifier(row["id"])
+            require(key not in seen, "duplicate criterion")
+            seen.add(key)
+            observation_fields(row)
     return proof
 
 
