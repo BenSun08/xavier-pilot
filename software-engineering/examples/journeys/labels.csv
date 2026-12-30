@@ -1,0 +1,7 @@
+case,message,expected,reason
+A1,Please open my January bill,billing,explicit invoice request
+A2,I cannot sign in,access,unambiguous login failure
+A3,I cannot sign in to see the bill,abstain,mixed access and billing
+A4,Thanks,abstain,no actionable question
+A5,Refund the duplicate charge,billing,explicit payment correction
+A6,,abstain,no message

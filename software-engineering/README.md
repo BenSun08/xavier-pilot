@@ -1,5 +1,7 @@
 # Software engineering
 
+See the [bilingual guide](playbook/offline.md), [reusable forms](references/templates.md) and [three end-to-end exercises](examples/journeys/README.md). Review the [80 role cases and 24 source cases](evals/m15/cases.md) without installing anything.
+
 Start with the [Essential practice guide](playbook/essential.md) for paired English and Chinese requests, selection limits and missing capabilities. The [entry](skills/xavier-pilot/SKILL.md) coordinates selected work. The original recovery route remains separate.
 
 Use the [distribution rehearsal](playbook/distribution.md) to preview a preset or check a standalone copy in disposable roots.

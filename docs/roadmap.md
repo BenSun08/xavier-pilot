@@ -8,7 +8,7 @@
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
-| WP15.1 | [Presets, recovery and loaded copies](../software-engineering/playbook/distribution.md) · [local checks](verification-history.md#wp151-offline-distribution) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp15-1-distribution) from `3aeabfe`. |
+| WP15.1 | [Presets, recovery and loaded copies](../software-engineering/playbook/distribution.md) · [local checks](verification-history.md#wp151-offline-distribution) | [PR 24](https://github.com/BenSun08/xavier-pilot/pull/24) merged at `e3b3aa1`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52737519131) passed. |
 
 **M14 delivered · packages 13–14 of 19.** [Delivery](../software-engineering/playbook/delivery.md) checks the effects of each operation separately. [Retrospective](../software-engineering/playbook/retrospective.md) distinguishes project work from proposed changes to the practice. The synthetic grants never authorize an action. This scope ends with WP14.2.
 
