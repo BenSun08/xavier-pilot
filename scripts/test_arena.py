@@ -153,6 +153,23 @@ class Arena(Process):
         self.data["judgments"]["reviews"] = []
         self.assertIsNone(self.assess()["result"])
 
+    def test_one_check_relabelled_cannot_replace_another_mandatory_check(self):
+        for mode in ("design", "code"):
+            for reuse in ("line", "observation", "both"):
+                data = case(mode)
+                row = data["evidence"]["rows"][0]
+                duplicate, order = row["checks"]
+                if reuse != "line":
+                    order["observation"] = "  " + duplicate["observation"].swapcase()
+                if reuse != "observation":
+                    order["locator"] = duplicate["locator"]
+                data["judgments"]["reviews"][0]["comparison_id"] = snapshot(data)
+                with self.subTest(mode=mode, reuse=reuse):
+                    verdict = analysis.assess("arena/v1", data)["assessment"]
+                    self.assertEqual(verdict["status"], "OPEN")
+                    self.assertIn("shared evidence", verdict["excluded"][row["candidate"]])
+                    self.assertIsNone(verdict["result"])
+
     def test_preserve_disagreement_and_reject_rehashed_winner(self):
         reviews = self.data["judgments"]["reviews"]
         reviews.append(dict(self.review, order=["A", "B"], author="Lee", preference="B",
@@ -201,6 +218,34 @@ class Arena(Process):
             self.assertIsNone(changed["result"])
             self.assertNotEqual(saved["assessment"]["candidate_ids"][label], changed["candidate_ids"][label])
             self.assertEqual(changed["eligible"], [candidates[1]["id"]])
+
+    def test_swapped_or_unlocated_parent_observations_are_still_copies(self):
+        self.candidates.append(dict(id="H", content="Combine count checking and column reporting."))
+        self.data["evidence"]["hybrids"].append(dict(id="H", parents=["A", "B"]))
+        parent = self.rows[0]["checks"]
+        row = deepcopy(self.rows[0])
+        row.update(candidate="H", candidate_id=self.assess()["candidate_ids"]["H"])
+        self.rows.append(row)
+        for index, check in enumerate(row["checks"]):
+            check["locator"] = f"new.log#L{index + 1}"
+            check["observation"] = parent[1 - index]["observation"]
+        self.review.update(order=["B", "H", "A"], preference="H", comparison_id=snapshot(self.data))
+        with self.subTest(swapped=True):
+            self.assertIsNone(self.assess()["result"])
+            self.assertEqual(self.assess()["eligible"], ["A", "B"])
+        for check, original in zip(row["checks"], parent):
+            check["observation"] = original["observation"]
+            original["locator"] = None
+        self.review.update(order=["B", "H"], comparison_id=snapshot(self.data))
+        with self.subTest(missing_locator=True):
+            self.assertIsNone(self.assess()["result"])
+            self.assertEqual(self.assess()["eligible"], ["B"])
+        for index, original in enumerate(parent):
+            original.update(locator=f"old.log#L{index + 1}", criterion=original["criterion"] + "old")
+        self.review["comparison_id"] = snapshot(self.data)
+        with self.subTest(old_criterion=True):
+            self.assertIsNone(self.assess()["result"])
+            self.assertEqual(self.assess()["eligible"], ["B"])
 
     def test_changed_start_or_shared_basis_reopens_both(self):
         for role, key, value in (("target", "specification", "New specification"),

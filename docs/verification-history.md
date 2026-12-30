@@ -16,6 +16,8 @@ The clean `4fd119c` base matched the reviewed WP13.2 tree. Both [PR jobs](https:
 
 **WP13.3b.** The four [operator comparisons](../software-engineering/playbook/arena.md#operator-check) recommended A, left a disagreement open, retained all four exclusions and recommended X on static evidence. In a separate sweep of 896 synthetic comparisons, only the four cases with two eligible candidates and consistent current blind preferences produced recommendations. All replayed consistently. These checks cannot establish real blinding, runtime behavior or permission to implement a choice. See the package PR for independent review, the exact final candidate and CI.
 
+At `c838cb0` a mandatory check could take another check's evidence within a candidate. Independent review also found copied parent observations under swapped criteria, missing locators and obsolete criteria. Each allowed an unsupported recommendation. Nine new regression cases failed on the old reader. Indexing every supplied check by its line and normalized observation kept the choice open in all 32 additional alias probes. The 896 comparisons still gave the same results.
+
 ## WP13.2 Verify an existing finding
 
 The clean `e556b0e` base matched the reviewed WP13.1 tree. Both [PR jobs](https://github.com/BenSun08/xavier-pilot/actions/runs/52660806597) and main checks passed. The [automatic PR review](https://github.com/BenSun08/xavier-pilot/pull/18#issuecomment-8207044022) failed to complete and supplied no review credit. Separate independent engineering review at `67eb8d0` covered WP13.1b, the package and the combined feature.

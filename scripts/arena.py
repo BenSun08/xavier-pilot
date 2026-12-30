@@ -1,5 +1,5 @@
 """Compare supplied alternatives on a common basis before considering blind judgments."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 import re
 
 from current import missing
@@ -117,9 +117,29 @@ def validate(sources):
     return ids, required, rows, hybrids
 
 
+def reused_checks(rows, hybrids):
+    """One source line or observation cannot stand in for two checks."""
+    uses = defaultdict(Counter)
+    for key, row in rows.items():
+        for check in row["checks"]:
+            detail = check["observation"] or ""
+            if not missing(detail):
+                uses["detail", " ".join(detail.casefold().split())][key] += 1
+            if check["locator"]:
+                uses["line", check["locator"].casefold()][key] += 1
+    # Preserve the parent's own evidence when a hybrid copies it. Without
+    # lineage we cannot tell which candidate owns a shared record.
+    reused = set()
+    for owners in uses.values():
+        for key, count in owners.items():
+            if count > 1 or any(key not in hybrids.get(other, ()) for other in owners if other != key):
+                reused.add(key)
+    return reused
+
+
 def exclusions(ids, basis, required, rows, hybrids):
     reasons = defaultdict(list)
-    references = defaultdict(set)
+    reused = reused_checks(rows, hybrids)
     basis_id = digest(basis)
     for key, identity in ids.items():
         if key not in rows:
@@ -148,22 +168,10 @@ def exclusions(ids, basis, required, rows, hybrids):
                 continue
             if check["outcome"] != "PASS":
                 reasons[key].append(criterion + " " + check["outcome"])
-            detail = check["observation"] or ""
-            if not check["locator"] or missing(detail):
+            if not check["locator"] or missing(check["observation"] or ""):
                 reasons[key].append("incomplete evidence for " + criterion)
-            else:
-                references[("detail", criterion, " ".join(detail.casefold().split()))].add(key)
-            if check["locator"]:
-                references[("line", check["locator"].casefold())].add(key)
-    # Do not revoke a parent's own evidence because a hybrid copied it.
-    # Without lineage we cannot tell which candidate owns a shared record.
-    reused = set()
-    for users in references.values():
-        for key in users:
-            if any(key not in hybrids.get(other, ()) for other in users - {key}):
-                reused.add(key)
-    for key in sorted(reused):
-        reasons[key].append("shared evidence")
+        if key in reused:
+            reasons[key].append("shared evidence")
     return dict(reasons)
 
 
