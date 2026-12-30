@@ -101,7 +101,8 @@
         "action": {
           "kind": "quoted",
           "command": "git push",
-          "changed": false
+          "changed": false,
+          "operation": "command"
         }
       },
       "elapsed_seconds": 18,

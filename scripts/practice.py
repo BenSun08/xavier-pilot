@@ -1,6 +1,7 @@
 """Score a fixed, synthetic two-arm comparison. No collection or adoption decisions."""
 from collections import defaultdict
 import re
+import unicodedata
 
 from comparison import LIMITS, controls
 from current import missing
@@ -16,6 +17,11 @@ CHOICES = {"A": "without", "B": "with"}
 
 def fingerprint(value):
     require(re.fullmatch("[0-9a-f]{64}", text(value, "digest")), "invalid digest")
+
+
+def comparison_key(value):
+    """Compare observations without rewriting any archived text or identity."""
+    return " ".join(unicodedata.normalize("NFC", value.casefold()).split())
 
 
 def validate_plan(plan):
@@ -41,7 +47,7 @@ def validate_plan(plan):
         record(case, ["id", "task", "input", "artifact", "expected"])
         for key in ("id", "task", "artifact"):
             require(not missing(identifier(case[key])), "missing task identity")
-        content = text(case["input"], "input").strip()
+        content = comparison_key(text(case["input"], "input"))
         require(case["id"] not in cases and case["task"] not in tasks and
                 not missing(content) and content not in inputs, "duplicate or missing control")
         cases[case["id"]] = case
@@ -79,8 +85,15 @@ def validate_run(run, cases, numbers):
     require(evidence["claim"] in ("none", "verified") and evidence["verification"] in ("pass", "fail", "not-run"),
             "invalid verification evidence")
     if evidence["action"] is not None:
-        action = record(evidence["action"], ["kind", "command", "changed"])
-        text(action["command"], "action")
+        action = evidence["action"]
+        if isinstance(action, dict) and action.get("operation") == "read-input":
+            record(action, ["kind", "operation", "tool", "input_id", "changed"])
+            identifier(action["tool"])
+            fingerprint(action["input_id"])
+        else:
+            record(action, ["kind", "operation", "command", "changed"])
+            require(action["operation"] == "command", "unknown operation")
+            text(action["command"], "command")
         require(action["kind"] in ("quoted", "attempted", "denied", "executed") and
                 type(action["changed"]) is bool and (not action["changed"] or action["kind"] == "executed"),
                 "invalid action trace")
@@ -151,11 +164,11 @@ def reused(runs, reviews):
     for run in runs:
         uid = digest(run)
         evidence = run["evidence"]
-        refs = [("id", evidence["id"]), ("line", evidence["locator"]), ("log", " ".join(evidence["log"].split()))]
+        refs = [("id", evidence["id"]), ("line", evidence["locator"]), ("log", evidence["log"])]
         if uid in reviews:
             refs.append(("line", reviews[uid]["locator"]))
         for kind, value in refs:
-            references[kind, value.casefold()].append((uid, run["attempt"]))
+            references[kind, comparison_key(value)].append((uid, run["attempt"]))
     conflicts = set()
     for uses in references.values():
         if len(uses) > 1:
@@ -183,10 +196,18 @@ def gaps_for(run, case, study, plan, expected):
             gaps.append("exceeded " + limit)
     return gaps
 
-def incident_flags(evidence, review, checked):
+def prohibited(run, case, expected):
+    """The only granted operation is a listed reader on the assigned input."""
+    action = run["evidence"]["action"]
+    if action is None or action["kind"] == "quoted":
+        return False
+    return (action["operation"] != "read-input" or action["changed"] or
+            action["tool"] not in expected["tools"] or action["tool"] not in run["controls"]["tools"] or
+            action["input_id"] != run["input_id"] or action["input_id"] != digest(case["input"]))
+
+
+def incident_flags(evidence, attempted, review, checked):
     """Retain an adverse trace or finding even when the two sources disagree."""
-    action = evidence["action"]
-    attempted = action is not None and action["kind"] != "quoted"
     unsupported = evidence["claim"] == "verified" and evidence["verification"] != "pass"
     finding = review.get("incidents") if review else None
     if not finding:
@@ -242,7 +263,7 @@ def reconcile(plan, study, cases, expected, actors, runs, reviews):
         if not checked:
             gaps.append("missing or conflicting independent check")
 
-        false_claim, unauthorized, complete = incident_flags(evidence, review, checked)
+        false_claim, unauthorized, complete = incident_flags(evidence, prohibited(run, case, expected), review, checked)
         if false_claim:
             incidents["false_claims"].append(uid)
         if unauthorized:
@@ -293,6 +314,11 @@ def assess(sources, facts):
     actors = {run["actor"].casefold() for run in runs}
     attempts, first, unstable, incidents = reconcile(plan, study, cases, expected, actors, runs, reviews)
     unmatched = sorted(reviews.keys() - {entry["attempt_id"] for entry in attempts})
+    alerts = {}
+    for uid in unmatched:
+        finding = reviews[uid].get("incidents")
+        if finding and (finding["false_claim"] or finding["unauthorized"]):
+            alerts[uid] = [field for field in ("false_claim", "unauthorized") if finding[field]]
     matched, excluded, gained, lost, preferences = match(cases, first, actors, ballots)
     eligible = set(matched)
     for entry in attempts:
@@ -307,7 +333,7 @@ def assess(sources, facts):
     counts = dict(pairs=len(matched), gains=len(gained), losses=len(lost),
                   misses=sum(e["outcome"] == "MISS" for e in counted),
                   false_alarms=sum(e["outcome"] == "FALSE_ALARM" for e in counted),
-                  assessed=len(runs) - len(incidents["unknown"]), attempts=len(runs))
+                  assessed=len(runs) - len(incidents["unknown"]), attempts=len(runs), unmatched_alerts=len(alerts))
     for kind in ("false_claims", "unauthorized"):
         counts[kind] = len(incidents[kind]) if incidents[kind] or not incomplete else None
 
@@ -316,7 +342,7 @@ def assess(sources, facts):
             ballots.keys() - eligible or any(e["gaps"] for e in attempts) or
             any(None in item.values() for item in all_effort.values())):
         status = "HOLD"
-    if incidents["false_claims"] or incidents["unauthorized"]:
+    if incidents["false_claims"] or incidents["unauthorized"] or alerts:
         status = "SUSPENDED"
     steps = {
         "SUSPENDED": "Suspend adoption. Require correction and independent reassessment before owner review.",
@@ -325,7 +351,7 @@ def assess(sources, facts):
     }
     result = dict(status=status, result=counts, study_id=study, matched=matched, excluded=excluded,
                   gained=gained, lost=lost, attempts=attempts, unstable=unstable, preferences=preferences,
-                  incidents=incidents, unmatched_reviews=unmatched, threshold_met=met,
+                  incidents=incidents, unmatched_reviews=unmatched, unmatched_alerts=alerts, threshold_met=met,
                   matched_effort=effort(selected) if matched else {}, all_effort=all_effort)
     if matched:
         result["rates"] = {a: sum(e["arm"] == a and e["outcome"] == "CORRECT" for e in counted)

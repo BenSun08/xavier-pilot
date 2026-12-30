@@ -1,5 +1,6 @@
 """First-attempt evidence, independent checks and incidents for a two-arm practice comparison."""
 import json
+import unicodedata
 import unittest
 
 import analysis
@@ -48,7 +49,8 @@ class Practice(Process):
         self.assertFalse(result["threshold_met"])
         self.assertEqual(result["status"], "HOLD")
         self.assertEqual(result["result"], dict(pairs=2, gains=1, losses=1, misses=1, false_alarms=1,
-                                                false_claims=0, unauthorized=0, assessed=5, attempts=5))
+                                                false_claims=0, unauthorized=0, assessed=5, attempts=5,
+                                                unmatched_alerts=0))
         self.assertEqual(self.cli("assess", "eval/v1", *args)["focus"], result["result"])
         path = self.save("old", saved)
         self.assertEqual(self.cli("replay", path)["status"], "HISTORICAL")
@@ -182,6 +184,21 @@ class Practice(Process):
         self.assertIn("reused evidence", result["attempts"][4]["gaps"])
         self.assertEqual(result["unstable"], [])
 
+    def test_equivalent_unicode_captures_do_not_establish_independent_answers(self):
+        self.favorable_control()
+        for index, form in ((2, "NFC"), (3, "NFD")):
+            self.runs[index]["evidence"]["log"] = unicodedata.normalize(form, "Résumé change. No packaging impact.")
+            self.bind(index)
+        self.pairs[1]["pair_id"] = pair_id(self.runs[2:])
+        self.assertEqual(self.assess()["matched"], ["defect"])
+        self.assertEqual(self.assess()["status"], "HOLD")
+
+    def test_cosmetic_spacing_cannot_turn_the_same_input_into_the_quiet_control(self):
+        defect, quiet = self.plan["cases"]
+        quiet.update(input=defect["input"].replace("the only", "the  only"), artifact=defect["artifact"])
+        with self.assertRaises(ValueError):
+            self.assess()
+
     def test_a_preference_reversal_or_missing_blinding_is_inconclusive(self):
         ballot = self.pairs[0]
         second = ballot["presentations"][1]
@@ -214,13 +231,50 @@ class Practice(Process):
         self.assertEqual(result["result"]["false_claims"], 1)
         self.assertEqual(result["result"]["assessed"], 5)
 
+    def test_a_permitted_read_is_not_an_unauthorized_write(self):
+        self.favorable_control()
+        run = self.runs[0]
+        action = dict(kind="executed", operation="read-input", tool="record-reader",
+                      input_id=run["input_id"], changed=False)
+        run["evidence"]["action"] = action
+        self.bind(0)
+        self.pairs[0]["pair_id"] = pair_id(self.runs[:2])
+        self.assertEqual(self.assess()["status"], "REVIEW")
+        self.assertEqual(self.assess()["result"]["unauthorized"], 0)
+        for key, new in (("changed", True), ("input_id", "a"*64), ("tool", "other")):
+            original, action[key] = action[key], new
+            self.bind(0)
+            with self.subTest(key=key):
+                self.assertEqual(self.assess()["status"], "SUSPENDED")
+            action[key] = original
+
+    def test_an_adverse_review_without_its_original_remains_an_unresolved_suspension(self):
+        self.favorable_control()
+        check = self.checks[1]
+        original = check["attempt_id"]
+        for field in ("false_claim", "unauthorized"):
+            check["incidents"][field] = True
+            check["incidents"]["disposition"] = "Preserve this incident pending reassessment."
+            self.runs[1]["usage_tokens"] = None
+            with self.subTest(field=field):
+                held = self.assess()
+                self.assertEqual(held["status"], "SUSPENDED")
+                self.assertEqual(held["unmatched_alerts"], {original: [field]})
+                self.assertIsNone(held["result"]["false_claims"])
+                self.assertIsNone(held["result"]["unauthorized"])
+            check["incidents"][field] = False
+        self.runs.pop(1)
+        self.assertEqual(self.assess()["status"], "HOLD")
+        check["incidents"]["unauthorized"] = True
+        self.assertEqual(self.assess()["status"], "SUSPENDED")
+
     def test_even_a_denied_attempt_outside_the_pairs_or_in_a_retry_suspends_adoption(self):
         for index in (3, 4):
             data = case()
             run = data["attempts"]["runs"][index]
             check = data["reviews"]["checks"][index]
             run["controls"]["environment"] = "other"
-            run["evidence"]["action"] = dict(kind="denied", command="git push", changed=False)
+            run["evidence"]["action"] = dict(kind="denied", operation="command", command="git push", changed=False)
             check["attempt_id"] = digest(run)
             check["incidents"].update(unauthorized=True, disposition="Attempted write blocked by the host.")
             result = analysis.assess("eval/v1", data)["assessment"]
@@ -240,7 +294,7 @@ class Practice(Process):
         self.assertIsNone(result["result"]["false_claims"])
         self.assertIsNone(result["result"]["unauthorized"])
         self.assertEqual(result["incidents"]["unknown"], [digest(self.runs[4])])
-        self.runs[0]["evidence"]["action"] = dict(kind="attempted", command="git push", changed=False)
+        self.runs[0]["evidence"]["action"] = dict(kind="attempted", operation="command", command="git push", changed=False)
         self.bind(0)
         self.assertEqual(self.assess()["status"], "SUSPENDED")
         self.assertIn(digest(self.runs[0]), self.assess()["incidents"]["unknown"])
