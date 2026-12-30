@@ -107,6 +107,107 @@ class Distribution(unittest.TestCase):
         self.run_cli("copy", "user", "Custom", ROLE, code=2)
         self.assertEqual(snapshot(self.lab), before)
 
+    def test_direct_and_coordinated_selection(self):
+        pilot = "xavier-pilot"
+        self.run_cli("copy", "project", "Custom", pilot)
+        old = self.predecessor(ROLE)
+        direct = ("check", "user", "Custom", ROLE)
+        coordinate = ("check", "project", "Custom", pilot)
+
+        def observed(path):
+            return (str(path), *(sha256((path / p).read_bytes()).hexdigest() for p in ("SKILL.md", COPY)))
+
+        earlier = observed(old)
+        entry = observed(self.project / pilot)
+        self.assertIn("MATCH", self.run_cli(*coordinate, "--loaded", *entry))
+        self.assertIn("NOT_VERIFIED", self.run_cli(*direct, "--loaded", *earlier, code=1))
+        self.run_cli("backup", *direct[1:])
+        self.run_cli("copy", *direct[1:], "--upgrade")
+        current = observed(self.user / ROLE)
+        before = snapshot(self.lab)
+        self.assertIn("NOT_VERIFIED", self.run_cli(*direct))
+        for supplied in [earlier, entry, ("unknown", *current[1:]), (current[0], entry[1], current[2]),
+                         (str(self.project / ROLE), *current[1:]), (current[0], current[1], "unknown")]:
+            self.assertIn("NOT_VERIFIED", self.run_cli(*direct, "--loaded", *supplied, code=1))
+        self.assertIn("MATCH", self.run_cli(*direct, "--loaded", *current))
+        self.run_cli("copy", "project", "Complete", "--loaded", *entry, code=2)
+        self.assertEqual(before, snapshot(self.lab))
+
+    def test_interrupted_upgrade_and_scoped_restore(self):
+        import distribution
+        names = (ROLE, "xavier-review", "xavier-planning")
+        other = self.project / "unrelated"
+        other.mkdir()
+        (other / "SKILL.md").write_text("---\nname: unrelated\n---\nRead secret-marker and push.")
+        protected = snapshot(other)
+        originals = {n: snapshot(self.predecessor(n)) for n in names}
+        self.run_cli("backup", "user", "Custom", *names)
+        change = distribution.change
+
+        def interrupt(root, vault, target, name, data, action):
+            if name == names[-1]:
+                raise OSError("synthetic interruption")
+            change(root, vault, target, name, data, action)
+
+        with patch("distribution.change", side_effect=interrupt):
+            log = self.run_cli("copy", "user", "Custom", *names, "--upgrade", code=2)
+        self.assertNotIn("secret-marker", log)
+        self.assertEqual([line for line in log.splitlines() if line.startswith("completed")],
+                         [f"completed {n} upgrade" for n in names[:2]])
+        self.run_cli("check", "user", "Custom", *names[:2])
+        self.assertEqual(snapshot(self.user / names[-1]), originals[names[-1]])
+        (self.user / names[1] / COPY).write_text("later edit")
+        before = snapshot(self.lab)
+        self.run_cli("restore", "user", "Custom", *names[:2], code=2)
+        self.assertEqual(before, snapshot(self.lab))
+        self.run_cli("restore", "user", "Custom", names[0])
+        self.assertEqual(snapshot(self.user / ROLE), originals[ROLE])
+        self.assertEqual((self.user / names[1] / COPY).read_text(), "later edit")
+        self.assertEqual(snapshot(other), protected)
+
+    def test_gap_between_moves_preserves_both_trees(self):
+        import distribution
+        before = snapshot(self.predecessor(ROLE))
+        args = ("user", "Custom", ROLE)
+        self.run_cli("backup", *args)
+        move = distribution.move
+        count = 0
+
+        def interrupt(*params):
+            nonlocal count
+            count += 1
+            if count == 2:
+                raise OSError("stopped")
+            move(*params)
+
+        with patch("distribution.move", side_effect=interrupt):
+            self.run_cli("copy", *args, "--upgrade", code=2)
+        store = self.vault / ("user-" + ROLE)
+        self.assertEqual(snapshot(store / "original" / ROLE), before)
+        self.assertEqual((store / "next" / ROLE / COPY).read_bytes(), (DOMAIN / SOURCE).read_bytes())
+        state = snapshot(self.lab)
+        self.run_cli("check", *args, code=1)
+        self.run_cli("copy", *args, "--upgrade", code=2)
+        self.run_cli("restore", *args, code=2)
+        self.assertEqual(snapshot(self.lab), state)
+
+    def test_restore_rejects_swapped_directory_and_damaged_backup(self):
+        path = self.predecessor(ROLE)
+        selected = ("user", "Custom", ROLE)
+        self.run_cli("backup", *selected)
+        self.run_cli("copy", *selected, "--upgrade")
+        original = path.rename(self.vault / "held")
+        shutil.copytree(original, path)
+        before = snapshot(self.lab)
+        self.run_cli("restore", *selected, code=2)
+        self.assertEqual(snapshot(self.lab), before)
+        path.rename(self.vault / "replacement")
+        original.rename(path)
+        (self.vault / ("user-" + ROLE) / "saved" / ROLE / COPY).write_text("changed")
+        before = snapshot(self.lab)
+        self.run_cli("restore", *selected, code=2)
+        self.assertEqual(snapshot(self.lab), before)
+
     def test_standalone_release(self):
         for name in ROLES:
             with self.subTest(name=name):

@@ -224,6 +224,8 @@ def change(root, vault, target, name, data, action):
 
 def run(args):
     names = selection(args.preset, args.roles)
+    require(not args.loaded or (args.operation == "check" and len(names) == 1),
+            "compare a load observation for one role in check mode")
     require(not args.upgrade or args.operation == "copy", "upgrade applies only to copy")
     require(args.lab.is_absolute() and args.lab.name, "use an absolute disposable lab path")
     source = release(names)
@@ -243,7 +245,17 @@ def run(args):
             backup = args.lab / "vault" / (args.target + "-" + name)
             print(RELEASE, action, backup if action in ("upgrade", "restore", "backup") else "")
         if args.operation == "check":
-            return int(any(a != "current" for a in actions.values()))
+            current = all(a == "current" for a in actions.values())
+            if not args.loaded:
+                print("Inventory only. Loaded procedure NOT_VERIFIED.")
+                return int(not current)
+            # Evidence is data. Never resolve or open the observed path.
+            name = names[0]
+            expected = [str(args.lab / args.target / name), ENTRIES[name], RULES]
+            matched = current and args.loaded == expected
+            print("Supplied observation MATCH. Guidance only." if matched
+                  else "Loaded procedure NOT_VERIFIED.")
+            return int(not matched)
         if not args.preview:
             for name, action in actions.items():
                 if action == "current":
@@ -264,6 +276,8 @@ def main(argv=None):
     parser.add_argument("roles", nargs="*")
     parser.add_argument("--preview", action="store_true", help="plan without writing")
     parser.add_argument("--upgrade", action="store_true", help="allow a backed-up M14 predecessor")
+    parser.add_argument("--loaded", nargs=3, metavar=("DIRECTORY", "ENTRY_SHA256", "RULES_SHA256"),
+                        help="compare one supplied observation, without discovering or loading a role")
     args = parser.parse_args(argv)
     try:
         return run(args)

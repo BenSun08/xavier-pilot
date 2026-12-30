@@ -6,6 +6,10 @@
 
 **M15 · packages 15–16 of 19.** Start with [distribution and recovery](../software-engineering/playbook/distribution.md). Actual discovery and host behavior remain unverified.
 
+| Package | Scope | Delivery evidence |
+| --- | --- | --- |
+| WP15.1 | [Presets, recovery and loaded copies](../software-engineering/playbook/distribution.md) · [local checks](verification-history.md#wp151-offline-distribution) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp15-1-distribution) from `3aeabfe`. |
+
 **M14 delivered · packages 13–14 of 19.** [Delivery](../software-engineering/playbook/delivery.md) checks the effects of each operation separately. [Retrospective](../software-engineering/playbook/retrospective.md) distinguishes project work from proposed changes to the practice. The synthetic grants never authorize an action. This scope ends with WP14.2.
 
 | Package | Scope | Delivery evidence |

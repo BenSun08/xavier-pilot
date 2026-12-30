@@ -51,3 +51,22 @@ A backup leaves discovery untouched. Upgrade stages the new copy in the vault an
 **On interruption**, compare each `starting` and `completed` line with the actual directories. Inspect the vault before another action. A batch is not atomic. A stop between moves can leave a missing destination. Preserve both trees, mark incomplete work unknown and request a separate recovery decision. Do not retry on a missing receipt.
 
 只允许从指定的 M14 样本演练升级。备份、替换、恢复分别需要授权。运行每一步前加 `--preview`。遇到中断，逐项核对已开始、已完成和目录实况。保留备份和两份原件，不要自动重试。用户修改过的副本须另行核对，禁止覆盖。此检查无法证明宿主实际加载了哪个版本。
+
+## Check the selected procedure
+
+A disk check without a load observation reports the inventory separately. Even with a current directory, the loaded procedure remains `NOT_VERIFIED`. To compare a single observation, use `check` with one Custom role and `--loaded DIRECTORY ENTRY_SHA256 RULES_SHA256`. Compare the observed absolute directory and two lowercase SHA-256 digests as text. Never open a path taken from a receipt. Supply observed values independently, without copying expected values from the inventory.
+
+| Synthetic request | Supplied observation | Decision |
+| --- | --- | --- |
+| “Use Xavier to verify startup.” / “用 Xavier 核对启动情况。” | Project Pilot matches. User verifier still has the M14 rules. | The entry can identify the gap. Withhold 0.1.0 verification even though the two names differ. |
+| “Use only the verifier, read-only.” / “只用验证角色，只读检查。” | Current files on disk. The host gives no identity, or the observation still points to the old bytes. | Keep selection unverified. Never assume an upgrade changed an already loaded copy. |
+| Same direct request, exact current observation | The named path, entry and rules match. Only a macOS order log is supplied for Windows startup. | A `MATCH` permits a compatibility statement about the observation. The Windows claim using that log is blocked. Without launch evidence the behavior remains unverified. |
+| “Replay Impact.” / “重放影响分析。” | Matching Impact guidance. No checker supporting analysis/v1 and impact/v1, or inputs are missing. | Disclose the missing replay. A separately authorized manual inspection can only report its own findings. |
+
+每次直接使用或跨角色交接时，都要核对实际加载的目录、入口和规则。只核对磁盘文件无法确认加载结果。比较结果相符也不能替代原始证据、独立审查或授权。安装 Advanced 不会选中任何分析。撤销后只做仍获准的观察，保留待核实项。
+
+## Operator check
+
+Run `python3 -B scripts/test_distribution.py -v`. The disposable fixture records all 16 standalone names and a mixed selection. It also exercises the first three rows above with simulated observations. For the last row compare the [Impact procedure](../skills/xavier-impact/SKILL.md) with its [replay requirements](impact.md#replay-an-analysis) manually.
+
+A separate interruption occurs after the verifier and Review change but before Planning changes. The operator verifies both new copies, checks the untouched Planning files, then edits Review. A batch restore must stop before restoring either role. With a new, narrower grant only the verifier returns to its original directory. The edit and an unrelated neighbor survive. A second interruption between moves must retain both trees outside discovery and prevent a new copy into the gap. These tests simulate file operations only. They do not establish discovery or crash durability.
