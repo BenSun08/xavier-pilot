@@ -93,10 +93,7 @@ class Interrogate(Process):
         self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
 
     def test_unsupported_claim_can_be_ruled_out_only_with_matched_contrary_evidence(self):
-        self.data["source"]["kind"] = "report"
-        self.data["finding"]["source_id"] = digest(self.data["source"])
-        self.first["capture"]["actual"] = self.data["agreement"]["expected"]
-        self.first["capture"]["log"][1] = self.first["capture"]["actual"]
+        self.use_negative_control()
         result = self.verdict()
         self.assertEqual(result["status"], "RULED_OUT")
         self.assertFalse(result["hold"])
@@ -104,6 +101,53 @@ class Interrogate(Process):
         self.assertEqual(result["contrary"], self.first["locator"])
         self.first["capture"]["environment"] = "other"
         self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+
+    def use_negative_control(self):
+        self.data["source"]["kind"] = "report"
+        self.data["finding"]["source_id"] = digest(self.data["source"])
+        self.first["capture"]["actual"] = self.data["agreement"]["expected"]
+        self.first["capture"]["log"][1] = self.first["capture"]["actual"]
+
+    def test_conflicting_identity_in_a_retry_cannot_clear_a_finding(self):
+        rows = self.data["observations"]["attempts"]
+        for expected in ("REPRODUCED", "RULED_OUT"):
+            self.assertEqual(self.verdict()["status"], expected)
+            for field, value in (("actor", "Kim"), ("context", "same"), ("kind", "review"),
+                                 ("target_id", "b"*64), ("artifact", "other")):
+                retry = copy.deepcopy(self.first)
+                retry["attempt"] = 2
+                (retry if field in retry else retry["capture"])[field] = value
+                rows.append(retry)
+                with self.subTest(expected=expected, field=field):
+                    result = self.verdict()
+                    self.assertEqual(result["status"], "UNCONFIRMED")
+                    self.assertTrue(result["hold"])
+                rows.pop()
+            self.use_negative_control()
+
+    def test_wrapped_copy_or_two_opposite_outcomes_in_one_capture(self):
+        original = self.data["source"]["capture"]["log"]
+        self.first["capture"]["log"] = [*original, "end of copy"]
+        self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+        self.use_negative_control()
+        self.first["locator"] = "second.log#L3"
+        for prefix in (original, ["separate observation", original[1]]):
+            self.first["capture"]["log"] = [*prefix, self.data["agreement"]["expected"]]
+            with self.subTest(prefix=prefix):
+                self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+                self.assertTrue(self.verdict()["hold"])
+
+    def test_in_place_edits_leave_the_saved_assessment_unchanged(self):
+        self.use_negative_control()
+        for entry, field, value in ((self.data["finding"]["related"][0], "location", "other.py#L1"),
+                                    (self.data["agreement"], "method", "another")):
+            saved = analysis.assess("interrogate/v1", self.data)
+            before = copy.deepcopy(saved)
+            old, entry[field] = entry[field], value
+            with self.subTest(field=field):
+                self.assertEqual(saved, before)
+                self.assertEqual(analysis.replay(saved, self.data)["status"], "STALE")
+            entry[field] = old
 
     def test_preserve_attempts_without_turning_a_retry_into_an_independent_first(self):
         rows = self.data["observations"]["attempts"]

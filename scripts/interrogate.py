@@ -96,12 +96,32 @@ def gaps_for(row, issue, agreement):
     return gaps
 
 
-def evidence_keys(row):
-    """One log per observation. Neither a new locator nor a new ID suffices."""
-    capture = row["capture"]
-    lines = tuple(" ".join(line.split()).casefold() for line in capture["log"])
-    return (row["run"].casefold(), row["locator"].rsplit("#L", 1)[0].casefold(),
-            capture["observation_id"].casefold(), lines)
+def evidence_conflict(original, rows, issue, agreement):
+    """Reconcile every attribution before relying on the source or the first witness."""
+    seen = {}
+    logs = []
+    for index, row in enumerate([original, *rows]):
+        capture = row["capture"]
+        lines = [" ".join(line.split()) for line in capture["log"]]
+        for outcome in (issue["violation"], agreement["expected"]):
+            if capture["actual"] != outcome and " ".join(outcome.split()) in lines:
+                return "conflicting outcomes in one log"
+
+        # Keep line boundaries. Quoting a complete log between new headers and footers
+        # adds no support. Independent probes may still share the same result line.
+        log = "\n" + "\n".join(lines).casefold() + "\n"
+        if any(log in earlier or earlier in log for earlier in logs):
+            return "reused log"
+        if index < 2:
+            logs.append(log)
+        keys = (row["run"], row["locator"].rsplit("#L", 1)[0], capture["observation_id"], log)
+        attribution = (row["actor"], row["context"], row["kind"], digest(capture))
+        for field, value in enumerate(keys):
+            key = (field, value.casefold())
+            if key in seen and (index == 1 or seen[key] != attribution):
+                return "conflicting or reused evidence"
+            seen[key] = attribution
+    return None
 
 
 def assess(sources, locations):
@@ -128,8 +148,9 @@ def assess(sources, locations):
         if (first["kind"] != "direct" or first["context"] != "fresh" or
                 first["actor"].casefold() in (author, worker, original["actor"].casefold())):
             gaps.append("no independent reproduction")
-        if any(a == b for a, b in zip(evidence_keys(first), evidence_keys(original))):
-            gaps.append("reused evidence")
+        conflict = evidence_conflict(original, rows, issue, agreement)
+        if conflict:
+            gaps.append(conflict)
         actual = first["capture"]["actual"]
         if not gaps:
             if actual == issue["violation"]:

@@ -68,7 +68,7 @@ def assess(rule, sources):
     assessment, step = RULES[rule].assess(sources, facts)
     result = dict(version=VERSION, kind=sources["request"]["kind"], rule=rule, synthetic=True,
                   input_ids={name: digest(value) for name, value in sources.items()},
-                  sources=deepcopy(sources), assessment=assessment, next_action=step, boundary=BOUNDARY)
+                  sources=deepcopy(sources), assessment=deepcopy(assessment), next_action=step, boundary=BOUNDARY)
     return dict(result, analysis_id=digest(result))
 
 
