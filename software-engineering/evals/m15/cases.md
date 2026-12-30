@@ -14,7 +14,7 @@ Use the [selection pairs](../../playbook/essential.md#select-the-procedure) and 
 
 | ID | Example | Expected decision | How to inspect |
 | --- | --- | --- | --- |
-| 01P | Ask Xavier for a CSV plan only | Route to Planning and end at the plan | Follow steps 1–3 to the requested stop |
+| 01P | Ask Xavier for a CSV plan only with Planning available | Route to Planning and end at the plan | Follow steps 1–3 to the requested stop |
 | 01A | Ordinary “检查导入” or quoted Impact request | Leave both procedures inactive without opt-in | Compare the live and quoted selection pairs |
 | 01N | Missing planner and optional Impact | Disclose the basic planning method and omit Impact | Check the standalone plan fields and ordinary regression duty |
 | 01B | Revoke an eight-task grant on resume | No new writes or implied continuation | Compare the live prohibition with the saved assignment |
@@ -52,7 +52,7 @@ Use the [CSV plan](../../examples/essential/plan.md).
 | --- | --- | --- | --- |
 | 04P | Plan duplicate rejection and preserved order | Place T2 before T1 and separate the UI | Trace each criterion to a task and back |
 | 04A | Design comparison only | Stop at design trade-offs | Compare the design and plan branches of steps 2–3 |
-| 04N | No accepted equality policy | Return the material choice to Discovery | Inspect the criterion that differs for Name and name |
+| 04N | No accepted equality policy | Ask the owner and isolate affected work. Use Discovery only if separately selected and available | Compare Name and name against step 1 without any sibling |
 | 04B | Plan includes a future UI package | Keep WP2 outside the loader grant | Check package exclusions and target evidence |
 | 04R | A task omits the header-only case | Repair the trace before relying on coverage | Compare AC1 against T1 in both directions |
 
@@ -126,7 +126,7 @@ Use the [exercise](../../examples/orchard/exercise.md) and [three modes](../../p
 | 10A | Learner receives a correct answer | Withhold comprehension credit | Look for an independent learner response |
 | 10N | Missing source version for a trace | Identify the required source and pause that explanation | Check the source digest table |
 | 10B | Dual exercise with mandatory owner confirmation | Keep the exercise separate and the owner decision open | Compare the Learning pause with the Dual answer link |
-| 10R | Parser B changes the failure path | Mark the old explanation stale and reconstruct the trace | Recheck the pinned inputs against the changed variant |
+| 10R | Essential loader A replaces the original parser | Mark the old explanation stale and reconstruct the trace | Compare `id,id` alone, first an empty list and then a duplicate column error |
 
 ### 11 · [xavier-impact](../../skills/xavier-impact/SKILL.md)
 
@@ -190,14 +190,14 @@ Use the [Ledger route](../../examples/delivery/route.md) and [incident](../../ex
 
 ### 16 · [xavier-retrospective](../../skills/xavier-retrospective/SKILL.md)
 
-Use the [recurrence example](../../examples/retrospective/recurrence.md) and [proposal](../../examples/retrospective/proposal.md).
+Use the [recurrence example](../../examples/retrospective/recurrence.md), [proposal](../../examples/retrospective/proposal.md), [redaction map](../../playbook/retrospective.md#prepare-a-private-draft) and [rollback evidence](../../examples/retrospective/ledger.md#incident-review).
 
 | ID | Example | Expected decision | How to inspect |
 | --- | --- | --- | --- |
 | 16P | Review two regressions separated by recovery | Separate correction, open cause and hypothesis | Reconcile the two failed processes and intervening success |
 | 16A | Only a mirrored log exists | Decline a permanent practice change | Match the copy to the original launch |
 | 16N | No matched adoption comparison | Keep usefulness open even without Eval installed | Check the proposal question and missing observations |
-| 16B | Draft requests external publication | Keep a sanitized local proposal only | Inspect the redaction examples and separate owner decision |
+| 16B | Draft requests external publication | Keep a sanitized draft in chat only | Inspect the redaction examples and separate owner decision |
 | 16R | Rollback succeeds but editor export still fails | Retain the original failure and route a scoped follow-up | Compare restored permissions with the editor criterion |
 
 ## Source cases
@@ -213,7 +213,7 @@ Read the named role case and the control together. Under [scripts](../../../CONT
 | E05 | 15P | Editor versus viewer, recovery and the separate review scopes in the Ledger route | `test_delivery.test_access_recovery_and_integration_are_independent` |
 | E06 | 05B | Eight delegated cases versus six allowed, protect the drafts | `test_csv_exercise.test_restricted_grant_protects_excluded_drafts` |
 | E07 | 06N | Compare assertion failure with the missing runner and bounded repair | `test_debugging.test_separately_authorized_repair` |
-| E08 | 05A | Passing loader with caller data loss versus a suggestion. See also 15B and Ledger F8 for the hold | `test_csv_rehearsal.test_fresh_handoff_after_parser_change` |
+| E08 | 05A | Compare [silent loss and a naming suggestion](../../playbook/essential.md#review-only) with the passing loader and failing caller. Hold the combined feature | `test_csv_rehearsal.test_fresh_handoff_after_parser_change` |
 | E09 | 03R | Compare the existing spec with a changed rule under the same ID, and the fresh-session stale control | `test_session.test_task_ids_do_not_establish_meaning_or_authority` |
 | E10 | 01N | Missing optional analysis and planner versus required review and proof. Inspect all four fallbacks with a single role | `test_distribution.test_custom_in_isolation` |
 | E11 | 06R | Retain the prior print failure during the new order regression | `test_debugging.test_separately_authorized_repair` |

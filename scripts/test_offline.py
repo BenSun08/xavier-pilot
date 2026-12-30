@@ -117,6 +117,17 @@ class OfflineReview(unittest.TestCase):
                      "afterEditor": "Preview ready for record 7"}
                     for w, mode in ((520, "column"), (1100, "row"))]
         self.assertEqual(json.dumps(record["events"], sort_keys=True), json.dumps(expected, sort_keys=True))
+        source = (EXAMPLES / "ledger.html").read_bytes()
+        self.assertEqual(set(record["controls"]), {"previous", "access"})
+        for name, old, new, delta in (
+            ("previous", b"#115e59", b"#334155", {"color": "rgb(51, 65, 85)"}),
+            ("access", b'id="viewer" disabled', b'id="viewer"', {"viewerDisabled": False}),
+        ):
+            self.assertEqual(source.count(old), 1)
+            control = {"html": sha256(source.replace(old, new)).hexdigest(),
+                       "events": [dict(row, **delta) for row in expected]}
+            self.assertEqual(json.dumps(record["controls"][name], sort_keys=True),
+                             json.dumps(control, sort_keys=True))
 
     def test_packaged_desktop(self):
         record = observations()["desktop"]
@@ -137,7 +148,7 @@ def observations():
     data = json.loads(raw)
     if (json.dumps(data, indent=2) + "\n" != raw or set(data) != {"target", "web", "desktop"}
             or data["target"] != "macOS x86_64, synthetic local samples only"
-            or set(data["web"]) != {"browser", "html", "renders", "events"}
+            or set(data["web"]) != {"browser", "html", "renders", "events", "controls"}
             or set(data["desktop"]) != {"runtime", "runner", "package", "events"}):
         raise ValueError("unexpected formatting or duplicate observation key")
     return data

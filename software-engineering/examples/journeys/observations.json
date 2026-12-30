@@ -32,7 +32,67 @@
         "outline": "solid",
         "afterEditor": "Preview ready for record 7"
       }
-    ]
+    ],
+    "controls": {
+      "previous": {
+        "html": "16ac9b918da676758281119e99fdfbfa69823406fc9988e7ab29a4dc376f5941",
+        "events": [
+          {
+            "width": 520,
+            "overflow": false,
+            "direction": "column",
+            "height": 44,
+            "color": "rgb(51, 65, 85)",
+            "viewerDisabled": true,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          },
+          {
+            "width": 1100,
+            "overflow": false,
+            "direction": "row",
+            "height": 44,
+            "color": "rgb(51, 65, 85)",
+            "viewerDisabled": true,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          }
+        ]
+      },
+      "access": {
+        "html": "89bb38cc5c6dd6ebf87188c1c5f73a9ecdbb8c1d3f5a04b47fbc9138d74b0df2",
+        "events": [
+          {
+            "width": 520,
+            "overflow": false,
+            "direction": "column",
+            "height": 44,
+            "color": "rgb(17, 94, 89)",
+            "viewerDisabled": false,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          },
+          {
+            "width": 1100,
+            "overflow": false,
+            "direction": "row",
+            "height": 44,
+            "color": "rgb(17, 94, 89)",
+            "viewerDisabled": false,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          }
+        ]
+      }
+    }
   },
   "desktop": {
     "runtime": "Python 3.13.7, PySide6 6.11.2 offscreen",

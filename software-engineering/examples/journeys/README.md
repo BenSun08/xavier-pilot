@@ -25,6 +25,8 @@ Use the [handoff forms](../../references/templates.md). A reader can inspect the
 
 **Observe the [local page](ledger.html).** At [520 pixels](ledger-520.png) the two role labels stack above their buttons. At [1100 pixels](ledger-1100.png) each label and button share a row. In both images inspect legibility, the disabled viewer control, the blue outline around the enabled editor button and absence of clipping. Compare the [DOM readings](observations.json) with both images. The controls are 44 CSS pixels high. A programmatic viewer click leaves “No preview yet”. The editor click displays the local preview message. No record is transferred. The page has no server. A disabled button cannot establish server access control.
 
+**Compare controls.** In a disposable copy of the HTML change only the enabled button color from `#115e59` to `#334155` to reconstruct the fictional pre-W1 version. Check that the diff is one CSS value. In a second copy of the candidate change only `id="viewer" disabled` to `id="viewer"`. Render both widths for each control with the same probe. Inspect `web.controls` in the readings. The previous page differs only in measured color. The access variant differs only in `viewerDisabled`, even though clicking still produces no data. That change warrants separate review. These controls cover the recorded page properties only.
+
 **Reproduce locally.** From the repository root on macOS with Chrome already available, use fresh profiles outside discovery. The probe waits for a focused document. If a reading is absent, record the gap. Compare the hidden `pre` row in each dump with the corresponding image. A screenshot alone cannot prove the click sequence.
 
 ```sh
