@@ -115,12 +115,15 @@ def reconcile_evidence(original, rows, issue, agreement):
         attribution = (row["actor"], row["context"], row["kind"], row["run"], line, digest(capture))
         if index > 1 and attribution in attributions:
             duplicates.append(row["attempt"])
-        elif any(log in earlier or earlier in log for earlier in logs):
+        elif lines and any(log in earlier or earlier in log for earlier in logs):
             conflicts.add("reused log")
         attributions.add(attribution)
-        if index < 2:
-            logs.append(log)
-        keys = dict(run=row["run"], path=path, observation=capture["observation_id"], log=log)
+        keys = dict(run=row["run"], path=path, observation=capture["observation_id"])
+        if lines:
+            # Absence of a capture cannot identify two submissions as one.
+            keys["log"] = log
+            if index < 2:
+                logs.append(log)
         for field, value in keys.items():
             key = (field, value.casefold())
             if key in seen and (index == 1 or seen[key] != attribution):

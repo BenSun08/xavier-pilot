@@ -239,6 +239,17 @@ print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
         with self.assertRaises(ValueError):
             self.verdict()
 
+    def test_empty_retry_logs_cannot_alias_one_another_and_erase_a_supported_failure(self):
+        rows = self.data["observations"]["attempts"]
+        for index in (2, 3):
+            rows.append(dict(self.first, attempt=index, run=f"retry{index}", locator=f"retry{index}.log#L1",
+                             capture=dict(self.first["capture"], observation_id=f"missing{index}", log=[])))
+        result = self.verdict()
+        self.assertEqual(result["status"], "REPRODUCED")
+        self.assertTrue(result["hold"])
+        self.assertEqual(result["retries"], 2)
+        self.assertEqual(result["duplicates"], [])
+
     def test_drift_of_finding_evidence_or_target_reopens_the_question(self):
         saved = analysis.assess("interrogate/v1", self.data)
         for subject, field, value in (("target", "revision", "b"*40), ("finding", "criterion", "AC2"),

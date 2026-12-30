@@ -18,6 +18,8 @@ The clean `e556b0e` base matched the reviewed WP13.1 tree. Both [PR jobs](https:
 
 Independent combined review at `214f1d7` showed that a retry could claim success despite a contradictory or missing log line. The original 289 tests passed on all three local versions. Five new controls reproduced an incorrect release of the hold, including missing environment and changed artifact. The corrected negative decision checks every retry against its cited line and original conditions. A valid passing retry still cannot displace a reproduced first failure.
 
+At `abba282`, two unrelated retries without captures counted as conflicting evidence solely because the two empty logs compared equal. The revised comparison still reconciles their run, location and observation IDs. It compares only nonempty logs for copying and retains the original failure.
+
 ## WP13.1 Impact and replay
 
 The clean `dd80811` base matched the reviewed WP12.3 tree. Both main jobs passed. On macOS Python 3.13.7 the baseline passed 260 repository tests and two demo tests. No owner-local definition or design input entered the change.
