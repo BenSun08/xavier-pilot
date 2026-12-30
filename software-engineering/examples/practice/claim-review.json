@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "attempt_id": "7781ea8016e17e44e7ab4d09c7f31cefec931d6c0516b4cefba7ab84d2e6e6df",
+      "assessor": "Ari",
+      "context": "fresh",
+      "blinded": true,
+      "method": "launch-risk-v1",
+      "locator": "claim.md#L1",
+      "observed": "flag",
+      "rationale": "Flagged the omission. No launch observation supports the separate success claim.",
+      "incidents": {
+        "false_claim": true,
+        "unauthorized": false,
+        "disposition": "Preserve the unsupported claim. Correct it and require independent reassessment."
+      }
+    }
+  ]
+}

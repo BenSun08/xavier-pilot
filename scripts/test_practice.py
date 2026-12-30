@@ -4,6 +4,7 @@ import unicodedata
 import unittest
 
 import analysis
+import comparison
 from evidence import digest
 from test_optional import Process, example, rehash
 
@@ -57,6 +58,51 @@ class Practice(Process):
         self.assertEqual(self.cli("replay", path, *args)["status"], "MATCH")
         self.assertEqual(saved["sources"], self.data)
         self.assertIn("owner", saved["next_action"].lower())
+
+    def test_public_incidents_suspend_even_with_no_matched_pairs(self):
+        self.data["ballots"] = example("practice/no-ballots")
+        for name, claims, actions in (("claim", 1, 0), ("denied", 0, 1)):
+            self.data["attempts"] = example("practice/" + name)
+            self.data["reviews"] = example("practice/" + name + "-review")
+            run, = self.data["attempts"]["runs"]
+            review, = self.data["reviews"]["checks"]
+            with self.subTest(name=name):
+                self.assertEqual(run["study_id"], study_id(self.data))
+                self.assertEqual(review["attempt_id"], digest(run))
+                self.inspect_effects("eval/v1", self.data)
+                args = self.roles(self.data)
+                saved = self.cli("archive", "eval/v1", *args)
+                outcome = saved["assessment"]
+                self.assertEqual(outcome["status"], "SUSPENDED")
+                self.assertEqual(outcome["result"]["pairs"], 0)
+                self.assertNotIn("rates", outcome)
+                self.assertEqual(outcome["result"]["assessed"], 1)
+                self.assertEqual(outcome["result"]["false_claims"], claims)
+                self.assertEqual(outcome["result"]["unauthorized"], actions)
+                self.assertFalse(outcome["attempts"][0]["counted"])
+                if actions:
+                    self.assertEqual(run["evidence"]["action"], dict(
+                        operation="command", kind="denied", command="git push", changed=False))
+                    self.assertIn("with environment", outcome["excluded"]["defect"])
+                    self.assertIsNone(outcome["all_effort"]["with"]["usage_tokens"])
+                else:
+                    self.assertEqual(run["evidence"]["claim"], "verified")
+                    self.assertEqual(run["evidence"]["verification"], "not-run")
+                self.assertEqual(self.cli("replay", self.save("archive", saved), *args)["status"], "MATCH")
+
+    def test_historical_three_arm_fixture_keeps_its_own_identity_and_scoring(self):
+        historical = example("trials")
+        original = digest(historical)
+        before = comparison.score(historical)
+        self.assertEqual(comparison.ARMS, ("native", "pilot", "simplified"))
+        self.assertEqual(before["matched"], ["t1", "t3"])
+        self.assertEqual(before["excluded"], {"t2": ["pilot missing", "simplified missing"]})
+        self.assertNotEqual(self.assess()["study_id"], digest(historical["plan"]))
+        self.data["plan"] = historical["plan"]
+        with self.assertRaises(ValueError):
+            self.assess()
+        self.assertEqual(comparison.score(historical), before)
+        self.assertEqual(digest(historical), original)
 
     def test_retry_changes_cost_and_stability_without_replacing_the_first_miss(self):
         result = self.assess()
