@@ -1,0 +1,7 @@
+case,baseline,candidate,retry
+A1,billing,billing,
+A2,access,access,
+A3,billing,abstain,
+A4,abstain,abstain,
+A5,billing,abstain,billing
+A6,access,abstain,

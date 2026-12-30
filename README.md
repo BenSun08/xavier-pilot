@@ -19,6 +19,7 @@ Omit `--brief` for JSON. The [playbook](software-engineering/playbook/pilot.md#s
 
 | Goal | Start here |
 | --- | --- |
+| Inspect all 16 roles, exercises and evidence | [Offline guide · 离线候选版指南](software-engineering/playbook/offline.md) · [Practice cases](software-engineering/evals/m15/cases.md) |
 | Decide when to use Xavier and where to stop | [Essential practice requests · 中英对照](software-engineering/playbook/essential.md) |
 | Check prerequisites and protect unfinished work | [Project entry · 从哪里开始](software-engineering/playbook/start.md) |
 | Predict a CSV result and trace the code | [Exercise only · 先做预测](software-engineering/examples/orchard/exercise.md) · [Reading guide](software-engineering/playbook/learn.md) |
@@ -36,9 +37,9 @@ Omit `--brief` for JSON. The [playbook](software-engineering/playbook/pilot.md#s
 | Investigate a regression or compare workflows | [Maintenance](software-engineering/playbook/pilot.md#compare-verification-snapshots) · [Matched synthetic attempts](software-engineering/playbook/pilot.md#compare-saved-workflow-attempts) |
 | Inspect evaluation limits | [M1-A owner amendment](docs/m1-a.md) · [M7 freeze, M8 readiness and M9 host evidence](software-engineering/README.md) |
 
-## Review the 0.1.0 proposal
+## Review 0.1.0 offline
 
-The [roadmap](docs/roadmap.md) separates existing tools from the proposed 16 roles. Start with the [CSV walkthrough](docs/architecture.md#3-from-design-review-to-a-csv-example) or [中文评阅稿](docs/xavier-pilot-review.html). For a specific change, use the [implementation plan](docs/implementation-plan.md), [scenarios](docs/scenarios.md) and [glossary](GLOSSARY.md). Implementation requires explicit approval.
+The [roadmap](docs/roadmap.md) separates the 16 offline roles from pending host validation. Start with the [CSV walkthrough](docs/architecture.md#3-from-design-review-to-a-csv-example) or [中文评阅稿](docs/xavier-pilot-review.html). For a specific change, use the [implementation plan](docs/implementation-plan.md), [scenarios](docs/scenarios.md) and [glossary](GLOSSARY.md). Implementation requires explicit approval.
 
 ## Check the project
 

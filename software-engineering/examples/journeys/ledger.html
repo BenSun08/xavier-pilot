@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Ledger · Export preview</title>
+<style>
+  * { box-sizing: border-box }
+  body { max-width: 48rem; margin: 8vh auto; padding: 1rem; color: #192e35; background: #f5f7fa; font: 16px/1.5 system-ui }
+  h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); margin: 0 }
+  main { background: white; padding: 1.25rem; border: 1px solid #c0ced4; border-radius: 12px }
+  section { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 1rem 0; border-top: 1px solid #dbe3e6 }
+  button { min-height: 44px; padding: .5rem 1rem; font: inherit; color: white; background: #115e59; border: none; border-radius: .375rem }
+  button:disabled { color: #3d525a; background: #e0e6eb }
+  button:focus { outline: 3px solid #2844ae; outline-offset: 3px }
+  @media (max-width: 600px) { section { flex-direction: column; align-items: stretch } }
+</style>
+<main>
+  <h1>Export preview</h1>
+  <p>Record 7 · local sample</p>
+  <section>Viewer<button id="viewer" disabled>Export record</button></section>
+  <section>Editor<button id="editor">Export record</button></section>
+  <output id="status" aria-live="polite">No preview yet</output>
+</main>
+<script>
+  const editor = document.querySelector('#editor');
+  const viewer = document.querySelector('#viewer');
+  const message = document.querySelector('output');
+  editor.addEventListener('click', () => message.textContent = 'Preview ready for record 7');
+  function probe() {
+    const report = {width: innerWidth, overflow: document.documentElement.scrollWidth > innerWidth,
+      direction: getComputedStyle(editor.parentElement).flexDirection,
+      height: editor.getBoundingClientRect().height, color: getComputedStyle(editor).backgroundColor,
+      viewerDisabled: viewer.disabled};
+    viewer.click();
+    report.afterViewer = message.textContent;
+    editor.focus();
+    report.active = document.activeElement === editor;
+    report.outline = getComputedStyle(editor).outlineStyle;
+    editor.click();
+    report.afterEditor = message.textContent;
+    const evidence = document.createElement('pre');
+    evidence.hidden = true;
+    evidence.textContent = JSON.stringify(report);
+    document.body.append(evidence);
+  }
+  if (location.search === '?probe') {
+    window.addEventListener('load', () => {
+      if (document.hasFocus()) probe();
+      else window.addEventListener('focus', probe, {once: true});
+    });
+  }
+</script>
+</html>

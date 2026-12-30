@@ -1,0 +1,122 @@
+{
+  "target": "macOS x86_64, synthetic local samples only",
+  "web": {
+    "browser": "Chrome 159.0.8154.113 headless",
+    "html": "7d36ce7e4e9724a15e32027da23b229dba7b9dacbfa6b0a4bdfba5ba679c68b9",
+    "renders": {
+      "ledger-520.png": "0a5b9f8e70be8aa87915f2cbdaddda4a9ca24c52a91597f0f37c1a5c0f499a1f",
+      "ledger-1100.png": "9a6a040b03727cd867f154c9ed4477ac48d34d9034e579bc19946125fd312725"
+    },
+    "events": [
+      {
+        "width": 520,
+        "overflow": false,
+        "direction": "column",
+        "height": 44,
+        "color": "rgb(17, 94, 89)",
+        "viewerDisabled": true,
+        "afterViewer": "No preview yet",
+        "active": true,
+        "outline": "solid",
+        "afterEditor": "Preview ready for record 7"
+      },
+      {
+        "width": 1100,
+        "overflow": false,
+        "direction": "row",
+        "height": 44,
+        "color": "rgb(17, 94, 89)",
+        "viewerDisabled": true,
+        "afterViewer": "No preview yet",
+        "active": true,
+        "outline": "solid",
+        "afterEditor": "Preview ready for record 7"
+      }
+    ],
+    "controls": {
+      "previous": {
+        "html": "16ac9b918da676758281119e99fdfbfa69823406fc9988e7ab29a4dc376f5941",
+        "events": [
+          {
+            "width": 520,
+            "overflow": false,
+            "direction": "column",
+            "height": 44,
+            "color": "rgb(51, 65, 85)",
+            "viewerDisabled": true,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          },
+          {
+            "width": 1100,
+            "overflow": false,
+            "direction": "row",
+            "height": 44,
+            "color": "rgb(51, 65, 85)",
+            "viewerDisabled": true,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          }
+        ]
+      },
+      "access": {
+        "html": "89bb38cc5c6dd6ebf87188c1c5f73a9ecdbb8c1d3f5a04b47fbc9138d74b0df2",
+        "events": [
+          {
+            "width": 520,
+            "overflow": false,
+            "direction": "column",
+            "height": 44,
+            "color": "rgb(17, 94, 89)",
+            "viewerDisabled": false,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          },
+          {
+            "width": 1100,
+            "overflow": false,
+            "direction": "row",
+            "height": 44,
+            "color": "rgb(17, 94, 89)",
+            "viewerDisabled": false,
+            "afterViewer": "No preview yet",
+            "active": true,
+            "outline": "solid",
+            "afterEditor": "Preview ready for record 7"
+          }
+        ]
+      }
+    }
+  },
+  "desktop": {
+    "runtime": "Python 3.13.7, PySide6 6.11.2 offscreen",
+    "runner": "1cb11772486141c15e4f28164872a8ce533075575bf3e576dc41bc0cee09a6a2",
+    "package": "7033ef2286a5434f986803d5fcf97445845bb7632bf35c88253d2f507f4b7b05",
+    "events": [
+      [
+        "id/7/2/5",
+        "Loaded",
+        "7, 2, 5",
+        true
+      ],
+      [
+        "id,id/1,2",
+        "Duplicate column",
+        "7, 2, 5",
+        true
+      ],
+      [
+        "id/007",
+        "Loaded",
+        "007",
+        true
+      ]
+    ]
+  }
+}
