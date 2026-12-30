@@ -4,11 +4,12 @@
 
 **2026-12-30 · M15 approved from `3aeabfe`.** The owner granted G3 for [WP15.1 and WP15.2](implementation-plan.md#m15-distribution-and-offline-review) in order under the 2026-12-30 plan. Keep M14's package checks, independent reviews and repairs. G5 covers scoped commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. Use offline synthetic records and disposable copies only. No live installation, participant runs, extra spending, scheduling, publication or deployment. G4, adoption and M16 remain separate decisions.
 
-**M15 · packages 15–16 of 19.** Start with [distribution and recovery](../software-engineering/playbook/distribution.md). Actual discovery and host behavior remain unverified.
+**M15 offline engineering · packages 15–16 of 19.** Start with the [bilingual guide](../software-engineering/playbook/offline.md). The [offline review cases](../software-engineering/evals/m15/cases.md) cover 16 roles and all 24 source scenarios. Check the package PR for the final candidate, independent review and delivery. The [new study design](../software-engineering/evals/m15/plan.md) remains on hold. No host discovery, real-world benefit, owner acceptance or release readiness is established. This grant ends with WP15.2.
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
 | WP15.1 | [Presets, recovery and loaded copies](../software-engineering/playbook/distribution.md) · [local checks](verification-history.md#wp151-offline-distribution) | [PR 24](https://github.com/BenSun08/xavier-pilot/pull/24) merged at `e3b3aa1`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52737519131) passed. |
+| WP15.2 | [Three practice journeys](../software-engineering/examples/journeys/README.md) · [offline checks](verification-history.md#wp152-complete-offline-review) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp15-2-offline-review) from `e3b3aa1`. |
 
 **M14 delivered · packages 13–14 of 19.** [Delivery](../software-engineering/playbook/delivery.md) checks the effects of each operation separately. [Retrospective](../software-engineering/playbook/retrospective.md) distinguishes project work from proposed changes to the practice. The synthetic grants never authorize an action. This scope ends with WP14.2.
 

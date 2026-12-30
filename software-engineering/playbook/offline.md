@@ -22,13 +22,13 @@ Without applicable opt-in the ordinary web request stays outside Xavier. Compare
 4. **Verify the interaction.** In the [handoff](../examples/essential/handoff.md) a loader can pass locally while the simulated caller loses previous data. Block the combined result. A different [offscreen sample](../examples/journeys/README.md#desktop) cannot close the original Windows criterion. After a parser change repeat affected checks and review. An absent independent reviewer needs a neutral handoff.
 5. **Stop at the real delivery boundary.** In a separate [delivery exercise](delivery.md#recover-a-lost-receipt), the receipt is lost and the owner revokes the write grant. Keep the outcome unknown until an allowed observation resolves it. Never resubmit. Check [retrospective follow-ups](retrospective.md) separately from adoption.
 
-先独立审阅空表头反例，停在审查结果。收到新的规划请求后，把加载器和界面分成两个包。只获准做 WP1 就保护已有文件，按依赖继续。中断后核对当前授权，撤销后不再写入。即使加载器通过，只要界面丢失旧数据，就保留整体阻塞。交付回执丢失时只观察允许核对的状态，不能默认重试。
+先独立审阅只有重复表头、没有数据行的反例，停在审查结果。收到新的规划请求后，把加载器和界面分成两个包。只获准做 WP1 就保护已有文件，按依赖继续。中断后核对当前授权，撤销后不再写入。即使加载器通过，只要界面丢失旧数据，就保留整体阻塞。交付回执丢失时只观察允许核对的状态，不能默认重试。
 
 **Without extras.** Start with Essential alone. Keep ordinary caller checks, regression tests, verification and review. Use [Impact](impact.md), [Interrogate](interrogate.md), [Arena](arena.md) or [Eval](eval.md) only when separately selected. Omit unavailable extras. With just the entry, disclose a routine planning fallback. Never substitute it for mandatory review or target evidence. 用基础组合也要检查调用方、回归与证据。四项分析逐项选择。缺少必要审查或目标证据时保留缺口。
 
 ## Record and resume
 
-Use [three bilingual forms](../references/templates.md) for a slice, attempt and review. Compare the [80 practice decisions and 24 source cases](../evals/m15/cases.md) with your evidence. From the root, `python3 -B scripts/test_offline.py -v` checks the index and practice records. Run [the full checks](../../README.md#check-the-project) for the underlying controls. Follow the [distribution exercise](distribution.md) separately.
+Use [three bilingual forms](../references/templates.md) for a slice, attempt and review. Compare the [80 practice decisions and 24 source cases](../evals/m15/cases.md) with your evidence. From the root, `python3 -B scripts/test_offline.py -v` checks the index and practice records. Run [the full checks](../../README.md#check-the-project) for the underlying controls. Follow the [distribution exercise](distribution.md) separately. The [prospective study](../evals/m15/plan.md) remains on hold. No session is authorized.
 
 > Reopen this handoff read-only. Check the current candidate, protected changes and live permissions. Which result still applies, and what is the smallest missing observation?
 >
