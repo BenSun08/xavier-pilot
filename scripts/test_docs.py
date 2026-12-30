@@ -26,6 +26,10 @@ PAGES = (
     "software-engineering/playbook/arena.md", "software-engineering/playbook/eval.md",
     "software-engineering/playbook/delivery.md", "software-engineering/examples/delivery/route.md",
     "software-engineering/examples/delivery/incident.md",
+    "software-engineering/playbook/retrospective.md",
+    "software-engineering/examples/retrospective/ledger.md",
+    "software-engineering/examples/retrospective/recurrence.md",
+    # The standalone proposal forbids all links. test_retrospective checks it without following any.
     "software-engineering/playbook/essential.md", "software-engineering/playbook/start.md",
     "software-engineering/playbook/diagnose.md", "software-engineering/playbook/learn.md",
     "software-engineering/examples/orchard/spec.md", "software-engineering/examples/orchard/plan.md",

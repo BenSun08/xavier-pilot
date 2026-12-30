@@ -4,12 +4,12 @@
 
 **2026-12-30 · M14 approved from `1a8f943`.** The owner granted G3 for [WP14.1 and WP14.2](implementation-plan.md#m14-delivery-and-improvement) in order under the 2026-12-30 plan. Continue the M13 package sequence of implementation, tests, regression checks, independent review and repairs. G5 covers scoped commits, pushes to this repository, PRs, CI and eligible merges to `main`. Escalate material decisions and unresolved blockers. Rehearse delivery and improvement with offline synthetic records and disposable copies only. No provider operations in the exercises, installation, participants, additional spending, scheduling, publication or deployment. G4, adoption and M15–M16 remain separate decisions.
 
-**M14 offline engineering · packages 13–14 of 19.** [Delivery](../software-engineering/playbook/delivery.md) checks the effects of each operation separately. The synthetic grants in the examples never authorize an action.
+**M14 offline engineering · packages 13–14 of 19.** [Delivery](../software-engineering/playbook/delivery.md) checks the effects of each operation separately. [Retrospective](../software-engineering/playbook/retrospective.md) distinguishes project work from proposed changes to the practice. The synthetic grants never authorize an action. This scope ends with WP14.2.
 
 | Package | Scope | Delivery evidence |
 | --- | --- | --- |
-| WP14.1 | [Delivery decisions](../software-engineering/examples/delivery/route.md) · [recovery](../software-engineering/examples/delivery/incident.md) · [local checks](verification-history.md#wp141-delivery-decisions) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp14-1-delivery) from `1a8f943`. |
-| WP14.2 | [Retrospective](implementation-plan.md#wp142-learn-from-a-delivery-without-changing-policy) | Follows WP14.1. |
+| WP14.1 | [Delivery decisions](../software-engineering/examples/delivery/route.md) · [recovery](../software-engineering/examples/delivery/incident.md) · [local checks](verification-history.md#wp141-delivery-decisions) | [PR 22](https://github.com/BenSun08/xavier-pilot/pull/22) merged at `8973b48`. Both [main checks](https://github.com/BenSun08/xavier-pilot/actions/runs/52688496847) passed. |
+| WP14.2 | [Retrospective](../software-engineering/examples/retrospective/ledger.md) · [proposal](../software-engineering/examples/retrospective/proposal.md) · [local checks](verification-history.md#wp142-retrospective) | [Package PR and checks](https://github.com/BenSun08/xavier-pilot/pulls?q=is%3Apr+head%3Afeature%2Fwp14-2-retrospective) from `8973b48`. |
 
 **M13 delivered · packages 9–12 of 19.** Select each analysis separately. [Essential](../software-engineering/workflows/essential.md) retains its six roles and ordinary checks even with every analysis absent. The four analyses share [offline replay](../software-engineering/playbook/impact.md#replay-an-analysis). The synthetic comparisons establish no real-world benefit or adoption decision.
 

@@ -19,6 +19,8 @@ Select optional analyses individually. Offline replay requires no installed role
 
 Use [Delivery](playbook/delivery.md) to rehearse a commit through test deployment and see why a production trigger can block a push or merge.
 
+Use [Retrospective](playbook/retrospective.md) to review an outcome, distinguish a repeated failure from a copied log and keep a reusable idea separate from a project correction.
+
 Choose the [recovery playbook](playbook/resume.md) for familiar-project planning. Use the [engineering playbook](playbook/pilot.md) for the independent [verification skill](skills/xavier-feature-verification/SKILL.md), saved Issues, failed workflows, PR follow-up, maintenance comparisons, matched workflow evaluation and read-only handoffs. The [roadmap](../docs/roadmap.md) records current scope.
 
 The [M7 study guide](evals/m7/README.md) explains how to inspect the frozen comparison without collecting responses. Its independent grading key and empty plan are separate from earlier examples and supervised evaluation.

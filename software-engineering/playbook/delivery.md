@@ -78,3 +78,5 @@ python3 -B scripts/test_essential.py Essential.test_one_role_at_a_time
 Inspect the isolated two-file role by hand. Compare each step with the saved route, including the difference between an internal release and public publication. Use missing review, a disputed access leak and a revoked grant separately. Restore the missing review on the same candidate, then change only the head. Check which conclusions reopen. The script cannot establish host selection, genuine authorization or real delivery.
 
 Repeat with only the incident records. Check that the first timeout leads to no change, the second read consumes the allowance and a rollback needs its own decision. Withhold the R28 result when only D28's evidence is present. If the investigation cannot continue, use the [read-only handoff](../examples/delivery/incident.md#hand-off-without-changing-anything).
+
+For a separate review of the outcome, try the [retrospective](retrospective.md#choose-the-depth).
