@@ -1,0 +1,51 @@
+{
+  "rows": [
+    {
+      "candidate": "A",
+      "candidate_id": "9d5d11c68b368dc9aa81e65e9cb060fe58e2cdc3f2a53dc8834ef0e781af7a6c",
+      "basis_id": "9c27fcfbeb6b467163eea12dd84ecd79d7fee20bc232d6d3a084803024c6b519",
+      "method": "design-walkthrough",
+      "environment": "tabletop-v2",
+      "minutes": 8,
+      "cents": 0,
+      "checks": [
+        {
+          "criterion": "D",
+          "outcome": "PASS",
+          "observation": "Column 2 repeats id, so the scan stops before row 7,2.",
+          "locator": "A.md#L1"
+        },
+        {
+          "criterion": "O",
+          "outcome": "PASS",
+          "observation": "Scan finishes and the mapping loop reads 7 then 2.",
+          "locator": "A.md#L2"
+        }
+      ]
+    },
+    {
+      "candidate": "B",
+      "candidate_id": "fae81d44a94bd52ee67d7c4d8ec1534c2a52a0bb3fb6391e7408c51cd395f78d",
+      "basis_id": "9c27fcfbeb6b467163eea12dd84ecd79d7fee20bc232d6d3a084803024c6b519",
+      "method": "design-walkthrough",
+      "environment": "tabletop-v2",
+      "minutes": 6,
+      "cents": 0,
+      "checks": [
+        {
+          "criterion": "D",
+          "outcome": "PASS",
+          "observation": "The distinct count is 1 against 2 columns. It stops before mapping.",
+          "locator": "B.md#L1"
+        },
+        {
+          "criterion": "O",
+          "outcome": "PASS",
+          "observation": "Counts agree, so appending yields 7 then 2.",
+          "locator": "B.md#L2"
+        }
+      ]
+    }
+  ],
+  "hybrids": []
+}

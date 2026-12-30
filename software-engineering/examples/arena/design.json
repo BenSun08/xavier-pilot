@@ -1,0 +1,14 @@
+{
+  "type": "design",
+  "specification": "Orchard CSV preview draft 2. Fields already parsed as strings. Reject repeated names before producing any record. Preserve input order.",
+  "candidates": [
+    {
+      "id": "A",
+      "content": "Scan the header once. On the first repeated name, report its column. Otherwise build rows in input order."
+    },
+    {
+      "id": "B",
+      "content": "Compare the header count with its distinct-name count. Reject a mismatch. Otherwise append rows as read."
+    }
+  ]
+}

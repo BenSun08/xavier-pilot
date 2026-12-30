@@ -1,0 +1,17 @@
+{
+  "reviews": [
+    {
+      "comparison_id": "6f6ca357df8778393fa892a4604459a96dbac948fcbb3ee39dfd97debee3caa4",
+      "author": "Rae",
+      "blinded": true,
+      "order": [
+        "Y",
+        "X"
+      ],
+      "preference": "X",
+      "rationale": "A set avoids rebuilding a slice for every distinct column.",
+      "contrary": "The prefix check can stop at an early repeat.",
+      "limits": "Static reading only. No timing or test evidence."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "source": "Dana",
+  "behavior": "Reject exact duplicate field names before mapping without changing valid row order.",
+  "constraints": [
+    {
+      "id": "D",
+      "check": "For id,id then 7,2 reject the header and emit no rows."
+    },
+    {
+      "id": "O",
+      "check": "For id,name then 7,A and 2,B retain both records in order."
+    }
+  ],
+  "minutes": 12,
+  "cents": 50,
+  "method": "code-inspection",
+  "environment": "python-source-v1",
+  "unknown": "Does worst-case prefix scanning fit the largest supported header?",
+  "cheapest_check": "Count prefix comparisons for distinct names at the agreed maximum width."
+}
