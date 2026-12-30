@@ -1,0 +1,5 @@
+{
+  "kind": "eval",
+  "question": "What changes when an explicit caller trace is added to the same offline review?",
+  "synthetic": true
+}

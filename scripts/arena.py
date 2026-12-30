@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 import re
 
-from current import missing
+from current import missing, observation_key
 from evidence import digest, identifier, record, require, text
 from findings import location
 
@@ -124,7 +124,7 @@ def reused_checks(rows, hybrids):
         for check in row["checks"]:
             detail = check["observation"] or ""
             if not missing(detail):
-                uses["detail", " ".join(detail.casefold().split())][key] += 1
+                uses["detail", observation_key(detail)][key] += 1
             if check["locator"]:
                 uses["line", check["locator"].casefold()][key] += 1
     # Preserve the parent's own evidence when a hybrid copies it. Without

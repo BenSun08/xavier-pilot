@@ -13,7 +13,7 @@ ROLE = "xavier-feature-verification"
 ESSENTIAL = ("xavier-pilot", "xavier-discovery", "xavier-planning", "xavier-implementation",
              ROLE, "xavier-review")
 ROLES = ESSENTIAL + ("xavier-project-readiness", "xavier-onboarding", "xavier-debugging",
-                     "xavier-walkthrough", "xavier-impact", "xavier-interrogate", "xavier-arena")
+                     "xavier-walkthrough", "xavier-impact", "xavier-interrogate", "xavier-arena", "xavier-eval")
 # Paths relative to software-engineering/ and the standalone role respectively.
 SOURCE = Path("references/working-rules.md")
 COPY = Path("references/working-rules.md")

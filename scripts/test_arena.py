@@ -1,6 +1,7 @@
 """Exercise comparisons on synthetic design and code inputs, without opening their locators."""
 from copy import deepcopy
 import json
+import unicodedata
 import unittest
 
 import analysis
@@ -137,6 +138,15 @@ class Arena(Process):
                 self.assertIn("A", self.assess()["excluded"])
         checks[0] = dict(first, locator=self.rows[1]["checks"][0]["locator"])
         self.assertEqual(set(self.assess()["excluded"]), {"A", "B"})
+
+    def test_canonically_equivalent_observations_under_distinct_locators_cannot_win(self):
+        for row, form in zip(self.rows, ("NFC", "NFD")):
+            row["checks"][0]["observation"] = unicodedata.normalize(form, "Résumé de la colonne répétée")
+        self.review["comparison_id"] = snapshot(self.data)
+        saved = analysis.assess("arena/v1", self.data)
+        self.assertEqual(saved["assessment"]["status"], "OPEN")
+        self.assertEqual(saved["assessment"]["eligible"], [])
+        self.assertEqual(saved["sources"], self.data)
 
     def test_reviews_must_be_blind_current_and_cover_exactly_the_eligible_labels(self):
         for field, value in (("blinded", False), ("order", ["A"]), ("order", ["C", "A"]),

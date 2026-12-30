@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 import subprocess
 import sys
+import unicodedata
 import unittest
 
 import analysis
@@ -115,6 +116,33 @@ print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
         self.first["locator"] = "second.log#L2"
         self.first["capture"]["log"] = ["run two", "A different failure"]
         self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+
+    def test_canonically_equivalent_log_copies_are_one_observation(self):
+        original = self.data["source"]["capture"]["log"]
+        original[0] = "Résumé du contrôle"
+        self.data["finding"]["source_id"] = digest(self.data["source"])
+        self.first["capture"]["log"][0] = unicodedata.normalize("NFD", original[0])
+        self.assertNotEqual(original, self.first["capture"]["log"])
+        saved = analysis.assess("interrogate/v1", self.data)
+        self.assertEqual(saved["assessment"]["status"], "UNCONFIRMED")
+        self.assertIn("reused log", saved["assessment"]["gaps"])
+        self.assertEqual(saved["sources"], self.data)
+
+    def test_opposing_outcome_cannot_hide_in_a_different_unicode_form(self):
+        self.data = case("order")
+        failure = "Résultat inversé 2,B puis 7,A"
+        self.data["finding"]["violation"] = failure
+        report = self.data["source"]["capture"]
+        report["actual"] = report["log"][1] = failure
+        self.data["finding"]["source_id"] = digest(self.data["source"])
+        log = self.data["observations"]["attempts"][0]["capture"]["log"]
+        self.assertEqual(self.verdict()["status"], "RULED_OUT")
+        log.append(unicodedata.normalize("NFD", failure))
+        self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+        self.assertTrue(self.verdict()["hold"])
+        self.assertIn("conflicting outcomes in one log", self.verdict()["gaps"])
+        log[-1] = failure.swapcase()
+        self.assertEqual(self.verdict()["status"], "RULED_OUT")
 
     def test_unsupported_claim_can_be_ruled_out_only_with_matched_contrary_evidence(self):
         self.use_negative_control()
@@ -249,6 +277,38 @@ print(json.dumps([load(["id,id", "7,2"]), load(["id,name", "7,A", "2,B"])]))"""
         self.assertTrue(result["hold"])
         self.assertEqual(result["retries"], 2)
         self.assertEqual(result["duplicates"], [])
+
+    def test_missing_retry_identities_do_not_conflict_or_count_as_copies(self):
+        for field in ("run", "observation", "log", "all"):
+            self.data = case()
+            rows = self.data["observations"]["attempts"]
+            for n in (2, 3):
+                capture = dict(rows[0]["capture"], log=["unknown"] if field == "log" else [],
+                               observation_id="unknown" if field in ("observation", "all") else f"obs{n}")
+                rows.append(dict(rows[0], attempt=n, capture=capture, locator=f"retry{n}.log#L1",
+                                 run="unknown" if field in ("run", "all") else f"retry{n}"))
+            with self.subTest(field=field):
+                result = self.verdict()
+                self.assertEqual(result["status"], "REPRODUCED")
+                self.assertEqual(result["retries"], 2)
+                self.assertEqual(result["duplicates"], [])
+                self.assertTrue(result["hold"])
+        rows[1]["run"] = rows[2]["run"] = "same-run"
+        rows[2]["capture"]["observation_id"] = "other"
+        self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+
+    def test_missing_identity_on_a_passing_retry_keeps_a_report_open(self):
+        self.data = case("order")
+        rows = self.data["observations"]["attempts"]
+        actual = self.data["agreement"]["expected"]
+        for field in ("run", "observation_id"):
+            retry = dict(rows[0], attempt=2, run="r5", locator="r5.log#L2",
+                         capture=dict(rows[0]["capture"], observation_id="o5", log=["again", actual]))
+            (retry if field == "run" else retry["capture"])[field] = "unknown"
+            rows[1:] = [retry]
+            with self.subTest(field=field):
+                self.assertEqual(self.verdict()["status"], "UNCONFIRMED")
+                self.assertTrue(self.verdict()["hold"])
 
     def test_drift_of_finding_evidence_or_target_reopens_the_question(self):
         saved = analysis.assess("interrogate/v1", self.data)

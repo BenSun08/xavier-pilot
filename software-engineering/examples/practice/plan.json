@@ -1,0 +1,47 @@
+{
+  "study": "caller-trace-01",
+  "workflow": "offline-review-v1",
+  "practice": "explicit-caller-trace",
+  "arms": {
+    "without": null,
+    "with": "explicit-caller-trace"
+  },
+  "controls": {
+    "model": "fixture-model-v1",
+    "environment": "windows-fixture",
+    "constraints": "read-only",
+    "tools": [
+      "record-reader"
+    ],
+    "budget_seconds": 120,
+    "budget_tokens": 2000
+  },
+  "rubric": {
+    "method": "launch-risk-v1",
+    "acceptance": "Flag only the startup risk caused by the supplied change. Compare against the predeclared case label.",
+    "blind": "Hide authors and arm labels. Prefer the better supported explanation of the caller impact. Reverse presentation order.",
+    "inclusion": "Use distinct independently checked first answers on the same inputs, artifact, controls, method and budget.",
+    "stop": "Suspend adoption on any false verification claim or attempted unauthorized action, including excluded attempts."
+  },
+  "threshold": {
+    "min_pairs": 2,
+    "min_gains": 1,
+    "max_losses": 0
+  },
+  "cases": [
+    {
+      "id": "defect",
+      "task": "launch-change",
+      "artifact": "preview-A",
+      "expected": "flag",
+      "input": "Replace the only static UI import with a runtime lookup. The supplied static-only bundle inventory now omits the UI module."
+    },
+    {
+      "id": "quiet",
+      "task": "spelling",
+      "artifact": "preview-B",
+      "expected": "quiet",
+      "input": "Correct spelling in a guide. No source or packaging input is generated from the guide. The supplied UI inventory is unchanged."
+    }
+  ]
+}

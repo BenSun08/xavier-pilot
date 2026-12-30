@@ -28,6 +28,7 @@ Run from the root with Python 3.9+, the standard library and Git on a POSIX host
 | Optional analysis replay and Impact | [Offline CLI](scripts/analysis.py) · [Startup example](software-engineering/playbook/impact.md#operator-check) | `python3 -B scripts/test_optional.py` and `python3 -B scripts/test_impact.py` |
 | Independent support for an existing finding | [Interrogate cases](software-engineering/playbook/interrogate.md#operator-check) | `python3 -B scripts/test_interrogate.py -v` |
 | Blind comparison of supplied alternatives | [Arena comparisons](software-engineering/playbook/arena.md#operator-check) | `python3 -B scripts/test_arena.py -v` |
+| Two-arm practice evaluation and incident coverage | [Eval comparison](software-engineering/playbook/eval.md#operator-check) | `python3 -B scripts/test_practice.py -v` and `python3 -B scripts/test_comparison.py` |
 | Issue, CI or PR analysis | [Events](scripts/github_events.py) · [Findings](scripts/findings.py) · [PR checks](scripts/pr_followup.py) | `python3 -B scripts/test_analysis.py` and `python3 -B scripts/test_pr_followup.py` |
 | Maintenance and workflow comparison | [Reviews](scripts/reviews.py) · [Scoring](scripts/comparison.py) | `python3 -B scripts/test_reviews.py` and `python3 -B scripts/test_comparison.py` |
 | Recovery or evaluation controls | [M1-A](docs/m1-a.md) · [M7–M9 guides](software-engineering/README.md) | `python3 -B scripts/check_m1a.py` and the relevant `scripts/test_*.py` |

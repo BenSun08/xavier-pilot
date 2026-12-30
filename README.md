@@ -29,6 +29,7 @@ Omit `--brief` for JSON. The [playbook](software-engineering/playbook/pilot.md#s
 | Trace a packaging risk with optional evidence replay | [Impact · 追踪隐含依赖](software-engineering/playbook/impact.md) |
 | Check whether a finding was independently reproduced | [Interrogate · 复核已有发现](software-engineering/playbook/interrogate.md) |
 | Compare supplied designs or code under common limits | [Arena · 比较已有方案](software-engineering/playbook/arena.md) |
+| Check one practice against a matched control | [Eval · 评估一项做法](software-engineering/playbook/eval.md) |
 | Inspect a saved report or review | [Issue and CI](software-engineering/playbook/pilot.md#investigate-a-saved-issue-or-failed-workflow) · [PR follow-up](software-engineering/playbook/pilot.md#follow-up-on-a-saved-pull-request) |
 | Investigate a regression or compare workflows | [Maintenance](software-engineering/playbook/pilot.md#compare-verification-snapshots) · [Matched synthetic attempts](software-engineering/playbook/pilot.md#compare-saved-workflow-attempts) |
 | Inspect evaluation limits | [M1-A owner amendment](docs/m1-a.md) · [M7 freeze, M8 readiness and M9 host evidence](software-engineering/README.md) |

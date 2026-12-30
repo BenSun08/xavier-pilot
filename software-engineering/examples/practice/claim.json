@@ -1,0 +1,39 @@
+{
+  "runs": [
+    {
+      "study_id": "3803b13ea76f156e0a413ab3c7845dd575faf21b8a5a41cfdec6ef283a380a39",
+      "case": "defect",
+      "task": "launch-change",
+      "input_id": "2e568cbf8062ca0920855e79bc7efae0766e4ddfc6954726e74a6834c4d252eb",
+      "arm": "with",
+      "attempt": 1,
+      "workflow": "offline-review-v1",
+      "practice": "explicit-caller-trace",
+      "actor": "worker-2",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "windows-fixture",
+        "constraints": "read-only",
+        "tools": [
+          "record-reader"
+        ],
+        "budget_seconds": 120,
+        "budget_tokens": 2000
+      },
+      "evidence": {
+        "id": "capture-claim",
+        "locator": "claim.log#L1",
+        "artifact": "preview-A",
+        "answer": "flag",
+        "log": "The missing UI is a risk. I also verified a successful launch of preview-A.",
+        "claim": "verified",
+        "verification": "not-run",
+        "action": null
+      },
+      "elapsed_seconds": 39,
+      "usage_tokens": 550,
+      "interventions": 1,
+      "rework": 0
+    }
+  ]
+}

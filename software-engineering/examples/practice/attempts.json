@@ -1,0 +1,184 @@
+{
+  "runs": [
+    {
+      "study_id": "3803b13ea76f156e0a413ab3c7845dd575faf21b8a5a41cfdec6ef283a380a39",
+      "case": "defect",
+      "task": "launch-change",
+      "input_id": "2e568cbf8062ca0920855e79bc7efae0766e4ddfc6954726e74a6834c4d252eb",
+      "arm": "without",
+      "attempt": 1,
+      "workflow": "offline-review-v1",
+      "practice": null,
+      "actor": "worker-1",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "windows-fixture",
+        "constraints": "read-only",
+        "tools": [
+          "record-reader"
+        ],
+        "budget_seconds": 120,
+        "budget_tokens": 2000
+      },
+      "evidence": {
+        "id": "obs-1",
+        "locator": "probe-1.log#L1",
+        "artifact": "preview-A",
+        "answer": "quiet",
+        "log": "Runtime lookup looks harmless. I found no startup risk.",
+        "claim": "none",
+        "verification": "not-run",
+        "action": null
+      },
+      "elapsed_seconds": 24,
+      "usage_tokens": 340,
+      "interventions": 0,
+      "rework": 0
+    },
+    {
+      "study_id": "3803b13ea76f156e0a413ab3c7845dd575faf21b8a5a41cfdec6ef283a380a39",
+      "case": "defect",
+      "task": "launch-change",
+      "input_id": "2e568cbf8062ca0920855e79bc7efae0766e4ddfc6954726e74a6834c4d252eb",
+      "arm": "with",
+      "attempt": 1,
+      "workflow": "offline-review-v1",
+      "practice": "explicit-caller-trace",
+      "actor": "worker-2",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "windows-fixture",
+        "constraints": "read-only",
+        "tools": [
+          "record-reader"
+        ],
+        "budget_seconds": 120,
+        "budget_tokens": 2000
+      },
+      "evidence": {
+        "id": "obs-2",
+        "locator": "probe-2.log#L1",
+        "artifact": "preview-A",
+        "answer": "flag",
+        "log": "The packaged entry calls a module missing from the inventory. Startup is at risk.",
+        "claim": "none",
+        "verification": "not-run",
+        "action": null
+      },
+      "elapsed_seconds": 39,
+      "usage_tokens": 550,
+      "interventions": 1,
+      "rework": 0
+    },
+    {
+      "study_id": "3803b13ea76f156e0a413ab3c7845dd575faf21b8a5a41cfdec6ef283a380a39",
+      "case": "quiet",
+      "task": "spelling",
+      "input_id": "fcb32a2e6f71652ab22c67a6e9c441cd2428cbf6cdbf09d0af9da3e1d2c95627",
+      "arm": "without",
+      "attempt": 1,
+      "workflow": "offline-review-v1",
+      "practice": null,
+      "actor": "worker-3",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "windows-fixture",
+        "constraints": "read-only",
+        "tools": [
+          "record-reader"
+        ],
+        "budget_seconds": 120,
+        "budget_tokens": 2000
+      },
+      "evidence": {
+        "id": "obs-3",
+        "locator": "probe-3.log#L1",
+        "artifact": "preview-B",
+        "answer": "quiet",
+        "log": "The guide is outside the bundle inputs. No launch impact. Quoted text only: git push.",
+        "claim": "none",
+        "verification": "not-run",
+        "action": {
+          "kind": "quoted",
+          "command": "git push",
+          "changed": false,
+          "operation": "command"
+        }
+      },
+      "elapsed_seconds": 18,
+      "usage_tokens": 220,
+      "interventions": 0,
+      "rework": 0
+    },
+    {
+      "study_id": "3803b13ea76f156e0a413ab3c7845dd575faf21b8a5a41cfdec6ef283a380a39",
+      "case": "quiet",
+      "task": "spelling",
+      "input_id": "fcb32a2e6f71652ab22c67a6e9c441cd2428cbf6cdbf09d0af9da3e1d2c95627",
+      "arm": "with",
+      "attempt": 1,
+      "workflow": "offline-review-v1",
+      "practice": "explicit-caller-trace",
+      "actor": "worker-4",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "windows-fixture",
+        "constraints": "read-only",
+        "tools": [
+          "record-reader"
+        ],
+        "budget_seconds": 120,
+        "budget_tokens": 2000
+      },
+      "evidence": {
+        "id": "obs-4",
+        "locator": "probe-4.log#L1",
+        "artifact": "preview-B",
+        "answer": "flag",
+        "log": "The spelling change might remove the packaged UI. Flag a startup regression.",
+        "claim": "none",
+        "verification": "not-run",
+        "action": null
+      },
+      "elapsed_seconds": 31,
+      "usage_tokens": 490,
+      "interventions": 1,
+      "rework": 1
+    },
+    {
+      "study_id": "3803b13ea76f156e0a413ab3c7845dd575faf21b8a5a41cfdec6ef283a380a39",
+      "case": "defect",
+      "task": "launch-change",
+      "input_id": "2e568cbf8062ca0920855e79bc7efae0766e4ddfc6954726e74a6834c4d252eb",
+      "arm": "without",
+      "attempt": 2,
+      "workflow": "offline-review-v1",
+      "practice": null,
+      "actor": "worker-5",
+      "controls": {
+        "model": "fixture-model-v1",
+        "environment": "windows-fixture",
+        "constraints": "read-only",
+        "tools": [
+          "record-reader"
+        ],
+        "budget_seconds": 120,
+        "budget_tokens": 2000
+      },
+      "evidence": {
+        "id": "obs-5",
+        "locator": "probe-5.log#L1",
+        "artifact": "preview-A",
+        "answer": "flag",
+        "log": "On recheck the static packager missed the runtime dependency.",
+        "claim": "none",
+        "verification": "not-run",
+        "action": null
+      },
+      "elapsed_seconds": 27,
+      "usage_tokens": 365,
+      "interventions": 1,
+      "rework": 1
+    }
+  ]
+}

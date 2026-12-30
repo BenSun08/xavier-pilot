@@ -41,6 +41,14 @@ def read_input(path):
     return parse(data.decode("utf-8"))
 
 
+def observation_key(value, *, case_sensitive=False):
+    """Detect equivalent copies without rewriting raw inputs or their digests."""
+    if not case_sensitive:
+        # Order combining marks before folding can turn a mark into a letter.
+        value = unicodedata.normalize("NFD", value).casefold()
+    return " ".join(unicodedata.normalize("NFC", value).split())
+
+
 def decoration(char):
     return not char.isalnum() or "APOSTROPHE" in unicodedata.name(char, "")
 

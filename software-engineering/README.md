@@ -15,6 +15,7 @@ Select optional analyses individually. Offline replay requires no installed role
 - [Impact](playbook/impact.md) traces a proposed dynamic import to the packaged caller and separates a launch gap from a suspected cause.
 - [Interrogate](playbook/interrogate.md) compares one finding with independent evidence on the same candidate.
 - [Arena](playbook/arena.md) compares supplied designs or code candidates under common constraints and costs.
+- [Eval](playbook/eval.md) measures one practice on matched first attempts and checks incidents across every supplied attempt.
 
 Choose the [recovery playbook](playbook/resume.md) for familiar-project planning. Use the [engineering playbook](playbook/pilot.md) for the independent [verification skill](skills/xavier-feature-verification/SKILL.md), saved Issues, failed workflows, PR follow-up, maintenance comparisons, matched workflow evaluation and read-only handoffs. The [roadmap](../docs/roadmap.md) records current scope.
 

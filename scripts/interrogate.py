@@ -1,7 +1,7 @@
 """Test one existing claim against a separate, same-target observation."""
 import re
 
-from current import missing
+from current import missing, observation_key
 from evidence import digest, identifier, record, require, text
 from findings import location
 
@@ -102,25 +102,29 @@ def reconcile_evidence(original, rows, issue, agreement):
     logs, duplicates, conflicts = [], [], set()
     for index, row in enumerate([original, *rows]):
         capture = row["capture"]
-        lines = [" ".join(line.split()) for line in capture["log"]]
+        lines = [observation_key(line, case_sensitive=True) for line in capture["log"]]
         for outcome in (issue["violation"], agreement["expected"]):
-            if capture["actual"] != outcome and " ".join(outcome.split()) in lines:
+            if capture["actual"] != outcome and observation_key(outcome, case_sensitive=True) in lines:
                 conflicts.add("conflicting outcomes in one log")
 
         # Keep line boundaries. Quoting a complete log between new headers and footers
         # adds no support. Independent probes may still share the same result line.
-        log = "\n" + "\n".join(lines).casefold() + "\n"
+        log = "\n" + "\n".join(observation_key(line) for line in lines) + "\n"
         path, line = row["locator"].rsplit("#L", 1)
+        # Placeholders do not identify an observation. Their absence still
+        # prevents confirmation or clearing a report in gaps_for().
+        identity = {"run": row["run"], "observation": capture["observation_id"]}
+        keys = {key: value for key, value in identity.items() if not missing(value)}
+        has_log = any(not missing(value) for value in lines)
         # Only a different path and submission number can denote a harmless later copy.
         attribution = (row["actor"], row["context"], row["kind"], row["run"], line, digest(capture))
-        if index > 1 and attribution in attributions:
+        if index > 1 and (keys or has_log) and attribution in attributions:
             duplicates.append(row["attempt"])
-        elif lines and any(log in earlier or earlier in log for earlier in logs):
+        elif has_log and any(log in earlier or earlier in log for earlier in logs):
             conflicts.add("reused log")
         attributions.add(attribution)
-        keys = dict(run=row["run"], path=path, observation=capture["observation_id"])
-        if lines:
-            # Absence of a capture cannot identify two submissions as one.
+        keys["path"] = path
+        if has_log:
             keys["log"] = log
             if index < 2:
                 logs.append(log)
