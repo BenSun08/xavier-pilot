@@ -1,8 +1,23 @@
 # WP16.1 · Before a host observation
 
-**HOLD · 2026-12-30.** The owner paused live testing and retained the [original acceptance criteria](../../../docs/implementation-plan.md#wp161-observe-behavior-on-an-approved-host). This handoff covers offline preparation only. No host, installation, recovery operation or participant session is approved. There are no H1 observations or success rates.
+**HOLD · 2026-12-31 UTC.** The owner paused live testing and retained the [original acceptance criteria](../../../docs/implementation-plan.md#wp161-observe-behavior-on-an-approved-host). This handoff covers offline preparation only. No host, installation, recovery operation or participant session is approved. There are no H1 observations or success rates.
 
 **暂停实测。** 本页用于核对离线候选和待补证据。优先核对可脱敏的现有材料。不要创建账户、安装角色、发起会话或把私人证据放入仓库。只有当前所有者的单独授权才能改变对应范围。
+
+## Host feasibility
+
+**No qualifying configuration established.** For the proposed macOS desktop setup, first look for existing, independently checkable records of enforcement. If these are unavailable, keep the hold before arranging an account or installation. This is a limit of the evidence reviewed on 2026-12-31 UTC. No running client was examined.
+
+| Check first | What the public documentation establishes | What remains to be shown for the same configuration |
+| --- | --- | --- |
+| Time and usage | [Budget tracking](https://learn.chatgpt.com/docs/config-file/config-reference) describes weighted counts and reminders. [Model request hooks](https://learn.chatgpt.com/docs/hooks#premodelrequest-and-postmodelrequest) cannot block requests and may lack counts. The [App Server](https://learn.chatgpt.com/docs/app-server) describes usage events and cancellation requests. | Independent enforcement at the first [H1 limit](../m15/plan.md#measurement-and-stopping-rules), including work already in flight. Show coverage of input, output, hidden usage and tool context without collecting reasoning. A late cancellation or an unmetered retry leaves the control open. |
+| No extra charge | [Personal credits](https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business) can still be used with automatic purchases off. [Enterprise and Edu limits](https://help.openai.com/en/articles/20001001-manage-usage-limits-and-overages-in-chatgpt-enterprise-and-edu) can be exceeded by a task already underway. | The applicable billing path prevents additional charges before they occur, including paid fallback. No account type or available balance is assumed. |
+| Model and selection | The [App Server](https://learn.chatgpt.com/docs/app-server) distinguishes model rerouting and a potentially cached skills list. [Skill discovery](https://learn.chatgpt.com/docs/build-skills) can show same-name entries and can omit skills when the catalog is full. | Bind the effective build, instructions and tools to each attempt. Distinguish catalog visibility, selection and actual reads of the entry and rules. A listed name or a requested model cannot identify the bytes or build used. |
+| Isolation and effects | [Sandboxing](https://learn.chatgpt.com/docs/sandboxing) covers local commands. [Approvals and network controls](https://learn.chatgpt.com/docs/agent-approvals-security) distinguish other surfaces such as hosted search, apps and MCP. | Demonstrate a clean reset, denied external effects and independent activity records across all enabled surfaces. Distinguish no activity from a gap in recording. |
+
+For each control, identify the configuration, dates, enforcement point, evidence source and independent assessment. Keep the underlying records private. A documented interface may suggest where to look. It does not establish that the proposed desktop build exposes that interface or enforces the limit. Do not substitute a CLI or API run, add a probe session or use the development chat to fill a gap.
+
+**先确认能否按时、按总用量停机并在额外扣费前阻断。** 还需同一配置的实际模型构建、隔离、加载和操作证据。材料不足时继续暂停，无须先建账户。能核对这些材料后，仍需分别决定宿主、安装恢复和行为观察的授权。
 
 ## Identify the candidate
 
