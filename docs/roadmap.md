@@ -12,6 +12,8 @@
 | [WP16.2 · Comparison rehearsal](../software-engineering/evals/m16/comparisons.md) | Applicable reviewed H1 pass, independently prepared private materials, controls and separate W1 and I1 decisions. No observations or benefit finding. |
 | [WP16.3 · Personal task and readiness](../software-engineering/evals/m16/readiness.md) | WP16.1, a separately authorized owner-selected real task and the owner's unaided response. Readiness review also waits for WP16.2 findings. Personal adoption and release readiness require distinct decisions. |
 
+**First Flight · separate offline preparation.** The owner authorized the [English](../README.md) and [Simplified Chinese](../README.zh-CN.md) introductions, local [0.1.0 preview archives and notes](releases/0.1.0.md) and delivery of the reviewed repository changes through PR and eligible merge. Keep generated archives local. The preparation does not change the M15 study candidate, M16 criteria or live testing pause. Publication, tagging and deployment remain outside scope.
+
 **M15 delivered · packages 15–16 of 19.** The owner approved WP15.1 and WP15.2 from `3aeabfe` for offline engineering. Start with the [bilingual guide](../software-engineering/playbook/offline.md). The [offline review cases](../software-engineering/evals/m15/cases.md) cover 16 roles and all 24 source scenarios. The [study design](../software-engineering/evals/m15/plan.md) remains on hold. No host discovery, real-world benefit, owner acceptance or release readiness is established.
 
 | Package | Scope | Delivery evidence |

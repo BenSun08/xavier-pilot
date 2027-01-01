@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <title>Xavier Pilot</title>
+  <rect width="96" height="96" rx="22" fill="#031b30"/>
+  <circle cx="48" cy="48" r="33" fill="none" stroke="#19536a" stroke-width="2" stroke-dasharray="2 5.4"/>
+  <path d="M16 49 74 21 47 79 44 53Z" fill="#60f4d8"/>
+  <path d="m44 53 30-32-27 58Z" fill="#25b7bb"/>
+  <circle cx="24" cy="72" r="5" fill="#ffac37"/>
+</svg>

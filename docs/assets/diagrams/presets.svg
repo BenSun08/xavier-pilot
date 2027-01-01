@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="396" viewBox="0 0 1080 396">
+  <title>Essential 6 · Learning 8 · Advanced 12 · Complete 16</title>
+  <desc>Each row adds the named skills to the rows above it. Each dot stands for one skill.</desc>
+  <defs>
+    <g id="pair"><circle r="7"/><circle cx="24" r="7"/></g>
+    <g id="four"><use href="#pair"/><use href="#pair" x="48"/></g>
+    <g id="core" fill="#62efd1"><use href="#four"/><use href="#pair" x="96"/></g>
+    <g id="learn"><use href="#core"/><use href="#pair" x="144" fill="#77c4ff"/></g>
+    <g id="advanced"><use href="#learn"/><use href="#four" x="192" fill="#ffc16d"/></g>
+    <g id="all"><use href="#advanced"/><use href="#four" x="288" fill="#ff9477"/></g>
+  </defs>
+  <rect width="1080" height="396" rx="18" fill="#061e32"/>
+  <path stroke="#1f4053" d="M35 102H1045M35 198H1045M35 294H1045"/>
+  <g font-size="29" font-family="Helvetica Neue,Arial,sans-serif" font-weight="bold">
+    <text x="36" y="52" fill="#62efd1">Essential</text>
+    <text x="36" y="148" fill="#77c4ff">Learning</text>
+    <text x="36" y="244" fill="#ffc16d">Advanced</text>
+    <text x="36" y="340" fill="#ff9477">Complete</text>
+  </g>
+  <g font-size="23" font-family="Helvetica Neue,Arial,sans-serif" fill="#e2ecf0">
+    <text x="36" y="84">Pilot · Discovery · Planning · Implementation · Verification · Review</text>
+    <text x="36" y="180">+ Onboarding · Walkthrough</text>
+    <text x="36" y="276">+ Impact · Interrogate · Arena · Eval</text>
+    <text x="36" y="372">+ Project Readiness · Debugging · Delivery · Retrospective</text>
+  </g>
+  <g transform="translate(620 42)">
+    <use href="#core"/>
+    <use href="#learn" y="96"/>
+    <use href="#advanced" y="192"/>
+    <use href="#all" y="288"/>
+  </g>
+  <g font-family="Menlo,monospace" font-size="26" text-anchor="end" fill="#fff4d9">
+    <text x="1044" y="51">06</text>
+    <text x="1044" y="147">08</text>
+    <text x="1044" y="243">12</text>
+    <text x="1044" y="339">16</text>
+  </g>
+</svg>
