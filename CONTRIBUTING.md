@@ -61,6 +61,18 @@ python3 -B scripts/test_verifier_copy.py
 
 The default check reports a missing copy with exit 1. Preview shows the mapping without writing. Conflicts, links or unexpected files stop synchronization. Preserve any different copy and compare it with the last reviewed version and source. Reconcile edits under the current grant, keeping the prior file safely outside the package. With an authorized missing destination, run `python3 -B scripts/verifier_copy.py --sync-missing` to create only that file and its local reference directory if needed. Repeat to confirm `unchanged`. Recheck the diff and isolated copy. This helper has no installation destination.
 
+## Prepare local review archives
+
+Use a dedicated, trusted checkout with the reviewed revision available locally. The helper refuses to fetch missing objects. Inspect the entire committed file list for sensitive material, third-party notices and files outside the approved scope. The offline ZIP includes every tracked file. The [local helper](scripts/prepare_release.py) ignores untracked files and rejects tracked changes, links and known private paths. Its checks cannot detect arbitrary sensitive content. Test the [archive controls](scripts/test_prepare_release.py), run the full checks and use a new private location outside the checkout and host discovery paths.
+
+```sh
+python3 -B scripts/test_prepare_release.py
+LAB=$(mktemp -d)
+python3 -B scripts/prepare_release.py "$LAB/preview"
+```
+
+Keep the generated files outside Git. Compare the manifest revision with `git rev-parse HEAD`, then [check the archives](docs/releases/0.1.0.md#check-a-local-copy) and run the quick start and repository checks from a fresh unpacked source copy. Treat interrupted output as incomplete. Use a fresh location for a new attempt. This procedure creates no tags, releases or installations.
+
 ## Deliver the reviewed change
 
 Within the current grant, own the branch, scoped commits, push, PR, CI follow-up and merge. Apply each step only to its authorized destination. A local-only request stops at the local result.

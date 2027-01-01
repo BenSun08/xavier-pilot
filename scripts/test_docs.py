@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Public entry points and guides. Keep the pinned package's stricter checks separate.
 PAGES = (
     "AGENTS.md", "README.md", "CONTRIBUTING.md", "GLOSSARY.md",
+    "README.zh-CN.md", "CHANGELOG.md", "docs/releases/0.1.0.md",
     "docs/roadmap.md", "docs/verification-history.md", "docs/architecture.md",
     "docs/implementation-plan.md", "docs/scenarios.md", "docs/xavier-pilot-review.html",
     "docs/adr/0001-first-party-skills.md",
@@ -81,6 +82,19 @@ class Documentation(unittest.TestCase):
                 if not link.startswith("https://"):
                     with self.subTest(page=name, link=link):
                         self.assertTrue(valid_link(page, link), link)
+
+    def test_both_languages_offer_the_same_first_run(self):
+        commands = []
+        for page, other in (("README.md", "README.zh-CN.md"), ("README.zh-CN.md", "README.md")):
+            body = (ROOT / page).read_text(encoding="utf-8")
+            self.assertIn(other, LINK.findall(body))
+            self.assertIn("docs/releases/0.1.0.md", [link.partition("#")[0] for link in LINK.findall(body)])
+            blocks = re.findall(r"```sh\n(.*?)\n```", body, re.DOTALL)
+            self.assertTrue(blocks)
+            self.assertIn("scripts/pilot.py event workflow_run", blocks[0])
+            self.assertIn("analysis PASS · build FAIL", body)
+            commands.append(blocks)
+        self.assertEqual(commands[0], commands[1])
 
     def test_reject_missing_targets_and_escapes(self):
         for link in ("missing.md", "docs/roadmap.md#missing", "#missing", "../README.md",
