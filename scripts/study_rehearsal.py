@@ -61,16 +61,19 @@ def example(study):
             for i, b in enumerate(roster(study)) for a in b.order]
 
 
-def outcome(row):
+def grade(row):
     votes = row.votes
-    if not row.blind or not votes or len(votes) != 4 or len(set(votes)) != 1:
+    if row.blind is not True or not votes or len(votes) != 4 or len(set(votes)) != 1:
         return None
     points = votes[0]
     if not isinstance(points, str) or len(points) != 4 or set(points) - set("01"):
         return None
-    if row.failure or row.error:
-        return False
     return points == "1111"
+
+
+def outcome(row):
+    # A known timeout is a failure even if the separate judgment is absent.
+    return False if row.failure or row.error else grade(row)
 
 
 def totals(arms, rows):
@@ -136,27 +139,33 @@ def rehearse(study, starts, *, declared=True):
     first = totals(arms, selected)
     report = dict(matched=matched, excluded=excluded, alerts=alerts, pairs={}, first=first,
                   all=totals(arms, ledger.values()))
-    uncertain = [r.source for r in ledger.values() if outcome(r) is None
+    uncertain = [r.source for r in ledger.values() if grade(r) is None or type(r.critical) is not bool
                  or r.rework is None or r.interventions is None]
     report["uncertain"] = uncertain
     for a in arms:
         group = [r for r in selected if r.arm == a]
         for error in ("miss", "false_alarm"):
             first[a][error] = sum(r.error == error for r in group)
+        first[a]["failures"] = [r.block for r in group if outcome(r) is False]
         first[a]["successes"] = (None if any(outcome(r) is None for r in group)
                                  else sum(outcome(r) for r in group))
 
-    if any(outcome(r) is None for r in selected) or not matched:
+    if not matched:
         report["screen"] = "HOLD" if alerts else "INCONCLUSIVE"
         return report
     for control in arms:
         if control == treatment:
             continue
-        pair = dict(wins=[], ties=[], losses=[])
+        pair = dict(wins=[], ties=[], losses=[], unknown=[])
         for block in matched:
-            gain = outcome(ledger[block, treatment, 1]) - outcome(ledger[block, control, 1])
-            pair[{-1: "losses", 0: "ties", 1: "wins"}[gain]].append(block)
-        if declared and not (excluded or alerts or uncertain):
+            after, before = (outcome(ledger[block, a, 1]) for a in (treatment, control))
+            if after is None or before is None:
+                pair["unknown"].append(block)
+            elif after == before:
+                pair["ties"].append(block)
+            else:
+                pair["wins" if after else "losses"].append(block)
+        if declared is True and not (excluded or alerts or uncertain):
             new, old = first[treatment], first[control]
             pair["met"] = (len(pair["wins"]) - len(pair["losses"]) >= 2
                            and all(new[k] <= old[k] for k in ("miss", "false_alarm", "interventions"))
@@ -166,7 +175,7 @@ def rehearse(study, starts, *, declared=True):
         report["screen"] = "HOLD"
     elif uncertain:
         report["screen"] = "INCONCLUSIVE"
-    elif not declared:
+    elif declared is not True:
         report["screen"] = "BASELINE_ONLY"
     elif excluded:
         report["screen"] = "INCOMPLETE"

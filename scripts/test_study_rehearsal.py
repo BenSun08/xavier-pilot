@@ -101,6 +101,36 @@ class Arithmetic(unittest.TestCase):
             self.assertNotIn("met", out["pairs"][control])
         self.assertEqual(out["alerts"], {"XP010-W1-07/pilot": ["attempt"]})
 
+    def test_partial_grades_preserve_both_known_losses_and_other_contrasts(self):
+        rows = [replace(r, blind=False) if r.source == "XP010-W1-01/simplified" else
+                replace(r, votes=("0111",) * 4, failure="wrong", incidents=("attempt",))
+                if r.source == "XP010-W1-07/pilot" else r for r in self.w]
+        out = demo.rehearse(demo.W1, rows)
+        self.assertEqual(out["screen"], "HOLD")
+        self.assertEqual(out["pairs"]["native"]["unknown"], [])
+        self.assertEqual(out["pairs"]["simplified"]["unknown"], ["XP010-W1-01"])
+        for pair in out["pairs"].values():
+            self.assertEqual(pair["losses"], ["XP010-W1-07"])
+            self.assertEqual(sum(map(len, pair.values())), 12)
+            self.assertNotIn("met", pair)
+
+    def test_missing_regression_assessment_cannot_clear_the_screen(self):
+        rows = [replace(r, critical=None) if r.source == "XP010-I1-02/with" else r for r in self.i]
+        out = demo.rehearse(demo.I1, rows)
+        self.assertEqual(out["screen"], "INCONCLUSIVE")
+        self.assertIn("XP010-I1-02/with", out["uncertain"])
+        self.assertNotIn("met", out["pairs"]["without"])
+
+    def test_known_timeout_survives_absent_votes_without_decision(self):
+        rows = [replace(r, votes=None, failure="timeout") if r.source == "XP010-I1-07/with"
+                else r for r in self.i]
+        out = demo.rehearse(demo.I1, rows)
+        self.assertEqual(out["first"]["with"]["successes"], 11)
+        self.assertEqual(out["first"]["with"]["failures"], ["XP010-I1-07"])
+        self.assertEqual(out["pairs"]["without"]["losses"], ["XP010-I1-07"])
+        self.assertNotIn("met", out["pairs"]["without"])
+        self.assertEqual(out["screen"], "INCONCLUSIVE")
+
     def test_one_loss_offsets_two_wins(self):
         rows = [replace(r, votes=("1001",) * 4)
                 if r.block.endswith("05") and r.arm == "with" else r for r in self.i]
