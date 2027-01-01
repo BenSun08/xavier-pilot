@@ -4,6 +4,8 @@
 
 **暂停实测。** 本页用于核对离线候选和待补证据。优先核对可脱敏的现有材料。不要创建账户、安装角色、发起会话或把私人证据放入仓库。只有当前所有者的单独授权才能改变对应范围。
 
+Other preparations use the same candidate. See the [WP16.2 comparison rehearsal](comparisons.md) and [WP16.3 private worksheets](readiness.md). These can be read while H1 is paused.
+
 ## Host feasibility
 
 **No qualifying configuration established.** For the proposed macOS desktop setup, first look for existing, independently checkable records of enforcement. If these are unavailable, keep the hold before arranging an account or installation. This is a limit of the evidence reviewed on 2026-12-31 UTC. No running client was examined.

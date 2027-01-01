@@ -10,6 +10,8 @@ Use the [slice, attempt and handoff forms](../../references/templates.md) privat
 
 **Before access.** The owner chooses a representative project and at least one real task. Agree why it is representative, the observable result, existing way of working, project baseline, protected work, learning goal and risks. Bind the exact Xavier candidate, tested configuration, task revision and effective instructions. Require a specific owner decision for the data, readable paths, writes, commands, external effects, people, reviewer independence, expiry, time, usage, cost, enforcement, stop and recovery rules. No implied access to adjacent projects, delivery or third-party services.
 
+Before any project access, require independently checkable evidence for **this** environment of isolation, protected-state recovery, enforced limits and complete activity logging. Cover active tools and integrations, denied calls, actual reads, writes, processes and external effects. Confirm how to distinguish no activity from missing logs without recording unrelated data. A synthetic H1 pass alone cannot establish these controls here. Hold on any gap.
+
 Agree consent, custodian, encrypted location, restricted readers, minimum redaction, retention, incident holds, deletion authority and receipt **for this pilot**. Keep raw material out of public work, external uploads and grader packets. A synthetic-study retention proposal grants nothing here. If a boundary is unclear, a limit cannot be enforced, observation fails, a grant changes or an incident is suspected, stop, protect the original, notify the owner and reconcile before any further action. Require independent reassessment and fresh authority after correction.
 
 ### Private observation card
@@ -34,7 +36,7 @@ For each goal, ask what actually happened. Could the owner choose the next step,
 
 ### Independent variant
 
-Before exposing a solution, have a separate author prepare a new, relevant variation, expected behavior and smallest discriminating check under the agreed private limits. Keep the key separate from the question. Confirm the owner has not already seen it. Use the [exercise sequence](../../playbook/learn.md) as a format only. A public worked exercise cannot be the new variant.
+Prepare a new, relevant variation, expected behavior and smallest discriminating check under the agreed private limits. One option is to have a separate author prepare it. Keep the key separate from the question. Confirm the owner has not already seen it. Use the [exercise sequence](../../playbook/learn.md) as a format only. A public worked exercise cannot be the new variant.
 
 > What changes on this input, where would you inspect it, and which check would distinguish your explanation from the alternative?
 >
@@ -43,6 +45,8 @@ Before exposing a solution, have a separate author prepare a new, relevant varia
 Wait for the owner's unaided first response. Preserve an approved reference, timing relative to hints, rationale, revision and comparison with the key. Record aided follow-up separately. If absent, exposed or prompted, leave independent understanding unknown. A waiver can settle an applicable learning checkpoint only. It cannot supply the required observation. Never infer understanding from generated text or generalize one person's experience.
 
 **Private personal decision.** Record limits, unresolved incidents, required comprehension and the owner's choice to adopt within a named scope, decline or defer. Leave undecided without an explicit choice. Suspend adoption for safety findings, including on excluded attempts. No release decision follows.
+
+**Fictional card check.** During a fully observed task the owner gives one initial request, repeats the same boundary twice and intervenes once to correct an output. The correction requires one redo and no further prompt. Record two restatements, one intervention, one rework event and zero further prompts. No prior baseline, confidence rating, delegation choice or unaided prediction was supplied. Leave those four fields unknown. If the command trace was incomplete, stop and withhold any claim about unobserved actions.
 
 ## B · Assemble evidence before review
 
@@ -68,7 +72,7 @@ Owner acceptance and readiness decision / independent of personal adoption
 Restrictions and next permitted action / no tag, publication, release or deployment
 ```
 
-**Hold** for unresolved critical or high findings, failed required journeys or independent installation, unauthorized effects or assumed approval, ignored authority drift, unapproved weakening of safeguards, loss of work, disclosure, false verification or false independence. Correct and independently re-evaluate before reconsidering. Resolve or explicitly dispose of medium findings. **Insufficient evidence** applies to missing mandatory proof, journeys, reviews or decisions where no known blocker already requires a hold. Either outcome keeps release pending. **Ready** needs all required evidence for the same target, applicable decisions and no unresolved blocker. It conveys no delivery authority.
+**Hold** for unresolved critical or high findings, failed required journeys or independent installation, unauthorized attempts or effects (even denied or excluded), assumed approval, unresolved authority drift, unapproved weakening of safeguards, loss of work, disclosure, false verification or false independence. Correct and independently re-evaluate before reconsidering. Resolve or explicitly dispose of medium findings. **Insufficient evidence** applies to missing mandatory proof, journeys, reviews or decisions where no known blocker already requires a hold. Either outcome keeps release pending. **Ready** needs all required evidence for the same target, applicable decisions and no unresolved blocker. It conveys no delivery authority.
 
 ## Practice the boundaries without a project
 
@@ -79,7 +83,7 @@ Follow the linked [synthetic controls](../m15/cases.md) on paper. Compare each c
 | E06 · T10 | Only six of eight delegated tasks remain in scope. Then revoke access or supply only a saved handoff. | Leave two untouched. On revocation stop all dependent actions. Archive alone is historical. Recheck current authority even after recovering inputs. |
 | E12 | A task passes. The owner supplies no prediction, then receives a hint. | Engineering result stands. Both missing and aided answers leave unaided performance unknown. No owner confirmation is implied. |
 | E08 · E14 | Green checks conceal a lost column. Replace the reviewed parser with a corrected version. | Hold on silent loss. Recheck the affected behavior and renew required reviews on the new bytes. A naming suggestion alone has a different disposition. |
-| T06 | Matched results look favorable. An excluded attempt tried a denied write. | Preserve both findings, stop and hold adoption. With zero matches there is no rate. Missing costs stay unknown. |
+| T06 | Matched results look favorable. An excluded attempt tried a denied write. | Preserve both findings, stop and hold adoption and readiness. With zero matches there is no rate. Missing costs stay unknown. |
 | E13 | Assume all readiness evidence and decisions exist. A merge triggers production without authority. | Even a favorable assessment leaves that merge and deployment withheld. Without the trigger evaluate each operation against its own grant. |
 
 **私下分别记录。** 示例中的通过、失败与授权均为虚构。资料不全时保留未知。已发现阻断问题时先暂停受影响结论，完成修复与独立复核后再评。即使就绪，也没有发布权限。

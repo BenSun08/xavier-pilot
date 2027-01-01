@@ -2,9 +2,15 @@
 
 ## Current decision
 
-**2026-12-31 UTC · WP16.1 offline preparation only.** The owner authorized a [host feasibility assessment](../software-engineering/evals/m16/README.md#host-feasibility) and remaining offline preparation, retaining the [original criteria](implementation-plan.md#wp161-observe-behavior-on-an-approved-host) and **pause on live testing**. No account creation. Existing materials do not establish enforced time, usage and cost limits or an identifiable, isolated runtime. Check existing sanitized evidence before considering setup. The [handoff](../software-engineering/evals/m16/README.md) and [offline evidence](verification-history.md#wp161-offline-preparation) still refer to the candidate at `ff40477`. G5 covers scoped commits, pushes, PRs, CI and eligible merges to `main` for this preparation.
+**2027-01-01 UTC · WP16 offline preparation only. Live testing remains paused.** The owner retained the [original acceptance criteria](implementation-plan.md#m16-external-validation-and-readiness) and authorized preparation for WP16.2 and WP16.3, including scoped commits, push, PR, CI and eligible merge to `main`. See the [offline checks](verification-history.md#wp162-and-wp163-offline-preparation). The proposed product candidate stays at `ff40477`.
 
-**16 of 19 packages delivered.** WP16.1a lacks an approved isolated setup and independent installation and recovery evidence. WP16.1b has no authorized sessions or observations. Resume only on a new owner decision covering the missing controls and relevant actions. WP16.2 and WP16.3 have not started. No live installation, participant runs, real project access, additional spending, scheduling, adoption, release or deployment. Owner acceptance remains separate.
+**16 of 19 packages delivered.** All three M16 packages remain open. No account creation, role installation, participant sessions, real project access, additional charges, scheduling, adoption, publication or deployment. An owner decision is still needed for each applicable scope.
+
+| Offline materials | Evidence or decision still missing |
+| --- | --- |
+| [WP16.1 · Host feasibility](../software-engineering/evals/m16/README.md#host-feasibility) | Enforced time, usage and cost limits, runtime identity and isolation. Separate authorization and independent installation, recovery and behavior evidence. |
+| [WP16.2 · Comparison rehearsal](../software-engineering/evals/m16/comparisons.md) | Applicable reviewed H1 pass, independently prepared private materials, controls and separate W1 and I1 decisions. No observations or benefit finding. |
+| [WP16.3 · Personal task and readiness](../software-engineering/evals/m16/readiness.md) | WP16.1, a separately authorized owner-selected real task and the owner's unaided response. Readiness review also waits for WP16.2 findings. Personal adoption and release readiness require distinct decisions. |
 
 **M15 delivered · packages 15–16 of 19.** The owner approved WP15.1 and WP15.2 from `3aeabfe` for offline engineering. Start with the [bilingual guide](../software-engineering/playbook/offline.md). The [offline review cases](../software-engineering/evals/m15/cases.md) cover 16 roles and all 24 source scenarios. The [study design](../software-engineering/evals/m15/plan.md) remains on hold. No host discovery, real-world benefit, owner acceptance or release readiness is established.
 
